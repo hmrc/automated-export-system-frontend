@@ -262,7 +262,7 @@ GET        /confirmation                       uk.gov.hmrc.automatedexportsystem
 
 GET        /submit                             uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.SubmissionController.standardSubmit
 
-GET        /dashboard                       uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.ViewSubmissionsController.onPageLoad()
+GET        /dashboard                       uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.ViewSubmissionsController.onPageLoad(page: Option[Int] ?= None)
 
 
 # View submission
