@@ -210,7 +210,7 @@ class CreateNavigatorSpec extends SpecBase {
       "navigate from DiscrepancyPackingPage" - {
         "to PackagingDetailsCYA" in {
           val userAnswers = emptyUserAnswers
-            .set(DiscrepancyPackingPage(1), PackingDetails("packagingCode", 1, "shippingMarks"))
+            .set(DiscrepancyPackingPage(1), PackingDetails(Some("packagingCode"), Some(1), Some("shippingMarks")))
             .success
             .value
           navigator.nextPage(DiscrepancyPackingPage(1), NormalMode, userAnswers) shouldBe
@@ -473,7 +473,7 @@ class CreateNavigatorSpec extends SpecBase {
       "navigate from DiscrepancyPackingPage" - {
         "to PackagingDetailsCYA" in {
           val userAnswers = emptyUserAnswers
-            .set(DiscrepancyPackingPage(1), PackingDetails("packagingCode", 2, "shippingMarks"))
+            .set(DiscrepancyPackingPage(1), PackingDetails(Some("packagingCode"), Some(2), Some("shippingMarks")))
             .success
             .value
           navigator.nextPage(DiscrepancyPackingPage(1), CheckMode, userAnswers) shouldBe
