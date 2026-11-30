@@ -115,19 +115,11 @@ enterDucr.error.invalid = EnterDucr must only include letters and numbers
 enterDucr.change.hidden = EnterDucr
 enterDucr.caption = Consignment details
 
-partOfConsolidation.title = Is this part of a consolidation?
-partOfConsolidation.heading = Is this part of a consolidation?
-partOfConsolidation.hint = If this consignment is grouped under a Master UCR (MUCR) with other declarations, select yes. Otherwise, select no.
-partOfConsolidation.no = No - this is a standalone consignment
-partOfConsolidation.yes = Yes - enter the MUCR
-partOfConsolidation.mucr = Master Unique Consignment Reference (MUCR)
-partOfConsolidation.mucr.hint = Up to 35 characters. This groups multiple DUCRs under one parent reference. The MUCR must be in an open state - if it has already been closed, your submission will be rejected.
-partOfConsolidation.checkYourAnswersLabel = MUCR
-partOfConsolidation.error.required = Select yes if partOfConsolidation
-partOfConsolidation.mucr.required = MUCR required
-partOfConsolidation.mucr.length = MUCR must be 35 characters or less
-partOfConsolidation.mucr.invalid = MUCR must only include letters and numbers
-partOfConsolidation.change.hidden = PartOfConsolidation
+partOfConsolidation.title = Do the goods have a Master Unique Consignment Reference (MUCR)?
+partOfConsolidation.heading = Do the goods have a Master Unique Consignment Reference (MUCR)?
+partOfConsolidation.checkYourAnswersLabel = Do the goods have a Master Unique Consignment Reference (MUCR)?
+partOfConsolidation.error.required = Select 'Yes' if the goods have a Master Unique Consignment Reference Number. If they do not, select 'No'
+partOfConsolidation.change.hidden = do the goods have a Master Unique Consignment Reference (MUCR)?
 
 isSplitExit.title = Is this a split exit?
 isSplitExit.heading = Is this a split exit?
@@ -620,3 +612,12 @@ whatDoYouWantToDo.viewOrCancel = View or cancel an existing notification
 whatDoYouWantToDo.checkYourAnswersLabel = What do you want to do?
 whatDoYouWantToDo.error.required = Select whatDoYouWantToDo
 whatDoYouWantToDo.change.hidden = WhatDoYouWantToDo
+
+enterMucr.title = What is the Master Unique Consignment Reference (MUCR)?
+enterMucr.heading = What is the Master Unique Consignment Reference (MUCR)?
+enterMucr.checkYourAnswersLabel = What is the Master Unique Consignment Reference (MUCR)?
+enterMucr.hint = For example, GB123456789012 0263N1
+enterMucr.error.required = Enter the Master Unique Consignment Reference
+enterMucr.error.length = The Master Unique Consignment Reference must be 35 characters or less //TODO possibly will change
+enterMucr.error.invalid = Enter the Master Unique Consignment Reference in the correct format. It can be up to 35 characters. For example, GB/A1B2-ABCDE12345
+enterMucr.change.hidden = what is the Master Unique Consignment Reference (MUCR)?

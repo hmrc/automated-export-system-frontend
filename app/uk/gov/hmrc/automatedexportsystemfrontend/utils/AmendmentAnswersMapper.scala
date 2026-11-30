@@ -160,8 +160,8 @@ class AmendmentAnswersMapper {
           b1 <- b1IfDucrPresentOrSame(a4, submissionId, consignment.referenceNumberUCR)
           b2 <- setAmendLocation(b1, submissionId, consignment.locationOfGoods)
           b3 <- b2.set(
-            AmendPartOfConsolidationPage(submissionId),
-            PartOfConsolidationAnswer(boolean = consignment.parentUCRID.isDefined, mucr = consignment.parentUCRID)
+            AmendEnterMucrPage(submissionId),
+            consignment.parentUCRID.getOrElse("") // TODO Revisit mapping
           )
           b4 <- consignment.modeOfTransportAtTheBorder match {
             case Some(code) =>

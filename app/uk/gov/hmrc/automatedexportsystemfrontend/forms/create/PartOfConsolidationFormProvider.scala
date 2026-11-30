@@ -17,37 +17,13 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.forms.create
 
 import play.api.data.Form
-import play.api.data.Forms.{mapping, optional}
-import uk.gov.hmrc.automatedexportsystemfrontend.forms.Constants.{mucrMaxLength, mucrRegex}
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.mappings.Mappings
-import uk.gov.hmrc.automatedexportsystemfrontend.models.PartOfConsolidationAnswer
 
 import javax.inject.Inject
 
 class PartOfConsolidationFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[PartOfConsolidationAnswer] =
-    Form(
-      mapping("boolean" -> boolean("partOfConsolidation.error.required"), "mucr" -> optional(text()))(PartOfConsolidationAnswer.apply)(answer =>
-        Some((answer.boolean, answer.mucr))
-      )
-    )
-
-  def validateAnswer(answer: PartOfConsolidationAnswer): Form[PartOfConsolidationAnswer] = {
-    val form: Form[PartOfConsolidationAnswer] = apply().fill(answer)
-    val mucr: String = answer.mucr.getOrElse("")
-
-    if (!answer.boolean) {
-      form.fill(answer.copy(mucr = None))
-    } else if (mucr.trim.isEmpty) {
-      form.withError("mucr", "partOfConsolidation.mucr.required")
-    } else if (mucr.length > mucrMaxLength) {
-      form.withError("mucr", "partOfConsolidation.mucr.length")
-    } else if (!mucr.matches(mucrRegex)) {
-      form.withError("mucr", "partOfConsolidation.mucr.invalid")
-    } else {
-      form
-    }
-  }
+  def apply(): Form[Boolean] =
+    Form("value" -> boolean("partOfConsolidation.error.required"))
 
 }
