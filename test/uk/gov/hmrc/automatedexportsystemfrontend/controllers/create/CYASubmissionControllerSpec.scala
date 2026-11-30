@@ -71,7 +71,9 @@ class CYASubmissionControllerSpec extends SpecBase {
         .get
         .set(EnterDucrPage, "DUCR")
         .get
-        .set(PartOfConsolidationPage, PartOfConsolidationAnswer(true, Some("123")))
+        .set(PartOfConsolidationPage, true)
+        .get
+        .set(EnterMucrPage, "123")
         .get
         .set(OfficeOfExitPage, OfficeOfExit.Belfast)
         .get
@@ -97,6 +99,9 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("MRN")
         body should include("Split exit")
         body should include("DUCR")
+        body should include("123")
+        body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
+        body should include("What is the Master Unique Consignment Reference (MUCR)?")
         body should include("123")
         body should include("Discrepancies")
         body should include("Location of goods")
@@ -141,7 +146,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         .get
         .set(EnterDucrPage, "DUCR")
         .get
-        .set(PartOfConsolidationPage, PartOfConsolidationAnswer(true, Some("123")))
+        .set(PartOfConsolidationPage, false)
         .get
         .set(OfficeOfExitPage, OfficeOfExit.Belfast)
         .get
@@ -176,6 +181,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("Split exit")
         body should include("DUCR")
         body should include("123")
+        body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
         body should include("Discrepancies")
         body should include("Location of goods")
         body should include("Type of location")

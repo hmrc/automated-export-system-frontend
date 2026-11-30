@@ -64,7 +64,9 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
         .get
         .set(AmendEnterDucrPage(submissionId), "DUCR")
         .get
-        .set(AmendPartOfConsolidationPage(submissionId), PartOfConsolidationAnswer(boolean = true, mucr = Some("123")))
+        .set(AmendPartOfConsolidationPage(submissionId), true)
+        .get
+        .set(AmendEnterMucrPage(submissionId), "123")
         .get
         .set(AmendOfficeOfExitPage(submissionId), OfficeOfExit.Belfast)
         .get
@@ -129,7 +131,8 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
 
         summaryRow("Discrepancies").select(".govuk-summary-list__value").text() shouldBe "No"
         summaryRow("Split exit").select(".govuk-summary-list__value").text() shouldBe "No"
-        summaryRow("MUCR").select(".govuk-summary-list__value").text() shouldBe "123"
+        summaryRow("Do the goods have a Master Unique Consignment Reference (MUCR)?").select(".govuk-summary-list__value").text() shouldBe "Yes"
+        summaryRow("What is the Master Unique Consignment Reference (MUCR)?").select(".govuk-summary-list__value").text() shouldBe "123"
 
         summaryRow("Office of exit").select(".govuk-summary-list__value").text() should not be empty
         summaryRow("Type of location").select(".govuk-summary-list__value").text() shouldBe
@@ -149,7 +152,14 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
 
         assertChangeLink("Discrepancies", amendRoute.AmendAnyDiscrepanciesController.onPageLoad(CheckMode, submissionId).url)
         assertChangeLink("Split exit", amendRoute.AmendIsSplitExitController.onPageLoad(CheckMode, submissionId).url)
-        assertChangeLink("MUCR", amendRoute.AmendPartOfConsolidationController.onPageLoad(CheckMode, submissionId).url)
+        assertChangeLink(
+          "Do the goods have a Master Unique Consignment Reference (MUCR)?",
+          amendRoute.AmendPartOfConsolidationController.onPageLoad(CheckMode, submissionId).url
+        )
+        assertChangeLink(
+          "What is the Master Unique Consignment Reference (MUCR)?",
+          amendRoute.AmendEnterMucrController.onPageLoad(CheckMode, submissionId).url
+        )
         assertChangeLink("Office of exit", amendRoute.AmendOfficeOfExitController.onPageLoad(CheckMode, submissionId).url)
         assertChangeLink("Type of location", amendRoute.AmendLocationTypeController.onPageLoad(CheckMode, submissionId).url)
         assertChangeLink("Identified by", amendRoute.AmendLocationIdController.onPageLoad(CheckMode, submissionId).url)

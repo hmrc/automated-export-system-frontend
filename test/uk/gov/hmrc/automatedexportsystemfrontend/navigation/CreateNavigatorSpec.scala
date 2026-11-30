@@ -296,8 +296,20 @@ class CreateNavigatorSpec extends SpecBase {
       }
 
       "navigate from PartOfConsolidationPage" - {
-        "to CYASubmissionPage" in {
-          navigator.nextPage(PartOfConsolidationPage, CheckMode, emptyUserAnswers) shouldBe
+        "to EnterDucrPage in check mode when true" in {
+          val userAnswers = emptyUserAnswers
+            .set(PartOfConsolidationPage, true)
+            .success
+            .value
+          navigator.nextPage(PartOfConsolidationPage, CheckMode, userAnswers) shouldBe
+            createRoute.EnterMucrController.onPageLoad(CheckMode)
+        }
+        "to CYASubmissionPage when false" in {
+          val userAnswers = emptyUserAnswers
+            .set(PartOfConsolidationPage, false)
+            .success
+            .value
+          navigator.nextPage(PartOfConsolidationPage, CheckMode, userAnswers) shouldBe
             createRoute.CYASubmissionController.onPageLoad()
         }
       }
@@ -598,7 +610,7 @@ class CreateNavigatorSpec extends SpecBase {
         }
       }
 
-      Seq(EnterMrnPage, EnterDucrPage, PartOfConsolidationPage, LocationTypePage, LocationIdPage, OfficeOfExitPage).foreach { page =>
+      Seq(EnterMrnPage, EnterDucrPage, EnterMucrPage, LocationTypePage, LocationIdPage, OfficeOfExitPage).foreach { page =>
         s"navigate from $page" - {
           "to CYASubmissionPage" in {
             navigator.nextPage(page, CheckMode, emptyUserAnswers) shouldBe
