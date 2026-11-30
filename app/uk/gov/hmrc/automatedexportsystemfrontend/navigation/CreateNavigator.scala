@@ -23,7 +23,6 @@ import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, Mode, Normal
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.Navigator
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.Page
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
-import uk.gov.hmrc.automatedexportsystemfrontend.queries.{DiscrepancyReference, DiscrepancySeals, DiscrepancyTransportDoc}
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.{
   DiscrepancyGoods,
   DiscrepancyReference,
@@ -53,7 +52,7 @@ class CreateNavigator extends Navigator {
     case DiscrepancyTransportMeansPage                => _ => createRoute.DiscrepancyTransportDocController.onPageLoad(1, NormalMode)
     case DiscrepancyTransportDocPage(docIndex)        => userAnswers => discrepancyTransportDocRoute(userAnswers, docIndex, NormalMode)
     case DiscrepancyGoodsPage(goodsItemIndex)         => userAnswers => discrepancyGoodsRoute(userAnswers, goodsItemIndex, NormalMode)
-    case DiscrepancyPackingPage(packagingDetailIndex) => _ => createRoute.PackagingDetailsCYAController.onPageLoad(packagingDetailIndex, NormalMode)
+    case DiscrepancyPackingPage(packagingDetailIndex) => userAnswers => discrepancyPackingRoute(userAnswers, packagingDetailIndex, NormalMode)
   }
 
   override val checkRoutes: Page => UserAnswers => Call = {
@@ -69,7 +68,7 @@ class CreateNavigator extends Navigator {
     case DiscrepancyTransportMeansPage                => discrepancyTransportMeansCheckRoute
     case DiscrepancyTransportDocPage(docIndex)        => userAnswers => discrepancyTransportDocRoute(userAnswers, docIndex, CheckMode)
     case DiscrepancyGoodsPage(goodsItemIndex)         => userAnswers => discrepancyGoodsRoute(userAnswers, goodsItemIndex, CheckMode)
-    case DiscrepancyPackingPage(packagingDetailIndex) => _ => createRoute.PackagingDetailsCYAController.onPageLoad(packagingDetailIndex, CheckMode)
+    case DiscrepancyPackingPage(packagingDetailIndex) => userAnswers => discrepancyPackingRoute(userAnswers, packagingDetailIndex, CheckMode)
     case _                                            => _ => createRoute.CYASubmissionController.onPageLoad()
   }
 
@@ -190,4 +189,12 @@ class CreateNavigator extends Navigator {
 
   private def hasExistingTransportDocs(userAnswers: UserAnswers): Boolean =
     DiscrepancyTransportDoc.count(userAnswers) > 0
+
+  private def discrepancyPackingRoute(userAnswers: UserAnswers, packagingDetailIndex: Int, mode: Mode): Call =
+    (userAnswers.get(DiscrepancyPackingPage(packagingDetailIndex)), mode) match {
+      case (Some(_), _)       => createRoute.PackagingDetailsCYAController.onPageLoad(packagingDetailIndex, mode)
+      case (None, NormalMode) => createRoute.CYASubmissionController.onPageLoad()
+      case (None, CheckMode)  => createRoute.CYASubmissionController.onPageLoad()
+    }
+
 }

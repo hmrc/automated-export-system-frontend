@@ -32,6 +32,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.models.{
   ContainerDetails,
   LocationDetails,
   LocationType,
+  ModeOfTransportAtBorder,
   OfficeOfExit,
   PartOfConsolidationAnswer,
   TransportAcrossBorderDetails
@@ -194,7 +195,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("transportIdNumber")
         body should include("Transport means nationality")
         body should include("countryOfRegistration")
-        // TODO: Revisit the transport document assertions when the CYA section is ready.
+        // TODO: Revisit the transport document and goods assertions when the CYA section is ready.
 //        body should include("Transport document type")
 //        body should include("1")
 //        body should include("Transport document reference")

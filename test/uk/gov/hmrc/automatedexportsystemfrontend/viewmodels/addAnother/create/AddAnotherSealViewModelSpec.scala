@@ -29,7 +29,6 @@ class AddAnotherSealViewModelSpec extends SpecBase {
 
   private implicit val messages: Messages = Helpers.stubMessages()
   val transportEquipmentIndex: Int = 1
-
   val userAnswers = emptyUserAnswers
     .set(DiscrepancySealsPage(transportEquipmentIndex, 1), "sealIdentifier")
     .get
