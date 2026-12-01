@@ -45,9 +45,9 @@ class CreateNavigator extends Navigator {
       userAnswers => discrepancyReferenceRoute(userAnswers, transportEquipmentIndex, discrepancyReferenceIndex, NormalMode)
     case DiscrepancyTransportMeansPage         => _ => createRoute.DiscrepancyTransportDocController.onPageLoad(1, NormalMode)
     case DiscrepancyTransportDocPage(docIndex) => userAnswers => discrepancyTransportDocRoute(userAnswers, docIndex, NormalMode)
+    case DiscrepancyGoodsPage(goodsItemIndex)  => userAnswers => discrepancyGoodsRoute(userAnswers, goodsItemIndex, NormalMode)
     case DiscrepancyPackingPage(goodsItemIndex, packagingDetailIndex) =>
       userAnswers => discrepancyPackingRoute(userAnswers, goodsItemIndex, packagingDetailIndex, NormalMode)
-    case DiscrepancyGoodsPage(goodsItemIndex) => userAnswers => discrepancyGoodsRoute(userAnswers, goodsItemIndex, NormalMode)
   }
 
   override val checkRoutes: Page => UserAnswers => Call = {
@@ -174,7 +174,7 @@ class CreateNavigator extends Navigator {
     DiscrepancySeals(transportEquipmentIndex).count(userAnswers) > 0
 
   private def discrepancyGoodsRoute(userAnswers: UserAnswers, goodsItemIndex: Int, mode: Mode): Call =
-    (userAnswers.get(DiscrepancyGoodsPage(goodsItemIndex))) match {
+    userAnswers.get(DiscrepancyGoodsPage(goodsItemIndex)) match {
       case Some(_)                                   => createRoute.DiscrepancyPackingController.onPageLoad(goodsItemIndex, 1, mode)
       case None if hasExistingGoodsItem(userAnswers) => createRoute.AddAnotherGoodsItemController.onPageLoad(None, mode)
       case None                                      => createRoute.CYASubmissionController.onPageLoad()

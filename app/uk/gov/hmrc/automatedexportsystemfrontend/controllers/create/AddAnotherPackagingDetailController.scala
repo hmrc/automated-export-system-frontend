@@ -43,8 +43,6 @@ class AddAnotherPackagingDetailController @Inject() (
 
   private val logger = Logger(classOf[AddAnotherPackagingDetailController])
 
-  def form(allowMore: Boolean): Form[Boolean] = formProvider(allowMore)
-
   def onPageLoad(goodsItemIndex: Int, page: Option[Int], mode: Mode): Action[AnyContent] = (actionBuilder andThen getData andThen requireData) {
     implicit request =>
       val viewModel = AddAnotherPackagingDetailViewModel(request.userAnswers, page, goodsItemIndex, mode)
@@ -59,7 +57,7 @@ class AddAnotherPackagingDetailController @Inject() (
       } else if (page != viewModel.pageParam) {
         Redirect(createRoute.AddAnotherPackagingDetailController.onPageLoad(goodsItemIndex, viewModel.pageParam, mode))
       } else {
-        Ok(view(form(viewModel.allowMore), goodsItemIndex, viewModel, mode))
+        Ok(view(formProvider(viewModel.allowMore), goodsItemIndex, viewModel, mode))
       }
   }
 
