@@ -147,7 +147,7 @@ class SubmissionViewModelMapperSpec extends AnyWordSpec with Matchers {
     }
 
     "should paginate when there are 26 submissions" in {
-      SubmissionViewModelMapper.toViewModel(response(26), Some(1)).pagination.get.items.get.size // .value.size shouldBe 2
+      SubmissionViewModelMapper.toViewModel(response(26), Some(1)).pagination.get.items.get.size shouldBe 2
     }
 
     "should link Previous and Next to the adjacent pages" in {
