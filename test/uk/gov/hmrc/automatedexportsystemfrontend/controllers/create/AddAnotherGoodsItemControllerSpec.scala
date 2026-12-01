@@ -248,7 +248,7 @@ class AddAnotherGoodsItemControllerSpec extends SpecBase with MockitoSugar {
           }
         }
 
-        "must redirect to Discrepancy packing when No is selected" in {
+        "must redirect to final CYA when No is selected" in {
           val application = applicationBuilder(userAnswers = Some(userAnswers))
             .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
             .build()
@@ -261,20 +261,16 @@ class AddAnotherGoodsItemControllerSpec extends SpecBase with MockitoSugar {
             val result = route(application, request).value
 
             status(result) shouldBe SEE_OTHER
-            redirectLocation(result).value shouldBe createRoute.DiscrepancyPackingController.onPageLoad(1, NormalMode).url
+            redirectLocation(result).value shouldBe createRoute.CYASubmissionController.onPageLoad().url
           }
         }
 
         "must return a Bad Request when no option chosen and max limit not reached while preserving pagination page number" in {
-
           val goodsItemsList = (1 to 51).map { number =>
             WhatHasChangedDetails(Some(number), Some(s"5GB0000000-$number"), number.toString, number.toString)
           }.toList
 
-          val userAnswers = emptyUserAnswers
-            .set(DiscrepancyGoods, goodsItemsList)
-            .success
-            .value
+          val userAnswers = emptyUserAnswers.set(DiscrepancyGoods, goodsItemsList).success.value
 
           val application = applicationBuilder(userAnswers = Some(userAnswers))
             .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
@@ -295,7 +291,7 @@ class AddAnotherGoodsItemControllerSpec extends SpecBase with MockitoSugar {
           }
         }
 
-        "must redirect to packaging page when maximum items reached" in {
+        "must redirect to final CYA page when maximum items reached" in {
 
           val goodsItemsList = (1 to maxGoodsItem).map { number =>
             WhatHasChangedDetails(Some(number), Some(s"5GB0000000-$number"), number.toString, number.toString)
@@ -316,7 +312,7 @@ class AddAnotherGoodsItemControllerSpec extends SpecBase with MockitoSugar {
             val result = route(application, request).value
 
             status(result) shouldBe SEE_OTHER
-            redirectLocation(result).value shouldBe createRoute.DiscrepancyPackingController.onPageLoad(1, NormalMode).url
+            redirectLocation(result).value shouldBe createRoute.CYASubmissionController.onPageLoad().url
           }
         }
 
