@@ -21,7 +21,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.forms.Constants.pageSize
 import uk.gov.hmrc.govukfrontend.views.viewmodels.pagination.{Pagination, PaginationItem, PaginationLink}
 
 object PaginationBuilder {
-  // val pageSize = 2
+
   def totalPages(itemCount: Int): Int =
     ((itemCount - 1) / pageSize) + 1
 
