@@ -18,15 +18,15 @@ package uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission
 
 import play.api.i18n.Lang.logger
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
-import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import play.api.mvc.{Action, AnyContent, Flash, MessagesControllerComponents}
 import uk.gov.hmrc.automatedexportsystemfrontend.connectors.AutomatedExportSystemConnector
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.{problem, submission}
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.{EnterDucrPage, EnterMrnPage}
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CreateSubmissionDataService
 import uk.gov.hmrc.automatedexportsystemfrontend.utils.UserAnswerHelper
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission
+import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -48,12 +48,16 @@ class SubmissionController @Inject() (
     (actionBuilder andThen getData andThen requireData).async { implicit request =>
       submissionDataService.buildStandardSubmission(request.userAnswers) match {
         case Some(xmlSubmission) =>
+          val mrnOpt = request.userAnswers.get(EnterMrnPage)
+          val ducrOpt = request.userAnswers.get(EnterDucrPage)
           val doSubmission =
             automatedExportSystemConnector
               .submitIE507a(xmlSubmission)
               .flatMap { _ =>
                 sessionRepository.set(userAnswerHelper.removeStandardSubmissionAnswers(request.userAnswers)).map { _ =>
-                  Redirect(submission.routes.StandardSubmissionConfirmationController.onPageLoad().url)
+                  val flashData = Seq(mrnOpt.map(mrn => "mrn" -> mrn), ducrOpt.map(ducr => "ducr" -> ducr)).flatten.toMap
+
+                  Redirect(submission.routes.StandardSubmissionConfirmationController.onPageLoad().url).flashing(Flash(flashData))
                 }
               }
               .recoverWith { case scala.util.control.NonFatal(ex) =>
