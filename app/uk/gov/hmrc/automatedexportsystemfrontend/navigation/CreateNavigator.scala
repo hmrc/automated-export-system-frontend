@@ -31,6 +31,7 @@ class CreateNavigator extends Navigator {
     case EnterMrnPage               => _ => createRoute.EnterDucrController.onPageLoad(NormalMode)
     case EnterDucrPage              => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
     case PartOfConsolidationPage    => partOfConsolidationRoute
+    case EnterMucrPage              => _ => createRoute.LocationTypeController.onPageLoad(NormalMode)
     case LocationTypePage           => _ => createRoute.LocationIdController.onPageLoad(NormalMode)
     case LocationIdPage             => _ => createRoute.OfficeOfExitController.onPageLoad(NormalMode)
     case OfficeOfExitPage           => _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
@@ -51,6 +52,7 @@ class CreateNavigator extends Navigator {
   }
 
   override val checkRoutes: Page => UserAnswers => Call = {
+    case PartOfConsolidationPage    => partOfConsolidationCheckRoute
     case IsSplitExitPage            => isSplitExitCheckRoute
     case AnyDiscrepanciesPage       => anyDiscrepanciesCheckRoute
     case DiscrepancyConsignmentPage => discrepancyConsignmentCheckRoute
@@ -70,8 +72,16 @@ class CreateNavigator extends Navigator {
 
   private def partOfConsolidationRoute(answers: UserAnswers): Call =
     answers.get(PartOfConsolidationPage) match {
-      case Some(_, _) => createRoute.LocationTypeController.onPageLoad(NormalMode)
-      case None       => problemRoute.JourneyRecoveryController.onPageLoad()
+      case Some(true)  => createRoute.EnterMucrController.onPageLoad(NormalMode)
+      case Some(false) => createRoute.LocationTypeController.onPageLoad(NormalMode)
+      case None        => problemRoute.JourneyRecoveryController.onPageLoad()
+    }
+
+  private def partOfConsolidationCheckRoute(answers: UserAnswers): Call =
+    answers.get(PartOfConsolidationPage) match {
+      case Some(true)  => createRoute.EnterMucrController.onPageLoad(CheckMode)
+      case Some(false) => createRoute.CYASubmissionController.onPageLoad()
+      case None        => problemRoute.JourneyRecoveryController.onPageLoad()
     }
 
   private def isSplitExitRoute(answers: UserAnswers): Call =

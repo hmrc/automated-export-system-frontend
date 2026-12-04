@@ -30,7 +30,6 @@ import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancyConsign
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
 
 import scala.concurrent.ExecutionContext
-
 import javax.inject.Inject
 import scala.concurrent.Future
 
@@ -68,6 +67,7 @@ class CYASubmissionController @Inject() (
       EnterMrnSummary.row(answers),
       EnterDucrSummary.row(answers),
       PartOfConsolidationSummary.row(answers),
+      EnterMucrSummary.row(answers),
       IsSplitExitSummary.row(answers),
       AnyDiscrepanciesSummary.row(answers)
     )

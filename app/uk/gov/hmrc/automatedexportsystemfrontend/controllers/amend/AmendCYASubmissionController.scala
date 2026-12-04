@@ -85,7 +85,8 @@ class AmendCYASubmissionController @Inject() (
                 answers.get(AmendEnterDucrPage(submissionId)).flatMap { answer =>
                   AmendEnterDucrSummary.lockedRow(answer, submissionId)
                 },
-                AmendPartOfConsolidationSummary.row(answers)(submissionId)
+                AmendPartOfConsolidationSummary.row(answers)(submissionId),
+                AmendEnterMucrSummary.row(answers)(submissionId)
               ).flatten
             )
 

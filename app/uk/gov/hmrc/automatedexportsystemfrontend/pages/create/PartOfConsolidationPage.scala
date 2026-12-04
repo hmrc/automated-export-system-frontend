@@ -19,10 +19,20 @@ package uk.gov.hmrc.automatedexportsystemfrontend.pages.create
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.QuestionPage
 import play.api.libs.json.JsPath
 import uk.gov.hmrc.automatedexportsystemfrontend.models.PartOfConsolidationAnswer
+import uk.gov.hmrc.automatedexportsystemfrontend.models.UserAnswers
 
-case object PartOfConsolidationPage extends QuestionPage[PartOfConsolidationAnswer] {
+import scala.util.Try
+
+case object PartOfConsolidationPage extends QuestionPage[Boolean] {
 
   override def path: JsPath = JsPath \ "standard" \ toString
 
-  override def toString: String = "mucr"
+  override def toString: String = "partOfConsolidation"
+
+  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
+    value match {
+      case Some(false) =>
+        userAnswers.remove(EnterMucrPage)
+      case _ => super.cleanup(value, userAnswers)
+    }
 }
