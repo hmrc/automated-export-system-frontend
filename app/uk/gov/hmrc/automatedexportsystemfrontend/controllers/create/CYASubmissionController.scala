@@ -32,7 +32,6 @@ import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
 import scala.concurrent.ExecutionContext
 
 import javax.inject.Inject
-import scala.concurrent.Future
 
 class CYASubmissionController @Inject() (
   override val messagesApi: MessagesApi,
@@ -57,7 +56,8 @@ class CYASubmissionController @Inject() (
               SummaryListViewModel(exportOperationRowsGenerator(userAnswers).flatten),
               SummaryListViewModel(locationOfGoodsRowsGenerator(userAnswers).flatten),
               SummaryListViewModel(customsOfficeExitRowGenerator(userAnswers).flatten),
-              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, description).flatten)
+              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, description).flatten),
+              SummaryListViewModel(DiscrepancyGoodsSummary.finalCYARows(userAnswers))
             )
           )
         }
@@ -93,12 +93,7 @@ class CYASubmissionController @Inject() (
 
     Seq(DiscrepancyConsignmentSummary.row(answers, transportDescription)) ++
       transportEquipmentRows ++
-      // Seq(DiscrepancySealsSummary.row(answers)) ++ TODO: Add Seals summary once design is finalised
-      // Seq(DiscrepancyReferenceSummary.row(answers)) ++ TODO: Add goods reference once design is finalised
       DiscrepancyTransportMeansSummary.rows(answers).toSeq.flatten.map(Some(_))
-    // DiscrepancyTransportDocSummary.rows(answers).toSeq.flatten.map(Some(_)) ++ TODO: Temp comment out check with team
-    // DiscrepancyGoodsSummary.rows(answers).toSeq.flatten.map(Some(_)) TODO: Add goods item summary once design is finalised
   }
-  // DiscrepancyPackingSummary.rows(answers).toSeq.flatten.map(Some(_)) TODO: Add packing details once design is finalised
 
 }
