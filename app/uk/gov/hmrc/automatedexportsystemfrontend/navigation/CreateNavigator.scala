@@ -175,7 +175,7 @@ class CreateNavigator extends Navigator {
 
   private def discrepancyGoodsRoute(userAnswers: UserAnswers, goodsItemIndex: Int, mode: Mode): Call =
     userAnswers.get(DiscrepancyGoodsPage(goodsItemIndex)) match {
-      case Some(_)                                   => createRoute.DiscrepancyPackingController.onPageLoad(goodsItemIndex, 1, mode)
+      case Some(_)                                   => createRoute.GoodsItemCYAController.onPageLoad(goodsItemIndex, mode)
       case None if hasExistingGoodsItem(userAnswers) => createRoute.AddAnotherGoodsItemController.onPageLoad(None, mode)
       case None                                      => createRoute.CYASubmissionController.onPageLoad()
     }

@@ -182,13 +182,13 @@ class CreateNavigatorSpec extends SpecBase {
       }
 
       "navigate from DiscrepancyGoodsPage" - {
-        "to DiscrepancyPacking when there is a good item" in {
+        "to Discrepancy Goods CYA when there is a good item" in {
           val userAnswers = emptyUserAnswers
             .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("declarationUniqueConsignmentReference"), "newGrossMass", "newNetMass"))
             .success
             .value
           navigator.nextPage(DiscrepancyGoodsPage(1), NormalMode, userAnswers) shouldBe
-            createRoute.DiscrepancyPackingController.onPageLoad(1, 1, NormalMode)
+            createRoute.GoodsItemCYAController.onPageLoad(1, NormalMode)
         }
 
         "to Final CYA when there is no goods item" in {

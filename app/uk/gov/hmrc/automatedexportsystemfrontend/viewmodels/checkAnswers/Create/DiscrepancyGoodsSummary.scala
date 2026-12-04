@@ -19,14 +19,17 @@ package uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.checkAnswers.Create
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, Mode, UserAnswers}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, Mode, UserAnswers, WhatHasChangedDetails}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancyGoodsPage
+import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyGoods
 import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.govuk.summarylist.*
 import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.implicits.*
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 
 object DiscrepancyGoodsSummary {
+
+  val maxIndividualRows: Int = 10
 
   def rows(goodsItemIndex: Int, answers: UserAnswers, mode: Mode)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
     answers.get(DiscrepancyGoodsPage(goodsItemIndex)).map { answer =>
@@ -80,4 +83,34 @@ object DiscrepancyGoodsSummary {
         )
       ).flatten
     }
+
+  def finalCYARows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] = {
+    val goods = DiscrepancyGoods.getAll(answers)
+
+    if (goods.size > maxIndividualRows) Seq(collapsedRow(goods.size))
+    else goods.zipWithIndex.map { case (item, i) => itemRow(item.declarationGoodsItemNumber, i + 1) }
+  }
+
+  private def itemRow(
+    goodsItemNumber: Option[Int],
+    index: Int
+  )(implicit messages: Messages): SummaryListRow = // TODO: goodsItemNumber becomes mandatory in future ticket
+    SummaryListRowViewModel(
+      key = messages("cYASubmission.goodsItem", index),
+      value = ValueViewModel(Text(goodsItemNumber.fold(index.toString)(_.toString))),
+      actions = Seq(
+        ActionItemViewModel("site.change", createRoute.DiscrepancyGoodsController.onPageLoad(index, CheckMode).url)
+          .withVisuallyHiddenText(messages("cYASubmission.goodsItem.change.hidden", index))
+      )
+    )
+
+  private def collapsedRow(count: Int)(implicit messages: Messages): SummaryListRow =
+    SummaryListRowViewModel(
+      key = messages("cYASubmission.goodsItems"),
+      value = ValueViewModel(Text(messages("cYASubmission.goodsItems.count", count))),
+      actions = Seq(
+        ActionItemViewModel("site.change", createRoute.AddAnotherGoodsItemController.onPageLoad(None, CheckMode).url)
+          .withVisuallyHiddenText(messages("cYASubmission.goodsItems.change.hidden"))
+      )
+    )
 }
