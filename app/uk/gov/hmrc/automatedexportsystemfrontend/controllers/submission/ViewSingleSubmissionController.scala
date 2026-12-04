@@ -88,7 +88,7 @@ class ViewSingleSubmissionController @Inject() (
 
       val transportCode = consignment.flatMap(_.modeOfTransportAtTheBorder).map(_.toString)
 
-      codeListService.getTransportModeDescription(transportCode).map { transportDescription =>
+      codeListService.getTransportModeDescription(transportCode, messagesApi.preferred(request)).map { transportDescription =>
         Ok(
           view(
             submissionId,

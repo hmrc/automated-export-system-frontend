@@ -52,7 +52,7 @@ class ViewSubmissionController @Inject() (
         transportCode = response.goodsShipment
           .flatMap(_.consignment.modeOfTransportAtTheBorder)
           .map(_.toString)
-        transportDescription <- codeListService.getTransportModeDescription(transportCode)
+        transportDescription <- codeListService.getTransportModeDescription(transportCode, messagesApi.preferred(request))
         viewModel = ViewSubmissionViewModelMapper
           .toViewModel(response)
           .copy(discrepancyConsignment = transportCode.map { _ =>

@@ -36,4 +36,13 @@ class AmendDiscrepancyConsignmentFormProvider @Inject() extends Mappings {
         .verifying("discrepancyConsignment.error.invalid", code => allowedCodes.contains(code))
     )
   }
+
+  def withoutCodeList(): Form[String] = {
+    val allowedCodes = Set("1", "2", "3", "4")
+
+    Form(
+      "value" -> text("discrepancyConsignment.error.required")
+        .verifying("discrepancyConsignment.error.invalid", code => allowedCodes.contains(code))
+    )
+  }
 }

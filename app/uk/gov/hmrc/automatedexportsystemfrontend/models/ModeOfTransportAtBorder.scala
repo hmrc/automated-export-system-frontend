@@ -19,6 +19,7 @@ package uk.gov.hmrc.automatedexportsystemfrontend.models
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.radios.RadioItem
+import uk.gov.hmrc.govukfrontend.views.viewmodels.select.SelectItem
 
 sealed trait ModeOfTransportAtBorder
 
@@ -42,6 +43,15 @@ object ModeOfTransportAtBorder extends Enumerable.Implicits {
     case 4 => Some(Air)
     case _ => None
   }
+
+  def selectOptions(implicit messages: Messages): Seq[SelectItem] =
+    Seq(
+      SelectItem(text = messages("discrepancyConsignment.placeholder"), value = Some("")),
+      SelectItem(text = messages("discrepancyConsignment.sea"), value = Some("1")),
+      SelectItem(text = messages("discrepancyConsignment.rail"), value = Some("2")),
+      SelectItem(text = messages("discrepancyConsignment.road"), value = Some("3")),
+      SelectItem(text = messages("discrepancyConsignment.air"), value = Some("4"))
+    )
 
   implicit val enumerable: Enumerable[ModeOfTransportAtBorder] =
     Enumerable(values.map(v => v.toString -> v): _*)

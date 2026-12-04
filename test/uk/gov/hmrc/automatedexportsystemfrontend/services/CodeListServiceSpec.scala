@@ -16,13 +16,15 @@
 
 package uk.gov.hmrc.automatedexportsystemfrontend.services
 
-import org.mockito.Mockito.{reset, when}
+import org.mockito.Mockito.{never, reset, verify, when}
 import org.scalatest.BeforeAndAfterEach
 import org.scalatestplus.mockito.MockitoSugar
 import play.api.libs.json.Json
 import uk.gov.hmrc.automatedexportsystemfrontend.connectors.CodeListConnector
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.models.codelists.CodeListEntry
+import uk.gov.hmrc.automatedexportsystemfrontend.config.FrontendAppConfig
+import play.api.test.Helpers.stubMessages
 
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -32,6 +34,8 @@ class CodeListServiceSpec extends SpecBase with MockitoSugar with BeforeAndAfter
 
   private val connector = mock[CodeListConnector]
 
+  private val frontendAppConfig = mock[FrontendAppConfig]
+
   private val sea =
     CodeListEntry("1", "Sea transport", Json.obj())
 
@@ -40,7 +44,7 @@ class CodeListServiceSpec extends SpecBase with MockitoSugar with BeforeAndAfter
 
   override def beforeEach(): Unit = {
     super.beforeEach()
-    reset(connector)
+    reset(connector, frontendAppConfig)
   }
 
   "getTransportModes" - {
@@ -49,7 +53,7 @@ class CodeListServiceSpec extends SpecBase with MockitoSugar with BeforeAndAfter
       when(connector.getTransportModes())
         .thenReturn(Future.successful(Seq(sea, road)))
 
-      val service = new CodeListService(connector)
+      val service = new CodeListService(connector, frontendAppConfig)
 
       service.getTransportModes().futureValue shouldBe Seq(sea, road)
     }
@@ -58,7 +62,7 @@ class CodeListServiceSpec extends SpecBase with MockitoSugar with BeforeAndAfter
       when(connector.getTransportModes())
         .thenReturn(Future.successful(Seq.empty))
 
-      val service = new CodeListService(connector)
+      val service = new CodeListService(connector, frontendAppConfig)
 
       service.getTransportModes().failed.futureValue.getMessage should include("TransportMode codelist is empty")
     }
@@ -67,7 +71,7 @@ class CodeListServiceSpec extends SpecBase with MockitoSugar with BeforeAndAfter
       when(connector.getTransportModes())
         .thenReturn(Future.successful(Seq(sea, sea.copy(value = "Duplicate"))))
 
-      val service = new CodeListService(connector)
+      val service = new CodeListService(connector, frontendAppConfig)
 
       service.getTransportModes().failed.futureValue.getMessage should include("duplicate codes")
     }
@@ -76,7 +80,7 @@ class CodeListServiceSpec extends SpecBase with MockitoSugar with BeforeAndAfter
       when(connector.getTransportModes())
         .thenReturn(Future.successful(Seq(sea.copy(key = " "))))
 
-      val service = new CodeListService(connector)
+      val service = new CodeListService(connector, frontendAppConfig)
 
       service.getTransportModes().failed.futureValue.getMessage should include("empty code or description")
     }
@@ -85,7 +89,7 @@ class CodeListServiceSpec extends SpecBase with MockitoSugar with BeforeAndAfter
       when(connector.getTransportModes())
         .thenReturn(Future.successful(Seq(sea.copy(value = " "))))
 
-      val service = new CodeListService(connector)
+      val service = new CodeListService(connector, frontendAppConfig)
 
       service.getTransportModes().failed.futureValue.getMessage should include("empty code or description")
     }
@@ -96,10 +100,40 @@ class CodeListServiceSpec extends SpecBase with MockitoSugar with BeforeAndAfter
       when(connector.getTransportModes())
         .thenReturn(Future.failed(failure))
 
-      val service = new CodeListService(connector)
+      val service = new CodeListService(connector, frontendAppConfig)
 
       service.getTransportModes().failed.futureValue shouldBe failure
     }
+
+  }
+
+  "getTransportModeDescription with feature switch" - {
+
+    "must use the code list when enableLists is true" in {
+      when(frontendAppConfig.enableLists).thenReturn(true)
+
+      when(connector.getTransportModes())
+        .thenReturn(Future.successful(Seq(sea, road)))
+
+      val service = new CodeListService(connector, frontendAppConfig)
+
+      service
+        .getTransportModeDescription(Some("1"), stubMessages())
+        .futureValue shouldBe Some("Sea transport")
+    }
+
+    "must use the local description when enableLists is false" in {
+      when(frontendAppConfig.enableLists).thenReturn(false)
+
+      val service = new CodeListService(connector, frontendAppConfig)
+
+      service
+        .getTransportModeDescription(Some("1"), stubMessages())
+        .futureValue shouldBe Some("discrepancyConsignment.sea")
+
+      verify(connector, never()).getTransportModes()
+    }
+
   }
 
   "selectItems" - {

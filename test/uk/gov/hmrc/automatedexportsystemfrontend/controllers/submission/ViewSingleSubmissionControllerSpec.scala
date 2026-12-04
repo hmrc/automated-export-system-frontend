@@ -171,7 +171,7 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
       when(mockAutomatedExportSystemConnector.getSingleSubmission(any[String])(any()))
         .thenReturn(Future.successful(SingleSubmissionResponseParser.parse(XML.loadString(mockResponseBody))))
 
-      when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](Some("1")))(using any[HeaderCarrier]()))
+      when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](Some("1")), any)(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(Some("Sea transport")))
 
       val application = applicationBuilder(userAnswers = None)

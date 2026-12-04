@@ -49,18 +49,21 @@ class CYASubmissionController @Inject() (
     (actionBuilder andThen getData andThen requireData).async { implicit request =>
       val userAnswers = request.userAnswers
 
-      codeListService
-        .getTransportModeDescription(userAnswers.get(DiscrepancyConsignmentPage))
-        .map { description =>
-          Ok(
-            view(
-              SummaryListViewModel(exportOperationRowsGenerator(userAnswers).flatten),
-              SummaryListViewModel(locationOfGoodsRowsGenerator(userAnswers).flatten),
-              SummaryListViewModel(customsOfficeExitRowGenerator(userAnswers).flatten),
-              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, description).flatten)
-            )
+      val transportCode = userAnswers.get(DiscrepancyConsignmentPage)
+
+      val descriptionFuture =
+        codeListService.getTransportModeDescription(transportCode, messagesApi.preferred(request))
+
+      descriptionFuture.map { description =>
+        Ok(
+          view(
+            SummaryListViewModel(exportOperationRowsGenerator(userAnswers).flatten),
+            SummaryListViewModel(locationOfGoodsRowsGenerator(userAnswers).flatten),
+            SummaryListViewModel(customsOfficeExitRowGenerator(userAnswers).flatten),
+            SummaryListViewModel(discrepancyRowsGenerator(userAnswers, description).flatten)
           )
-        }
+        )
+      }
     }
 
   private def exportOperationRowsGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
