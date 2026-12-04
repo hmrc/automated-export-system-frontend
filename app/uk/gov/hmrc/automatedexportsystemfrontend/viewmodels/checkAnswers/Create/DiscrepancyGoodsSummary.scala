@@ -19,6 +19,7 @@ package uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.checkAnswers.Create
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
+import uk.gov.hmrc.automatedexportsystemfrontend.forms.Constants.maxRowsInFinalCYA
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, Mode, UserAnswers, WhatHasChangedDetails}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancyGoodsPage
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyGoods
@@ -28,8 +29,6 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 
 object DiscrepancyGoodsSummary {
-
-  val maxIndividualRows: Int = 10
 
   def rows(goodsItemIndex: Int, answers: UserAnswers, mode: Mode)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
     answers.get(DiscrepancyGoodsPage(goodsItemIndex)).map { answer =>
@@ -87,7 +86,7 @@ object DiscrepancyGoodsSummary {
   def finalCYARows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] = {
     val goods = DiscrepancyGoods.getAll(answers)
 
-    if (goods.size > maxIndividualRows) Seq(collapsedRow(goods.size))
+    if (goods.size > maxRowsInFinalCYA) Seq(collapsedRow(goods.size))
     else goods.zipWithIndex.map { case (item, i) => itemRow(item.declarationGoodsItemNumber, i + 1) }
   }
 
