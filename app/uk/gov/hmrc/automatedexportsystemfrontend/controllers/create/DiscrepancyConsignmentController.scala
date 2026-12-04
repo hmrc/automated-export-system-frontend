@@ -27,6 +27,8 @@ import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
 import uk.gov.hmrc.automatedexportsystemfrontend.views.html.create.DiscrepancyConsignmentView
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
+import uk.gov.hmrc.automatedexportsystemfrontend.config.FrontendAppConfig
+import uk.gov.hmrc.automatedexportsystemfrontend.models.ModeOfTransportAtBorder
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -40,6 +42,7 @@ class DiscrepancyConsignmentController @Inject() (
   requireData: AesDataRequiredAction,
   formProvider: DiscrepancyConsignmentFormProvider,
   codeListService: CodeListService,
+  frontendAppConfig: FrontendAppConfig,
   val controllerComponents: MessagesControllerComponents,
   view: DiscrepancyConsignmentView
 )(implicit ec: ExecutionContext)
@@ -47,24 +50,50 @@ class DiscrepancyConsignmentController @Inject() (
 
   def onPageLoad(mode: Mode): Action[AnyContent] =
     (actionBuilder andThen getData andThen requireData).async { implicit request =>
-      codeListService.getTransportModes().map { entries =>
-        val form = formProvider.forCodeList(entries)
+      if (frontendAppConfig.enableLists) {
+        codeListService.getTransportModes().map { entries =>
+          val form = formProvider.forCodeList(entries)
+          val preparedForm =
+            request.userAnswers.get(DiscrepancyConsignmentPage).fold(form)(form.fill)
+
+          val options = CodeListService.selectItems(entries, messagesApi.preferred(request).apply("discrepancyConsignment.placeholder"))
+
+          Ok(view(preparedForm, mode, options))
+        }
+      } else {
+        val form = formProvider.withoutCodeList()
         val preparedForm =
           request.userAnswers.get(DiscrepancyConsignmentPage).fold(form)(form.fill)
 
-        val options = CodeListService.selectItems(entries, messagesApi.preferred(request).apply("discrepancyConsignment.placeholder"))
+        val options = ModeOfTransportAtBorder.selectOptions(messagesApi.preferred(request))
 
-        Ok(view(preparedForm, mode, options))
+        Future.successful(Ok(view(preparedForm, mode, options)))
       }
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
     (actionBuilder andThen getData andThen requireData).async { implicit request =>
-      codeListService.getTransportModes().flatMap { entries =>
-        val options = CodeListService.selectItems(entries, messagesApi.preferred(request).apply("discrepancyConsignment.placeholder"))
+      if (frontendAppConfig.enableLists) {
+        codeListService.getTransportModes().flatMap { entries =>
+          val options = CodeListService.selectItems(entries, messagesApi.preferred(request).apply("discrepancyConsignment.placeholder"))
+
+          formProvider
+            .forCodeList(entries)
+            .bindFromRequest()
+            .fold(
+              formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, options))),
+              code =>
+                for {
+                  updatedAnswers <- Future.fromTry(request.userAnswers.set(DiscrepancyConsignmentPage, code))
+                  _ <- sessionRepository.set(updatedAnswers)
+                } yield Redirect(createNavigator.nextPage(DiscrepancyConsignmentPage, mode, updatedAnswers))
+            )
+        }
+      } else {
+        val options = ModeOfTransportAtBorder.selectOptions(messagesApi.preferred(request))
 
         formProvider
-          .forCodeList(entries)
+          .withoutCodeList()
           .bindFromRequest()
           .fold(
             formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, options))),

@@ -50,6 +50,8 @@ class FrontendAppConfig @Inject() (configuration: Configuration, servicesConfig:
 
   def languageMap: Map[String, Lang] = Map("en" -> Lang("en"))
 
+  val enableLists: Boolean = configuration.getOptional[Boolean]("features.enableLists").getOrElse(true)
+
   val timeout: Int = configuration.get[Int]("timeout-dialog.timeout")
   val countdown: Int = configuration.get[Int]("timeout-dialog.countdown")
 

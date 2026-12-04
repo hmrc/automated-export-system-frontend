@@ -40,6 +40,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.models.{
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
 import uk.gov.hmrc.http.{HeaderCarrier, SessionKeys}
+import play.api.i18n.Messages
 
 import scala.concurrent.Future
 
@@ -56,7 +57,7 @@ class CYASubmissionControllerSpec extends SpecBase {
       when(mockAuthConnector.authorise[Option[Credentials] ~ Option[String] ~ Enrolments](any(), any())(any(), any()))
         .thenReturn(Future.successful(new ~(new ~(Some(Credentials(testAuthorityId, "government-gateway")), Some(testGroupId)), enrolments)))
 
-      when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+      when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](None), any[Messages]())(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(None))
 
       val userAnswers = emptyUserAnswers
@@ -120,7 +121,7 @@ class CYASubmissionControllerSpec extends SpecBase {
       when(mockAuthConnector.authorise[Option[Credentials] ~ Option[String] ~ Enrolments](any(), any())(any(), any()))
         .thenReturn(Future.successful(new ~(new ~(Some(Credentials(testAuthorityId, "government-gateway")), Some(testGroupId)), enrolments)))
 
-      when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](Some("1")))(using any[HeaderCarrier]()))
+      when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](Some("1")), any[Messages]())(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(Some("Sea transport")))
 
       val userAnswers = emptyUserAnswers

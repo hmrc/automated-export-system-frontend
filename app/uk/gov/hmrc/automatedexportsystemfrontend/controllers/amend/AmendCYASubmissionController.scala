@@ -64,72 +64,72 @@ class AmendCYASubmissionController @Inject() (
     (actionBuilder andThen getData andThen requireData).async { implicit request =>
       val answers = request.userAnswers
 
-      codeListService
-        .getTransportModeDescription(answers.get(AmendDiscrepancyConsignmentPage(submissionId)))
-        .map { transportDescription =>
-          val eori = request.eori
-          val exportOperationList =
-            SummaryListViewModel(
-              Seq(
-                answers.get(AmendEnterMrnPage(submissionId)).flatMap { answer =>
-                  AmendEnterMrnSummary.lockedRow(answer, submissionId)
-                },
-                AmendAnyDiscrepanciesSummary.row(answers)(submissionId),
-                AmendIsSplitExitSummary.row(answers)(submissionId)
-              ).flatten
-            )
-
-          val consignmentList =
-            SummaryListViewModel(
-              Seq(
-                answers.get(AmendEnterDucrPage(submissionId)).flatMap { answer =>
-                  AmendEnterDucrSummary.lockedRow(answer, submissionId)
-                },
-                AmendPartOfConsolidationSummary.row(answers)(submissionId)
-              ).flatten
-            )
-
-          val customsOfficeExitList =
-            SummaryListViewModel(Seq(AmendOfficeOfExitSummary.row(answers)(submissionId)).flatten)
-
-          val locationTypeRows =
-            AmendLocationTypeSummary.row(answers)(submissionId).toSeq
-
-          val locationIdRows =
-            AmendLocationIdSummary.row(answers)(submissionId).toSeq.flatten
-
-          val locationOfGoodsList =
-            SummaryListViewModel(locationTypeRows ++ locationIdRows)
-
-          val discrepancyRows: Seq[SummaryListRow] =
-            Seq(AmendDiscrepancyConsignmentSummary.row(answers)(submissionId, transportDescription)).flatten ++
-              AmendDiscrepancyTransportSummary.rows(answers)(submissionId).flatten ++
-              Seq(AmendDiscrepancySealsSummary.row(answers)(submissionId), AmendDiscrepancyReferenceSummary.row(answers)(submissionId)).flatten ++
-              AmendDiscrepancyTransportMeansSummary.rows(answers)(submissionId).flatten ++
-              AmendDiscrepancyTransportDocSummary.rows(answers)(submissionId).flatten ++
-              AmendDiscrepancyGoodsSummary.rows(answers)(submissionId).flatten
-
-          val discrepancyList =
-            SummaryListViewModel(discrepancyRows)
-
-          val authorisationList = SummaryListViewModel(
-            Seq(AmendLocationIdSummary.authorisationTypeRow, AmendLocationIdSummary.referenceNumberRow(answers)(submissionId)).flatten
+      val descriptionFuture =
+        codeListService.getTransportModeDescription(answers.get(AmendDiscrepancyConsignmentPage(submissionId)), messagesApi.preferred(request))
+      descriptionFuture.map { transportDescription =>
+        val eori = request.eori
+        val exportOperationList =
+          SummaryListViewModel(
+            Seq(
+              answers.get(AmendEnterMrnPage(submissionId)).flatMap { answer =>
+                AmendEnterMrnSummary.lockedRow(answer, submissionId)
+              },
+              AmendAnyDiscrepanciesSummary.row(answers)(submissionId),
+              AmendIsSplitExitSummary.row(answers)(submissionId)
+            ).flatten
           )
 
-          Ok(
-            view(
-              mode,
-              submissionId,
-              eori,
-              exportOperationList,
-              consignmentList,
-              customsOfficeExitList,
-              discrepancyList,
-              locationOfGoodsList,
-              authorisationList
-            )
+        val consignmentList =
+          SummaryListViewModel(
+            Seq(
+              answers.get(AmendEnterDucrPage(submissionId)).flatMap { answer =>
+                AmendEnterDucrSummary.lockedRow(answer, submissionId)
+              },
+              AmendPartOfConsolidationSummary.row(answers)(submissionId)
+            ).flatten
           )
-        }
+
+        val customsOfficeExitList =
+          SummaryListViewModel(Seq(AmendOfficeOfExitSummary.row(answers)(submissionId)).flatten)
+
+        val locationTypeRows =
+          AmendLocationTypeSummary.row(answers)(submissionId).toSeq
+
+        val locationIdRows =
+          AmendLocationIdSummary.row(answers)(submissionId).toSeq.flatten
+
+        val locationOfGoodsList =
+          SummaryListViewModel(locationTypeRows ++ locationIdRows)
+
+        val discrepancyRows: Seq[SummaryListRow] =
+          Seq(AmendDiscrepancyConsignmentSummary.row(answers)(submissionId, transportDescription)).flatten ++
+            AmendDiscrepancyTransportSummary.rows(answers)(submissionId).flatten ++
+            Seq(AmendDiscrepancySealsSummary.row(answers)(submissionId), AmendDiscrepancyReferenceSummary.row(answers)(submissionId)).flatten ++
+            AmendDiscrepancyTransportMeansSummary.rows(answers)(submissionId).flatten ++
+            AmendDiscrepancyTransportDocSummary.rows(answers)(submissionId).flatten ++
+            AmendDiscrepancyGoodsSummary.rows(answers)(submissionId).flatten
+
+        val discrepancyList =
+          SummaryListViewModel(discrepancyRows)
+
+        val authorisationList = SummaryListViewModel(
+          Seq(AmendLocationIdSummary.authorisationTypeRow, AmendLocationIdSummary.referenceNumberRow(answers)(submissionId)).flatten
+        )
+
+        Ok(
+          view(
+            mode,
+            submissionId,
+            eori,
+            exportOperationList,
+            consignmentList,
+            customsOfficeExitList,
+            discrepancyList,
+            locationOfGoodsList,
+            authorisationList
+          )
+        )
+      }
     }
 
   def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] =

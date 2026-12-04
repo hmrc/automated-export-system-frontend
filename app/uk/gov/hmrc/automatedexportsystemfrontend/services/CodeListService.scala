@@ -20,12 +20,14 @@ import uk.gov.hmrc.automatedexportsystemfrontend.connectors.CodeListConnector
 import uk.gov.hmrc.automatedexportsystemfrontend.models.codelists.CodeListEntry
 import uk.gov.hmrc.govukfrontend.views.viewmodels.select.SelectItem
 import uk.gov.hmrc.http.HeaderCarrier
+import uk.gov.hmrc.automatedexportsystemfrontend.config.FrontendAppConfig
+import play.api.i18n.Messages
 
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
-class CodeListService @Inject() (connector: CodeListConnector)(using ec: ExecutionContext) {
+class CodeListService @Inject() (connector: CodeListConnector, frontendAppConfig: FrontendAppConfig)(using ec: ExecutionContext) {
 
   def getTransportModes()(using HeaderCarrier): Future[Seq[CodeListEntry]] =
     connector.getTransportModes().map { entries =>
@@ -48,6 +50,13 @@ class CodeListService @Inject() (connector: CodeListConnector)(using ec: Executi
       case None =>
         Future.successful(None)
     }
+
+  def getTransportModeDescription(code: Option[String], messages: Messages)(using HeaderCarrier): Future[Option[String]] =
+    if (frontendAppConfig.enableLists) {
+      getTransportModeDescription(code)
+    } else {
+      Future.successful(code.flatMap(CodeListService.localDescription(_, messages)))
+    }
 }
 
 object CodeListService {
@@ -59,4 +68,15 @@ object CodeListService {
 
   def description(code: String, entries: Seq[CodeListEntry]): Option[String] =
     entries.find(_.key == code).map(_.value)
+
+  def localDescription(code: String, messages: Messages): Option[String] = {
+    val descriptions = Map(
+      "1" -> "discrepancyConsignment.sea",
+      "2" -> "discrepancyConsignment.rail",
+      "3" -> "discrepancyConsignment.road",
+      "4" -> "discrepancyConsignment.air"
+    )
+
+    descriptions.get(code).map(messages(_))
+  }
 }
