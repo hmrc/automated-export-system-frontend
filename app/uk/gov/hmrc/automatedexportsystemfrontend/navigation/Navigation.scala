@@ -17,7 +17,7 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.navigation
 
 import play.api.mvc.Call
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as happyRoute
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.routes as appRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.models.UserAnswers
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.Page
@@ -28,6 +28,6 @@ import javax.inject.{Inject, Singleton}
 class Navigation @Inject() extends Navigator {
 
   override val normalRoutes: Page => UserAnswers => Call = _ => _ => appRoute.IndexController.onPageLoad()
-  override val checkRoutes: Page => UserAnswers => Call = _ => _ => happyRoute.CYASubmissionController.onPageLoad()
+  override val checkRoutes: Page => UserAnswers => Call = _ => _ => createRoute.CYASubmissionController.onPageLoad()
 
 }
