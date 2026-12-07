@@ -182,18 +182,18 @@ class CreateNavigatorSpec extends SpecBase {
       }
 
       "navigate from DiscrepancyGoodsPage" - {
-        "to DiscrepancyGoodsCYAPage when there is a good item" in {
+        "to DiscrepancyPacking when there is a good item" in {
           val userAnswers = emptyUserAnswers
             .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("declarationUniqueConsignmentReference"), "newGrossMass", "newNetMass"))
             .success
             .value
           navigator.nextPage(DiscrepancyGoodsPage(1), NormalMode, userAnswers) shouldBe
-            createRoute.GoodsItemCYAController.onPageLoad(1, NormalMode)
+            createRoute.DiscrepancyPackingController.onPageLoad(1, 1, NormalMode)
         }
 
-        "to DiscrepancyPackingPage when there is no seal data" in {
+        "to Final CYA when there is no goods item" in {
           navigator.nextPage(DiscrepancyGoodsPage(1), NormalMode, emptyUserAnswers) shouldBe
-            createRoute.DiscrepancyPackingController.onPageLoad(1, NormalMode)
+            createRoute.CYASubmissionController.onPageLoad()
         }
 
         "to AddAnotherGoodsItem when DiscrepancyGoodsPage is not answered and there are existing good items" in {
@@ -210,11 +210,31 @@ class CreateNavigatorSpec extends SpecBase {
       "navigate from DiscrepancyPackingPage" - {
         "to PackagingDetailsCYA" in {
           val userAnswers = emptyUserAnswers
-            .set(DiscrepancyPackingPage(1), PackingDetails(Some("packagingCode"), Some(1), Some("shippingMarks")))
+            .set(DiscrepancyPackingPage(1, 1), PackingDetails(Some("packagingCode"), Some(1), Some("shippingMarks")))
             .success
             .value
-          navigator.nextPage(DiscrepancyPackingPage(1), NormalMode, userAnswers) shouldBe
-            createRoute.PackagingDetailsCYAController.onPageLoad(1, NormalMode)
+          navigator.nextPage(DiscrepancyPackingPage(1, 1), NormalMode, userAnswers) shouldBe
+            createRoute.PackagingDetailsCYAController.onPageLoad(1, 1, NormalMode)
+        }
+
+        "to AddAnotherGoodsItem when DiscrepancyPackingPage is not answered" in {
+          val userAnswers: UserAnswers = emptyUserAnswers
+            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
+            .flatMap(_.set(DiscrepancyGoodsPage(2), WhatHasChangedDetails(Some(2), Some("5GB000000000000-123452"), "20", "10")))
+            .success
+            .value
+          navigator.nextPage(DiscrepancyPackingPage(2, 1), NormalMode, userAnswers) shouldBe
+            createRoute.AddAnotherGoodsItemController.onPageLoad(None, NormalMode)
+        }
+
+        "to AddAnotherPackaging when current DiscrepancyPackingPage is not answered and there are existing packing details" in {
+          val userAnswers: UserAnswers = emptyUserAnswers
+            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
+            .flatMap(_.set(DiscrepancyPackingPage(1, 1), PackingDetails(Some("packagingCode"), Some(1), Some("shippingMarks"))))
+            .success
+            .value
+          navigator.nextPage(DiscrepancyPackingPage(1, 2), NormalMode, userAnswers) shouldBe
+            createRoute.AddAnotherPackagingDetailController.onPageLoad(1, None, NormalMode)
         }
       }
     }
@@ -455,29 +475,26 @@ class CreateNavigatorSpec extends SpecBase {
       }
 
       "navigate from DiscrepancyGoodsPage" - {
+
         "to CYASubmissionPage when DiscrepancyGoodsPage is unanswered" in {
           navigator.nextPage(DiscrepancyGoodsPage(1), CheckMode, emptyUserAnswers) shouldBe
             createRoute.CYASubmissionController.onPageLoad()
-        }
-
-        "to GoodsItemCYA when DiscrepancyGoodsPage is answered" in {
-          val userAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
-            .success
-            .value
-          navigator.nextPage(DiscrepancyGoodsPage(1), CheckMode, userAnswers) shouldBe
-            createRoute.GoodsItemCYAController.onPageLoad(1, CheckMode)
         }
       }
 
       "navigate from DiscrepancyPackingPage" - {
         "to PackagingDetailsCYA" in {
           val userAnswers = emptyUserAnswers
-            .set(DiscrepancyPackingPage(1), PackingDetails(Some("packagingCode"), Some(2), Some("shippingMarks")))
+            .set(DiscrepancyPackingPage(1, 1), PackingDetails(Some("packagingCode"), Some(2), Some("shippingMarks")))
             .success
             .value
-          navigator.nextPage(DiscrepancyPackingPage(1), CheckMode, userAnswers) shouldBe
-            createRoute.PackagingDetailsCYAController.onPageLoad(1, CheckMode)
+          navigator.nextPage(DiscrepancyPackingPage(1, 1), CheckMode, userAnswers) shouldBe
+            createRoute.PackagingDetailsCYAController.onPageLoad(1, 1, CheckMode)
+        }
+
+        "to CYASubmissionPage when DiscrepancyPasckingPage is unanswered" in {
+          navigator.nextPage(DiscrepancyPackingPage(1, 1), CheckMode, emptyUserAnswers) shouldBe
+            createRoute.CYASubmissionController.onPageLoad()
         }
       }
 

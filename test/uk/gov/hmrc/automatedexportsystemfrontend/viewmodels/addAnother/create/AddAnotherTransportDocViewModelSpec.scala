@@ -130,6 +130,7 @@ class AddAnotherTransportDocViewModelSpec extends SpecBase {
       result.rows.size shouldBe 25
       result.firstTransportDoc shouldBe 1
       result.lastTransportDoc shouldBe 25
+      result.pageParam shouldBe None
       result.pagination shouldBe None
     }
 
@@ -200,6 +201,7 @@ class AddAnotherTransportDocViewModelSpec extends SpecBase {
       result.rows.head.key.content shouldBe Text(messages("transportDocCYA.caption"))
       result.firstTransportDoc shouldBe 26
       result.lastTransportDoc shouldBe 26
+      result.pageParam shouldBe Some(2)
     }
   }
 }
