@@ -17,7 +17,7 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.checkAnswers.Create
 
 import play.api.i18n.Messages
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as happyRoute
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, PartOfConsolidationAnswer, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.PartOfConsolidationPage
 import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.govuk.summarylist.*
@@ -38,7 +38,7 @@ object PartOfConsolidationSummary {
         key = "partOfConsolidation.checkYourAnswersLabel",
         value = ValueViewModel(value),
         actions = Seq(
-          ActionItemViewModel("site.change", happyRoute.PartOfConsolidationController.onPageLoad(CheckMode).url)
+          ActionItemViewModel("site.change", createRoute.PartOfConsolidationController.onPageLoad(CheckMode).url)
             .withVisuallyHiddenText(messages("partOfConsolidation.change.hidden"))
         )
       )

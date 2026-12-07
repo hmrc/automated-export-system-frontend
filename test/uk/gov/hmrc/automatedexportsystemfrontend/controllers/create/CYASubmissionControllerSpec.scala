@@ -23,7 +23,7 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.auth.core.Enrolments
 import uk.gov.hmrc.auth.core.retrieve.{~, Credentials}
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as happyRoute
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.TestFixture.{testAuthorityId, testGroupId}
@@ -82,7 +82,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         .build()
 
       running(application) {
-        val request = FakeRequest(GET, happyRoute.CYASubmissionController.onPageLoad().url)
+        val request = FakeRequest(GET, createRoute.CYASubmissionController.onPageLoad().url)
           .withSession(SessionKeys.sessionId -> "some-session-id")
         val result = route(application, request).value
 
@@ -157,7 +157,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         .build()
 
       running(application) {
-        val request = FakeRequest(GET, happyRoute.CYASubmissionController.onPageLoad().url)
+        val request = FakeRequest(GET, createRoute.CYASubmissionController.onPageLoad().url)
           .withSession(SessionKeys.sessionId -> "some-session-id")
         val result = route(application, request).value
 
@@ -224,7 +224,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         .build()
 
       running(application) {
-        val request = FakeRequest(GET, happyRoute.CYASubmissionController.onPageLoad().url)
+        val request = FakeRequest(GET, createRoute.CYASubmissionController.onPageLoad().url)
         val result = route(application, request).value
 
         status(result) shouldBe SEE_OTHER

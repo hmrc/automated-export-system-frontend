@@ -17,7 +17,7 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.checkAnswers.Create
 
 import play.api.i18n.Messages
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as happyRoute
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.IsSplitExitPage
 import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.govuk.summarylist.*
@@ -35,7 +35,7 @@ object IsSplitExitSummary {
         key = "isSplitExit.checkYourAnswersLabel",
         value = ValueViewModel(value),
         actions = Seq(
-          ActionItemViewModel("site.change", happyRoute.IsSplitExitController.onPageLoad(CheckMode).url)
+          ActionItemViewModel("site.change", createRoute.IsSplitExitController.onPageLoad(CheckMode).url)
             .withVisuallyHiddenText(messages("isSplitExit.change.hidden"))
         )
       )

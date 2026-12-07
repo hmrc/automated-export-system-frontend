@@ -14,7 +14,7 @@
  * limitations under the License.
  *@
 
-@import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.{routes => happyRoute}
+@import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.{routes => createRoute}
 @import uk.gov.hmrc.automatedexportsystemfrontend.models.OfficeOfExit
 
 @this(
@@ -36,7 +36,7 @@ govukButton: GovukButton
 
 @layout(pageTitle = title(form, messages("officeOfExit.title"))) {
 
-@formHelper(action = happyRoute.OfficeOfExitController.onSubmit(mode), Symbol("autoComplete") -> "off") {
+@formHelper(action = createRoute.OfficeOfExitController.onSubmit(mode), Symbol("autoComplete") -> "off") {
 
 
 @if(form.errors.nonEmpty) {

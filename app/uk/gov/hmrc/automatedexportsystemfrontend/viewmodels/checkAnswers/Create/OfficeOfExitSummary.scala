@@ -18,7 +18,7 @@ package uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.checkAnswers.Create
 
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as happyRoute
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.OfficeOfExitPage
 import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.govuk.all.stringToText
@@ -38,7 +38,7 @@ object OfficeOfExitSummary {
         key = "officeOfExit.checkYourAnswersLabel",
         value = value,
         actions = Seq(
-          ActionItemViewModel("site.change", happyRoute.OfficeOfExitController.onPageLoad(CheckMode).url)
+          ActionItemViewModel("site.change", createRoute.OfficeOfExitController.onPageLoad(CheckMode).url)
             .withVisuallyHiddenText(messages("officeOfExit.change.hidden"))
         )
       )
