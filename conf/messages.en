@@ -352,6 +352,8 @@ discrepancyTransportMeans.error.countryOfRegistration.length = The country of re
 discrepancyTransportMeans.transportType.change.hidden = transport means type
 discrepancyTransportMeans.transportIdNumber.change.hidden = transport means ID
 discrepancyTransportMeans.countryOfRegistration.change.hidden = transport means nationality
+discrepancyTransportMeans.transportType.defaultOption = Select a transport type
+discrepancyTransportMeans.error.transportType.invalid = Select a valid transport type
 
 discrepancyTransportDoc.title = Document details
 discrepancyTransportDoc.heading = Document details

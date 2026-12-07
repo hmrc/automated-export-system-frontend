@@ -26,7 +26,12 @@ import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as p
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes as submissionRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.models.Mode
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.AmendNavigator
-import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.{AmendDiscrepancyConsignmentPage, AmendEnterDucrPage, AmendEnterMrnPage}
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.{
+  AmendDiscrepancyConsignmentPage,
+  AmendDiscrepancyTransportMeansPage,
+  AmendEnterDucrPage,
+  AmendEnterMrnPage
+}
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
 import uk.gov.hmrc.automatedexportsystemfrontend.services.AmendSubmissionDataService
 import uk.gov.hmrc.automatedexportsystemfrontend.utils.UserAnswerHelper
@@ -64,9 +69,19 @@ class AmendCYASubmissionController @Inject() (
     (actionBuilder andThen getData andThen requireData).async { implicit request =>
       val answers = request.userAnswers
 
-      codeListService
-        .getTransportModeDescription(answers.get(AmendDiscrepancyConsignmentPage(submissionId)))
-        .map { transportDescription =>
+      val transportModeDescription =
+        codeListService.getTransportModeDescription(answers.get(AmendDiscrepancyConsignmentPage(submissionId)))
+
+      val transportTypeDescription =
+        codeListService.getTransportMeansDescription(
+          answers
+            .get(AmendDiscrepancyTransportMeansPage(submissionId))
+            .flatMap(_.transportType)
+        )
+
+      transportModeDescription
+        .zip(transportTypeDescription)
+        .map { case (transportDescription, typeDescription) =>
           val eori = request.eori
           val exportOperationList =
             SummaryListViewModel(
@@ -105,7 +120,7 @@ class AmendCYASubmissionController @Inject() (
             Seq(AmendDiscrepancyConsignmentSummary.row(answers)(submissionId, transportDescription)).flatten ++
               AmendDiscrepancyTransportSummary.rows(answers)(submissionId).flatten ++
               Seq(AmendDiscrepancySealsSummary.row(answers)(submissionId), AmendDiscrepancyReferenceSummary.row(answers)(submissionId)).flatten ++
-              AmendDiscrepancyTransportMeansSummary.rows(answers)(submissionId).flatten ++
+              AmendDiscrepancyTransportMeansSummary.rows(answers)(submissionId, typeDescription).flatten ++
               AmendDiscrepancyTransportDocSummary.rows(answers)(submissionId).flatten ++
               AmendDiscrepancyGoodsSummary.rows(answers)(submissionId).flatten
 

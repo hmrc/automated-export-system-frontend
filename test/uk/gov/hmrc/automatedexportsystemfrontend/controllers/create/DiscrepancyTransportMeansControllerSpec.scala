@@ -17,9 +17,7 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.controllers.create
 
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
-import play.api.data.Form
 import play.api.inject.bind
 import play.api.libs.json.Json
 import play.api.mvc.Call
@@ -27,12 +25,17 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
-import uk.gov.hmrc.automatedexportsystemfrontend.forms.create.DiscrepancyTransportMeansFormProvider
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{NormalMode, TransportAcrossBorderDetails, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.{CreateNavigator, FakeCreateNavigator}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancyTransportMeansPage
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
+import org.mockito.ArgumentCaptor
+import org.mockito.Mockito.{verify, when}
+import org.jsoup.Jsoup
+import uk.gov.hmrc.automatedexportsystemfrontend.models.codelists.CodeListEntry
+import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
+import uk.gov.hmrc.http.HeaderCarrier
 
 import scala.concurrent.Future
 
@@ -40,28 +43,39 @@ class DiscrepancyTransportMeansControllerSpec extends SpecBase with MockitoSugar
 
   def onwardRoute = Call("GET", "/foo")
 
-  val formProvider = new DiscrepancyTransportMeansFormProvider()
-  val form: Form[TransportAcrossBorderDetails] = formProvider()
+  private val transportMeans = Seq(
+    CodeListEntry("10", "IMO Ship Identification Number", Json.obj()),
+    CodeListEntry("11", "Name of the sea-going vessel", Json.obj()),
+    CodeListEntry("21", "Train Number", Json.obj()),
+    CodeListEntry("30", "Registration Number of the Road Vehicle", Json.obj()),
+    CodeListEntry("40", "IATA flight number", Json.obj()),
+    CodeListEntry("41", "Registration Number of the Aircraft", Json.obj()),
+    CodeListEntry("80", "European Vessel Identification Number (ENI Code)", Json.obj()),
+    CodeListEntry("81", "Name of the inland waterways vessel", Json.obj())
+  )
+
+  private def stubCodeListService(): CodeListService = {
+    val service = mock[CodeListService]
+
+    when(service.getTransportMeans()(using any[HeaderCarrier]()))
+      .thenReturn(Future.successful(transportMeans))
+
+    service
+  }
 
   lazy val discrepancyTransportMeansRoute: String = createRoute.DiscrepancyTransportMeansController.onPageLoad(NormalMode).url
 
-  val userAnswers = UserAnswers(
-    userAnswersId,
-    Json.obj(
-      "standard" ->
-        Json.obj(
-          DiscrepancyTransportMeansPage.toString -> Json
-            .obj("transportType" -> "value 1", "transportIdNumber" -> "value 2", "countryOfRegistration" -> "value 3")
-        )
-    )
-  )
+  val userAnswers = UserAnswers(userAnswersId)
+    .set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("10"), Some("SHIP123"), Some("GB")))
+    .success
+    .value
 
   "DiscrepancyTransportMeans Controller" - {
 
     "must return OK and the correct view for a GET" in {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
-        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(stubCodeListService()))
         .build()
 
       running(application) {
@@ -79,13 +93,27 @@ class DiscrepancyTransportMeansControllerSpec extends SpecBase with MockitoSugar
         body should include("Transport ID number")
         body should include("Enter the registration or identification number that matches the transport type you selected.")
         body should include("Country of registration")
+
+        val document = Jsoup.parse(body)
+        val options = document.select("select#transportType option")
+
+        options.size() shouldBe transportMeans.size + 1
+        options.first().attr("value") shouldBe ""
+
+        transportMeans.foreach { entry =>
+          val option =
+            document.select(s"""select#transportType option[value="${entry.key}"]""")
+
+          option.size() shouldBe 1
+          option.text() shouldBe entry.value
+        }
       }
     }
 
     "must populate the view correctly on a GET when the question has previously been answered" in {
 
       val application = applicationBuilder(userAnswers = Some(userAnswers))
-        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(stubCodeListService()))
         .build()
 
       running(application) {
@@ -96,25 +124,29 @@ class DiscrepancyTransportMeansControllerSpec extends SpecBase with MockitoSugar
         status(result) shouldBe OK
 
         val body = contentAsString(result)
+
         body should include("Transport across the border")
         body should include("If the transport taking the goods across the border has changed, enter the new details.")
         body should include("Transport type")
         body should include("For example, 10 = IMO ship number, 40 = IATA flight number.")
-        body should include("""id="transportType"""")
-        body should include("""name="transportType"""")
-        body should include("""type="text"""")
-        body should include("""value="value 1"""")
         body should include("Transport ID number")
         body should include("Enter the registration or identification number that matches the transport type you selected.")
-        body should include("""id="transportIdNumber"""")
-        body should include("""name="transportIdNumber"""")
-        body should include("""type="text"""")
-        body should include("""value="value 2"""")
         body should include("Country of registration")
-        body should include("""id="countryOfRegistration"""")
-        body should include("""name="countryOfRegistration"""")
-        body should include("""type="text"""")
-        body should include("""value="value 3"""")
+
+        val document = Jsoup.parse(body)
+
+        val selectedOption =
+          document.select("select#transportType option[selected]")
+
+        selectedOption.size() shouldBe 1
+        selectedOption.attr("value") shouldBe "10"
+        selectedOption.text() shouldBe "IMO Ship Identification Number"
+
+        document.select("input#transportIdNumber").attr("value") shouldBe
+          "SHIP123"
+
+        document.select("input#countryOfRegistration").attr("value") shouldBe
+          "GB"
       }
     }
 
@@ -129,32 +161,40 @@ class DiscrepancyTransportMeansControllerSpec extends SpecBase with MockitoSugar
           .overrides(
             bind[CreateNavigator].toInstance(new FakeCreateNavigator(onwardRoute)),
             bind[SessionRepository].toInstance(mockSessionRepository),
-            bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector)
+            bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector),
+            bind[CodeListService].toInstance(stubCodeListService())
           )
           .build()
 
       running(application) {
         val request =
           FakeRequest(POST, discrepancyTransportMeansRoute)
-            .withFormUrlEncodedBody(("transportType", "value 1"), ("transportIdNumber", "2"), ("countryOfRegistration", "value 3"))
+            .withFormUrlEncodedBody("transportType" -> "10", "transportIdNumber" -> "SHIP123", "countryOfRegistration" -> "GB")
 
         val result = route(application, request).value
 
         status(result) shouldBe SEE_OTHER
         redirectLocation(result).value shouldBe onwardRoute.url
+
+        val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
+
+        verify(mockSessionRepository).set(savedAnswers.capture())
+
+        savedAnswers.getValue.get(DiscrepancyTransportMeansPage) shouldBe
+          Some(TransportAcrossBorderDetails(Some("10"), Some("SHIP123"), Some("GB")))
       }
     }
 
     "must return a Bad Request and errors when invalid data is submitted" in {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
-        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(stubCodeListService()))
         .build()
 
       running(application) {
         val request =
           FakeRequest(POST, discrepancyTransportMeansRoute)
-            .withFormUrlEncodedBody(("transportType", "x" * 101))
+            .withFormUrlEncodedBody("transportType" -> "99")
 
         val result = route(application, request).value
 
@@ -162,6 +202,7 @@ class DiscrepancyTransportMeansControllerSpec extends SpecBase with MockitoSugar
 
         val body = contentAsString(result)
         body should include("There is a problem")
+        body should include("Select a valid transport type")
       }
     }
 
@@ -175,7 +216,8 @@ class DiscrepancyTransportMeansControllerSpec extends SpecBase with MockitoSugar
           .overrides(
             bind[CreateNavigator].toInstance(new FakeCreateNavigator(onwardRoute)),
             bind[SessionRepository].toInstance(mockSessionRepository),
-            bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector)
+            bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector),
+            bind[CodeListService].toInstance(stubCodeListService())
           )
           .build()
 
@@ -188,13 +230,19 @@ class DiscrepancyTransportMeansControllerSpec extends SpecBase with MockitoSugar
 
         status(result) shouldBe SEE_OTHER
         redirectLocation(result).value shouldBe onwardRoute.url
+        val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
+
+        verify(mockSessionRepository).set(savedAnswers.capture())
+
+        savedAnswers.getValue.get(DiscrepancyTransportMeansPage) shouldBe
+          Some(TransportAcrossBorderDetails(None, None, None))
       }
     }
 
     "must redirect to Journey Recovery for a GET if no existing data is found" in {
 
       val application = applicationBuilder(userAnswers = None)
-        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(stubCodeListService()))
         .build()
 
       running(application) {
@@ -210,14 +258,13 @@ class DiscrepancyTransportMeansControllerSpec extends SpecBase with MockitoSugar
     "must redirect to Journey Recovery for a POST if no existing data is found" in {
 
       val application = applicationBuilder(userAnswers = None)
-        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(stubCodeListService()))
         .build()
 
       running(application) {
         val request =
           FakeRequest(POST, discrepancyTransportMeansRoute)
-            .withFormUrlEncodedBody(("transportType", "value 1"), ("transportIdNumber", "value 2"), ("countryOfRegistration", "value 3"))
-
+            .withFormUrlEncodedBody("transportType" -> "10", "transportIdNumber" -> "SHIP123", "countryOfRegistration" -> "GB")
         val result = route(application, request).value
 
         status(result) shouldBe SEE_OTHER
