@@ -21,20 +21,63 @@ import uk.gov.hmrc.automatedexportsystemfrontend.forms.Constants.identificationN
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.behaviours.StringFieldBehaviours
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.amend.AmendDiscrepancyTransportMeansFormProvider
 import uk.gov.hmrc.automatedexportsystemfrontend.models.TransportAcrossBorderDetails
+import play.api.libs.json.Json
+import uk.gov.hmrc.automatedexportsystemfrontend.models.codelists.CodeListEntry
 
 class AmendDiscrepancyTransportMeansFormProviderSpec extends StringFieldBehaviours {
 
-  val form = new AmendDiscrepancyTransportMeansFormProvider()()
+  private val transportMeans = Seq(
+    CodeListEntry("10", "IMO Ship Identification Number", Json.obj()),
+    CodeListEntry("11", "Name of the sea-going vessel", Json.obj()),
+    CodeListEntry("21", "Train Number", Json.obj()),
+    CodeListEntry("30", "Registration Number of the Road Vehicle", Json.obj()),
+    CodeListEntry("40", "IATA flight number", Json.obj()),
+    CodeListEntry("41", "Registration Number of the Aircraft", Json.obj()),
+    CodeListEntry("80", "European Vessel Identification Number (ENI Code)", Json.obj()),
+    CodeListEntry("81", "Name of the inland waterways vessel", Json.obj())
+  )
+
+  val form =
+    new AmendDiscrepancyTransportMeansFormProvider()(transportMeans)
 
   ".transportType" - {
 
     val fieldName = "transportType"
-    val lengthKey = "discrepancyTransportMeans.error.transportType.length"
-    val maxLength = 100
+    val invalidKey =
+      "discrepancyTransportMeans.error.transportType.invalid"
 
-    behave like fieldThatBindsValidData(form, fieldName, stringsWithMaxLength(maxLength))
+    "must accept every code returned by the codelist" in {
+      transportMeans.foreach { entry =>
+        form.bind(Map(fieldName -> entry.key)).value mustBe
+          Some(TransportAcrossBorderDetails(Some(entry.key), None, None))
+      }
+    }
 
-    behave like fieldWithMaxLength(form, fieldName, maxLength = maxLength, lengthError = FormError(fieldName, lengthKey, Seq(maxLength)))
+    "must reject an unknown code" in {
+      val result =
+        form.bind(Map(fieldName -> "99")).apply(fieldName)
+
+      result.errors must contain(FormError(fieldName, invalidKey))
+    }
+
+    "must reject a description submitted instead of a code" in {
+      val result =
+        form
+          .bind(Map(fieldName -> "IMO Ship Identification Number"))
+          .apply(fieldName)
+
+      result.errors must contain(FormError(fieldName, invalidKey))
+    }
+
+    "must accept a missing selection" in {
+      form.bind(Map.empty[String, String]).value mustBe
+        Some(TransportAcrossBorderDetails(None, None, None))
+    }
+
+    "must accept the empty default option" in {
+      form.bind(Map(fieldName -> "")).value mustBe
+        Some(TransportAcrossBorderDetails(None, None, None))
+    }
   }
 
   ".transportIdNumber" - {

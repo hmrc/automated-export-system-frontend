@@ -16,17 +16,17 @@
 
 package uk.gov.hmrc.automatedexportsystemfrontend.controllers.create
 
-import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.create.DiscrepancyTransportMeansFormProvider
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{Mode, TransportAcrossBorderDetails}
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.CreateNavigator
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancyTransportMeansPage
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
 import uk.gov.hmrc.automatedexportsystemfrontend.views.html.create.DiscrepancyTransportMeansView
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import uk.gov.hmrc.automatedexportsystemfrontend.models.Mode
+import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -39,33 +39,43 @@ class DiscrepancyTransportMeansController @Inject() (
   getData: AesDataRetrievalAction,
   requireData: AesDataRequiredAction,
   formProvider: DiscrepancyTransportMeansFormProvider,
+  codeListService: CodeListService,
   val controllerComponents: MessagesControllerComponents,
   view: DiscrepancyTransportMeansView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
-  val form: Form[TransportAcrossBorderDetails] = formProvider()
+  def onPageLoad(mode: Mode): Action[AnyContent] =
+    (actionBuilder andThen getData andThen requireData).async { implicit request =>
+      codeListService.getTransportMeans().map { entries =>
+        val form = formProvider(entries)
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (actionBuilder andThen getData andThen requireData) { implicit request =>
+        val preparedForm =
+          request.userAnswers
+            .get(DiscrepancyTransportMeansPage)
+            .fold(form)(form.fill)
 
-    val preparedForm = request.userAnswers.get(DiscrepancyTransportMeansPage) match {
-      case None        => form
-      case Some(value) => form.fill(value)
+        val options = CodeListService.selectItems(entries, messagesApi.preferred(request)("discrepancyTransportMeans.transportType.defaultOption"))
+
+        Ok(view(preparedForm, mode, options))
+      }
     }
 
-    Ok(view(preparedForm, mode))
-  }
+  def onSubmit(mode: Mode): Action[AnyContent] =
+    (actionBuilder andThen getData andThen requireData).async { implicit request =>
+      codeListService.getTransportMeans().flatMap { entries =>
+        val options = CodeListService.selectItems(entries, messagesApi.preferred(request)("discrepancyTransportMeans.transportType.defaultOption"))
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (actionBuilder andThen getData andThen requireData).async { implicit request =>
-    form
-      .bindFromRequest()
-      .fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode))),
-        value =>
-          for {
-            updatedAnswers <- Future.fromTry(request.userAnswers.set(DiscrepancyTransportMeansPage, value))
-            _ <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(createNavigator.nextPage(DiscrepancyTransportMeansPage, mode, updatedAnswers))
-      )
-  }
+        formProvider(entries)
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, options))),
+            value =>
+              for {
+                updatedAnswers <- Future.fromTry(request.userAnswers.set(DiscrepancyTransportMeansPage, value))
+                _ <- sessionRepository.set(updatedAnswers)
+              } yield Redirect(createNavigator.nextPage(DiscrepancyTransportMeansPage, mode, updatedAnswers))
+          )
+      }
+    }
 }

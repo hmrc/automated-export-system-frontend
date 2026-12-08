@@ -28,13 +28,13 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 
 object DiscrepancyTransportMeansSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+  def rows(answers: UserAnswers, transportTypeDescription: Option[String])(implicit messages: Messages): Option[Seq[SummaryListRow]] =
     answers.get(DiscrepancyTransportMeansPage).map { answer =>
       Seq(
         answer.transportType.map { transportType =>
           SummaryListRowViewModel(
             key = "discrepancyTransportMeans.transportType.checkYourAnswersLabel",
-            value = ValueViewModel(HtmlContent(HtmlFormat.escape(transportType))),
+            value = ValueViewModel(HtmlContent(HtmlFormat.escape(transportTypeDescription.getOrElse(transportType)))),
             actions = Seq(
               ActionItemViewModel("site.change", createRoute.DiscrepancyTransportMeansController.onPageLoad(CheckMode).url)
                 .withVisuallyHiddenText(messages("discrepancyTransportMeans.transportType.change.hidden"))
