@@ -127,6 +127,9 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
 
         summaryRow("Changes declared?").select(".govuk-summary-list__value").text() shouldBe "No"
         summaryRow("Split exit").select(".govuk-summary-list__value").text() shouldBe "No"
+        summaryRow("Will any part of these goods exit from anywhere other than Northern Ireland?")
+          .select(".govuk-summary-list__value")
+          .text() shouldBe "No"
         summaryRow("Do the goods have a Master Unique Consignment Reference (MUCR)?").select(".govuk-summary-list__value").text() shouldBe "Yes"
         summaryRow("What is the Master Unique Consignment Reference (MUCR)?").select(".govuk-summary-list__value").text() shouldBe "123"
 
@@ -143,6 +146,11 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
         assertChangeLink(
           "What is the Master Unique Consignment Reference (MUCR)?",
           amendRoute.AmendEnterMucrController.onPageLoad(CheckMode, submissionId).url
+        )
+
+        assertChangeLink(
+          "Will any part of these goods exit from anywhere other than Northern Ireland?",
+          amendRoute.AmendIsSplitExitController.onPageLoad(CheckMode, submissionId).url
         )
 
         assertChangeLink(
