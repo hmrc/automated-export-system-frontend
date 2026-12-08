@@ -23,6 +23,7 @@ import play.api.libs.json.Json
 import uk.gov.hmrc.automatedexportsystemfrontend.connectors.CodeListConnector
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.models.codelists.CodeListEntry
+import org.mockito.Mockito.{reset, verifyNoInteractions, when}
 
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -37,6 +38,12 @@ class CodeListServiceSpec extends SpecBase with MockitoSugar with BeforeAndAfter
 
   private val road =
     CodeListEntry("3", "Road transport", Json.obj())
+
+  private val shipIdentification =
+    CodeListEntry("10", "IMO Ship Identification Number", Json.obj())
+
+  private val trainNumber =
+    CodeListEntry("21", "Train Number", Json.obj())
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -102,6 +109,96 @@ class CodeListServiceSpec extends SpecBase with MockitoSugar with BeforeAndAfter
     }
   }
 
+  "getTransportMeans" - {
+
+    "must return the backend entries" in {
+      when(connector.getTransportMeans())
+        .thenReturn(Future.successful(Seq(shipIdentification, trainNumber)))
+
+      val service = new CodeListService(connector)
+
+      service.getTransportMeans().futureValue shouldBe
+        Seq(shipIdentification, trainNumber)
+    }
+
+    "must reject an empty list" in {
+      when(connector.getTransportMeans())
+        .thenReturn(Future.successful(Seq.empty))
+
+      val service = new CodeListService(connector)
+
+      service.getTransportMeans().failed.futureValue.getMessage should include("TransportMeans codelist is empty")
+    }
+
+    "must reject duplicate codes" in {
+      when(connector.getTransportMeans())
+        .thenReturn(Future.successful(Seq(shipIdentification, shipIdentification.copy(value = "Duplicate"))))
+
+      val service = new CodeListService(connector)
+
+      service.getTransportMeans().failed.futureValue.getMessage should include("duplicate codes")
+    }
+
+    "must reject an empty code" in {
+      when(connector.getTransportMeans())
+        .thenReturn(Future.successful(Seq(shipIdentification.copy(key = " "))))
+
+      val service = new CodeListService(connector)
+
+      service.getTransportMeans().failed.futureValue.getMessage should include("empty code or description")
+    }
+
+    "must reject an empty description" in {
+      when(connector.getTransportMeans())
+        .thenReturn(Future.successful(Seq(shipIdentification.copy(value = " "))))
+
+      val service = new CodeListService(connector)
+
+      service.getTransportMeans().failed.futureValue.getMessage should include("empty code or description")
+    }
+
+    "must propagate connector failures" in {
+      val failure = new RuntimeException("Backend unavailable")
+
+      when(connector.getTransportMeans())
+        .thenReturn(Future.failed(failure))
+
+      val service = new CodeListService(connector)
+
+      service.getTransportMeans().failed.futureValue shouldBe failure
+    }
+  }
+
+  "getTransportMeansDescription" - {
+
+    "must resolve a saved code to its description" in {
+      when(connector.getTransportMeans())
+        .thenReturn(Future.successful(Seq(shipIdentification, trainNumber)))
+
+      val service = new CodeListService(connector)
+
+      service.getTransportMeansDescription(Some("10")).futureValue shouldBe
+        Some("IMO Ship Identification Number")
+    }
+
+    "must return None for an unknown code" in {
+      when(connector.getTransportMeans())
+        .thenReturn(Future.successful(Seq(shipIdentification, trainNumber)))
+
+      val service = new CodeListService(connector)
+
+      service.getTransportMeansDescription(Some("99")).futureValue shouldBe None
+    }
+
+    "must return None without calling the backend when no code is saved" in {
+      val service = new CodeListService(connector)
+
+      service.getTransportMeansDescription(None).futureValue shouldBe None
+
+      verifyNoInteractions(connector)
+    }
+  }
+
   "selectItems" - {
 
     "must display descriptions and use codes as submitted values" in {
@@ -111,6 +208,14 @@ class CodeListServiceSpec extends SpecBase with MockitoSugar with BeforeAndAfter
       items.map(_.text) shouldBe Seq("Select a mode of transport", "Sea transport", "Road transport")
 
       items.map(_.value) shouldBe Seq(Some(""), Some("1"), Some("3"))
+    }
+
+    "must display transport means descriptions and submit their codes" in {
+      val items = CodeListService.selectItems(Seq(shipIdentification, trainNumber), "Select a transport type")
+
+      items.map(_.text) shouldBe Seq("Select a transport type", "IMO Ship Identification Number", "Train Number")
+
+      items.map(_.value) shouldBe Seq(Some(""), Some("10"), Some("21"))
     }
   }
 

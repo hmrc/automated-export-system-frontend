@@ -88,23 +88,31 @@ class ViewSingleSubmissionController @Inject() (
 
       val transportCode = consignment.flatMap(_.modeOfTransportAtTheBorder).map(_.toString)
 
-      codeListService.getTransportModeDescription(transportCode).map { transportDescription =>
-        Ok(
-          view(
-            submissionId,
-            submissionStatus,
-            updatedAt,
-            SummaryListViewModel(exportOperationRowsGenerator(submission.exportOperation, submissionId).flatten),
-            SummaryListViewModel(customsOfficeOfExitRowsGenerator(submission.customsOfficeOfExitActual, submissionId).flatten),
-            Some(SummaryListViewModel(consignmentRowsGenerator(consignment, submissionId, transportDescription).flatten)),
-            Some(SummaryListViewModel(transportEquipmentRowsGenerator(transportEquipment, submissionId).flatMap(_.flatten))),
-            Some(SummaryListViewModel(locationOfGoodsRowsGenerator(locationOfGoods, submissionId).flatten)),
-            Some(SummaryListViewModel(activeBorderTransportMeansRowsGenerator(activeBorderTransportMeans, submissionId).flatten)),
-            Some(SummaryListViewModel(transportDocumentRowsGenerator(transportDocument, submissionId).flatten)),
-            Some(SummaryListViewModel(goodsItemRowsGenerator(goodsItem, submissionId).flatMap(_.flatten)))
+      val transportModeDescription =
+        codeListService.getTransportModeDescription(transportCode)
+
+      val transportTypeDescription =
+        codeListService.getTransportMeansDescription(activeBorderTransportMeans.flatMap(_.typeOfIdentification))
+
+      transportModeDescription
+        .zip(transportTypeDescription)
+        .map { case (transportDescription, typeDescription) =>
+          Ok(
+            view(
+              submissionId,
+              submissionStatus,
+              updatedAt,
+              SummaryListViewModel(exportOperationRowsGenerator(submission.exportOperation, submissionId).flatten),
+              SummaryListViewModel(customsOfficeOfExitRowsGenerator(submission.customsOfficeOfExitActual, submissionId).flatten),
+              Some(SummaryListViewModel(consignmentRowsGenerator(consignment, submissionId, transportDescription).flatten)),
+              Some(SummaryListViewModel(transportEquipmentRowsGenerator(transportEquipment, submissionId).flatMap(_.flatten))),
+              Some(SummaryListViewModel(locationOfGoodsRowsGenerator(locationOfGoods, submissionId).flatten)),
+              Some(SummaryListViewModel(activeBorderTransportMeansRowsGenerator(activeBorderTransportMeans, submissionId, typeDescription).flatten)),
+              Some(SummaryListViewModel(transportDocumentRowsGenerator(transportDocument, submissionId).flatten)),
+              Some(SummaryListViewModel(goodsItemRowsGenerator(goodsItem, submissionId).flatMap(_.flatten)))
+            )
           )
-        )
-      }
+        }
     }
   }
 
@@ -163,11 +171,18 @@ class ViewSingleSubmissionController @Inject() (
       singleSubmissionHelper.unloHandler(answers.flatMap(_.UNLocode), submissionId, false)
     )
 
-  private def activeBorderTransportMeansRowsGenerator(answers: Option[SingleSubmissionActiveBorderTransportMeans], submissionId: String)(
-    implicit messages: Messages
-  ): Seq[Option[SummaryListRow]] =
+  private def activeBorderTransportMeansRowsGenerator(
+    answers: Option[SingleSubmissionActiveBorderTransportMeans],
+    submissionId: String,
+    transportTypeDescription: Option[String]
+  )(implicit messages: Messages): Seq[Option[SummaryListRow]] =
     Seq(
-      singleSubmissionHelper.transportTypeHandler(answers.flatMap(_.typeOfIdentification), submissionId, false),
+      singleSubmissionHelper.transportTypeHandler(
+        answers.flatMap(_.typeOfIdentification),
+        submissionId,
+        withChangeLink = false,
+        transportTypeDescription = transportTypeDescription
+      ),
       singleSubmissionHelper.transportIdHandler(answers.flatMap(_.identificationNumber), submissionId, false),
       singleSubmissionHelper.countryOfRegistrationHandler(answers.flatMap(_.nationality), submissionId, false)
     )

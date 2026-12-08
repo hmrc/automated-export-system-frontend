@@ -16,7 +16,6 @@
 
 package uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission
 
-import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatest.matchers.must.Matchers.mustEqual
 import play.api.inject.bind
@@ -105,7 +104,7 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
                                          |                  <UNLocode>unLocode</UNLocode>
                                          |                </LocationOfGoods>
                                          |                <ActiveBorderTransportMeans>
-                                         |                  <typeOfIdentification>typeOfIdentification</typeOfIdentification>
+                                         |                  <typeOfIdentification>10</typeOfIdentification>
                                          |                  <identificationNumber>identificationNumber</identificationNumber>
                                          |                  <nationality>nationality</nationality>
                                          |                </ActiveBorderTransportMeans>
@@ -173,6 +172,9 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
 
       when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](Some("1")))(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(Some("Sea transport")))
+
+      when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](Some("10")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("IMO Ship Identification Number")))
 
       val application = applicationBuilder(userAnswers = None)
         .overrides(
@@ -244,7 +246,7 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
 
         body should include("Transport across the border")
         body should include("Transport means type")
-        body should include("typeOfIdentification")
+        body should include("IMO Ship Identification Number")
         body should include("Transport means ID")
         body should include("identificationNumber")
         body should include("Transport means nationality")

@@ -33,14 +33,19 @@ class AmendDiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matcher
 
   "rows" - {
     "when answered, return the summary rows with change links" in {
-      val transportType = "transportType"
+      val transportType = "10"
       val transportIdNumber = "transportIdNumber"
       val countryOfRegistration = "countryOfRegistration"
 
-      AmendDiscrepancyTransportMeansSummary.transportTypeRow(transportType, "submissionId", true) shouldBe Some(
+      AmendDiscrepancyTransportMeansSummary.transportTypeRow(
+        transportType,
+        "submissionId",
+        true,
+        Some("IMO Ship Identification Number")
+      ) shouldBe Some(
         SummaryListRowViewModel(
           key = "discrepancyTransportMeans.transportType.checkYourAnswersLabel",
-          value = ValueViewModel(HtmlContent("transportType")),
+          value = ValueViewModel(HtmlContent("IMO Ship Identification Number")),
           actions = Seq(
             ActionItemViewModel(
               "site.change",
@@ -86,14 +91,19 @@ class AmendDiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matcher
     }
 
     "when answered, return the summary rows without change links" in {
-      val transportType = "transportType"
+      val transportType = "10"
       val transportIdNumber = "transportIdNumber"
       val countryOfRegistration = "countryOfRegistration"
 
-      AmendDiscrepancyTransportMeansSummary.transportTypeRow(transportType, "submissionId", false) shouldBe Some(
+      AmendDiscrepancyTransportMeansSummary.transportTypeRow(
+        transportType,
+        "submissionId",
+        false,
+        Some("IMO Ship Identification Number")
+      ) shouldBe Some(
         SummaryListRowViewModel(
           key = "discrepancyTransportMeans.transportType.checkYourAnswersLabel",
-          value = ValueViewModel(HtmlContent("transportType")),
+          value = ValueViewModel(HtmlContent("IMO Ship Identification Number")),
           actions = Seq.empty
         )
       )

@@ -32,7 +32,6 @@ import uk.gov.hmrc.automatedexportsystemfrontend.models.{
   ContainerDetails,
   LocationDetails,
   LocationType,
-  ModeOfTransportAtBorder,
   OfficeOfExit,
   PartOfConsolidationAnswer,
   TransportAcrossBorderDetails
@@ -57,6 +56,9 @@ class CYASubmissionControllerSpec extends SpecBase {
         .thenReturn(Future.successful(new ~(new ~(Some(Credentials(testAuthorityId, "government-gateway")), Some(testGroupId)), enrolments)))
 
       when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(None))
+
+      when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(None))
 
       val userAnswers = emptyUserAnswers
@@ -123,6 +125,9 @@ class CYASubmissionControllerSpec extends SpecBase {
       when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](Some("1")))(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(Some("Sea transport")))
 
+      when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](Some("10")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("IMO Ship Identification Number")))
+
       val userAnswers = emptyUserAnswers
         .set(EnterMrnPage, "MRN")
         .get
@@ -144,10 +149,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         .get
         .set(DiscrepancyTransportPage(1), ContainerDetails(Some("containerId123"), Some(99)))
         .get
-        .set(
-          DiscrepancyTransportMeansPage,
-          TransportAcrossBorderDetails(Some("transportType"), Some("transportIdNumber"), Some("countryOfRegistration"))
-        )
+        .set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("10"), Some("transportIdNumber"), Some("countryOfRegistration")))
         .get
 //        .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("2GB647298735290-S569"), "20", "10"))
 //        .get TODO: revisit during CYA
@@ -190,7 +192,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("Number of seals")
         body should include("99")
         body should include("Transport means type")
-        body should include("transportType")
+        body should include("IMO Ship Identification Number")
         body should include("Transport means ID")
         body should include("transportIdNumber")
         body should include("Transport means nationality")
