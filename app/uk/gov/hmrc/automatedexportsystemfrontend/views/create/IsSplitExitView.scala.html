@@ -14,7 +14,8 @@
  * limitations under the License.
  *@
 
-@import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.{routes => happyRoute}
+@import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.{routes => createRoute}
+@import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.LegendSize
 
 @this(
     layout: Layout,
@@ -28,40 +29,18 @@
 
 @layout(pageTitle = title(form, messages("isSplitExit.title"))) {
 
-    @formHelper(action = happyRoute.IsSplitExitController.onSubmit(mode), Symbol("autoComplete") -> "off") {
+    @formHelper(action = createRoute.IsSplitExitController.onSubmit(mode), Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))
         }
 
-        @{
-
-            val valueField = form("value")
-
-            val yesItem = RadioItem(
-                id = Some(valueField.id),
-                value = Some("true"),
-                content = Text(messages("isSplitExit.yes"))
+        @govukRadios(
+            RadiosViewModel.yesNoStacked(
+                field = form("value"),
+                legend = LegendViewModel(messages("isSplitExit.heading")).asPageHeading(LegendSize.Large)
             )
-
-            val noItem = RadioItem(
-                id = Some(s"${valueField.id}-no"),
-                value = Some("false"),
-                content = Text(messages("isSplitExit.no"))
-            )
-
-            govukRadios(
-                RadiosViewModel(
-                    field = valueField,
-                    items = Seq(noItem, yesItem),
-                    legend = HmrcPageHeadingLegend(
-                        content = messages("isSplitExit.heading"),
-                        classes = "govuk-fieldset__legend--l",
-                        caption = messages("site.caption.exportOperation")
-                    )
-                ).withHint(HintViewModel("isSplitExit.hint"))
-            )
-        }
+        )
 
         @govukButton(
             ButtonViewModel(messages("site.continue"))
