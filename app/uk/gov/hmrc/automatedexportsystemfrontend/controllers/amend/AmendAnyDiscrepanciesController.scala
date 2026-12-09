@@ -22,7 +22,7 @@ import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.*
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.amend.AmendAnyDiscrepanciesFormProvider
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{Mode, UserAnswers}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.Mode
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.AmendNavigator
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.AmendAnyDiscrepanciesPage
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
@@ -39,6 +39,7 @@ class AmendAnyDiscrepanciesController @Inject() (
   val actionBuilder: AesAuthRequestActionBuilder,
   getData: AesDataRetrievalAction,
   requireData: AesDataRequiredAction,
+  amendFilter: AmendFilter,
   formProvider: AmendAnyDiscrepanciesFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: AmendAnyDiscrepanciesView
@@ -46,33 +47,32 @@ class AmendAnyDiscrepanciesController @Inject() (
     extends FrontendBaseController with I18nSupport {
 
   val form = formProvider()
-  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData).async { implicit request =>
+  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] =
+    (actionBuilder andThen getData andThen requireData andThen amendFilter).async { implicit request =>
 
-    val answers = request.userAnswers.getOrElse(UserAnswers(request.sessionId))
+      val answers = request.userAnswers.get(AmendAnyDiscrepanciesPage(submissionId))
 
-    val preparedForm: Form[Boolean] =
-      answers.get(AmendAnyDiscrepanciesPage(submissionId)).fold(form)(form.fill)
+      val preparedForm: Form[Boolean] =
+        answers.fold(form)(form.fill)
 
-    val preparedView: HtmlFormat.Appendable = view(preparedForm, mode, submissionId)
-    Future.successful(Ok(preparedView))
-  }
+      val preparedView: HtmlFormat.Appendable = view(preparedForm, mode, submissionId)
+      Future.successful(Ok(preparedView))
+    }
 
-  def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData).async { implicit request =>
-
-    val answers = request.userAnswers.getOrElse(UserAnswers(request.sessionId))
-
-    form
-      .bindFromRequest()
-      .fold(
-        formWithErrors => {
-          val errorPage: play.twirl.api.HtmlFormat.Appendable = view(formWithErrors, mode, submissionId)
-          Future.successful(BadRequest(errorPage))
-        },
-        value =>
-          for {
-            updatedAnswers <- Future.fromTry(answers.set(AmendAnyDiscrepanciesPage(submissionId), value))
-            _ <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(amendNavigator.nextPage(AmendAnyDiscrepanciesPage(submissionId), mode, updatedAnswers))
-      )
+  def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData andThen amendFilter).async {
+    implicit request =>
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => {
+            val errorPage: play.twirl.api.HtmlFormat.Appendable = view(formWithErrors, mode, submissionId)
+            Future.successful(BadRequest(errorPage))
+          },
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(AmendAnyDiscrepanciesPage(submissionId), value))
+              _ <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(amendNavigator.nextPage(AmendAnyDiscrepanciesPage(submissionId), mode, updatedAnswers))
+        )
   }
 }

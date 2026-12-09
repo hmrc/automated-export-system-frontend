@@ -66,6 +66,7 @@ trait SpecBase
 
   protected def applicationBuilder(userAnswers: Option[UserAnswers] = None): GuiceApplicationBuilder =
     new GuiceApplicationBuilder()
+      .configure("features.enableAmend" -> true)
       .overrides(
         bind[AesDataRequiredAction].to[AesDataRequiredActionImpl],
         bind[AesDataRetrievalAction].toInstance(new FakeDataRetrievalAction(userAnswers)),
