@@ -61,6 +61,9 @@ class CYASubmissionControllerSpec extends SpecBase {
       when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(None))
 
+      when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(None))
+
       val userAnswers = emptyUserAnswers
         .set(EnterMrnPage, "MRN")
         .get
@@ -128,6 +131,9 @@ class CYASubmissionControllerSpec extends SpecBase {
       when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](Some("10")))(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(Some("IMO Ship Identification Number")))
 
+      when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](Some("GB")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("United Kingdom")))
+
       val userAnswers = emptyUserAnswers
         .set(EnterMrnPage, "MRN")
         .get
@@ -149,7 +155,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         .get
         .set(DiscrepancyTransportPage(1), ContainerDetails(Some("containerId123"), Some(99)))
         .get
-        .set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("10"), Some("transportIdNumber"), Some("countryOfRegistration")))
+        .set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("10"), Some("transportIdNumber"), Some("GB")))
         .get
 //        .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("2GB647298735290-S569"), "20", "10"))
 //        .get TODO: revisit during CYA
@@ -196,7 +202,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("Transport means ID")
         body should include("transportIdNumber")
         body should include("Transport means nationality")
-        body should include("countryOfRegistration")
+        body should include("United Kingdom")
         // TODO: Revisit the transport document and goods assertions when the CYA section is ready.
 //        body should include("Transport document type")
 //        body should include("1")
