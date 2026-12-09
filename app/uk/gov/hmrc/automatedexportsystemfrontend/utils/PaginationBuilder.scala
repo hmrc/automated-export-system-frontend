@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.addAnother.create
+package uk.gov.hmrc.automatedexportsystemfrontend.utils
 
 import play.api.i18n.Messages
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.Constants.pageSize
@@ -44,8 +44,11 @@ object PaginationBuilder {
       val neighbouringPages = math.max(1, currentPage - 1) to math.min(totalPages, currentPage + 1)
 
       val visiblePages: Seq[Int] =
-        if (totalPages <= 4) { 1 to totalPages }
-        else { (Seq(1, totalPages) ++ neighbouringPages).distinct.sorted }
+        if (totalPages <= 4) {
+          1 to totalPages
+        } else {
+          (Seq(1, totalPages) ++ neighbouringPages).distinct.sorted
+        }
 
       def pageItem(number: Int): PaginationItem =
         PaginationItem(
@@ -77,5 +80,4 @@ object PaginationBuilder {
         )
       )
     }
-
 }

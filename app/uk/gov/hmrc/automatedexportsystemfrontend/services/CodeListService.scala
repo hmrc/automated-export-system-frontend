@@ -29,25 +29,61 @@ class CodeListService @Inject() (connector: CodeListConnector)(using ec: Executi
 
   def getTransportModes()(using HeaderCarrier): Future[Seq[CodeListEntry]] =
     connector.getTransportModes().map { entries =>
-      require(entries.nonEmpty, "TransportMode codelist is empty")
+      validateEntries(entries, "TransportMode")
+    }
 
-      require(entries.map(_.key).distinct.size == entries.size, "TransportMode codelist contains duplicate codes")
-
-      require(
-        entries.forall(entry => entry.key.trim.nonEmpty && entry.value.trim.nonEmpty),
-        "TransportMode codelist contains an empty code or description"
-      )
-
-      entries
+  def getTransportMeans()(using HeaderCarrier): Future[Seq[CodeListEntry]] =
+    connector.getTransportMeans().map { entries =>
+      validateEntries(entries, "TransportMeans")
     }
 
   def getTransportModeDescription(code: Option[String])(using HeaderCarrier): Future[Option[String]] =
     code match {
       case Some(value) =>
-        getTransportModes().map(entries => CodeListService.description(value, entries))
+        getTransportModes().map { entries =>
+          CodeListService.description(value, entries)
+        }
       case None =>
         Future.successful(None)
     }
+
+  def getTransportMeansDescription(code: Option[String])(using HeaderCarrier): Future[Option[String]] =
+    code match {
+      case Some(value) =>
+        getTransportMeans().map { entries =>
+          CodeListService.description(value, entries)
+        }
+      case None =>
+        Future.successful(None)
+    }
+
+  def getNationalities()(using HeaderCarrier): Future[Seq[CodeListEntry]] =
+    connector.getNationalities().map { entries =>
+      validateEntries(entries, "Nationality")
+    }
+
+  def getNationalityDescription(code: Option[String])(using HeaderCarrier): Future[Option[String]] =
+    code match {
+      case Some(value) =>
+        getNationalities().map { entries =>
+          CodeListService.description(value, entries)
+        }
+      case None =>
+        Future.successful(None)
+    }
+
+  private def validateEntries(entries: Seq[CodeListEntry], codeListName: String): Seq[CodeListEntry] = {
+    require(entries.nonEmpty, s"$codeListName codelist is empty")
+
+    require(entries.map(_.key).distinct.size == entries.size, s"$codeListName codelist contains duplicate codes")
+
+    require(
+      entries.forall(entry => entry.key.trim.nonEmpty && entry.value.trim.nonEmpty),
+      s"$codeListName codelist contains an empty code or description"
+    )
+
+    entries
+  }
 }
 
 object CodeListService {
@@ -59,4 +95,9 @@ object CodeListService {
 
   def description(code: String, entries: Seq[CodeListEntry]): Option[String] =
     entries.find(_.key == code).map(_.value)
+
+  def nationalitySelectItems(entries: Seq[CodeListEntry], defaultOption: String): Seq[SelectItem] =
+    SelectItem(text = defaultOption, value = Some("")) +: entries.map { entry =>
+      SelectItem(text = s"${entry.value} (${entry.key})", value = Some(entry.key))
+    }
 }
