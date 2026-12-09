@@ -56,11 +56,20 @@ class AmendDiscrepancyTransportMeansControllerSpec extends SpecBase with Mockito
     CodeListEntry("81", "Name of the inland waterways vessel", Json.obj())
   )
 
+  private val nationalities = Seq(
+    CodeListEntry("GB", "United Kingdom", Json.obj()),
+    CodeListEntry("FR", "France", Json.obj()),
+    CodeListEntry("CI", "Côte d'Ivoire", Json.obj())
+  )
+
   private def stubCodeListService(): CodeListService = {
     val service = mock[CodeListService]
 
     when(service.getTransportMeans()(using any[HeaderCarrier]()))
       .thenReturn(Future.successful(transportMeans))
+
+    when(service.getNationalities()(using any[HeaderCarrier]()))
+      .thenReturn(Future.successful(nationalities))
 
     service
   }
@@ -107,6 +116,25 @@ class AmendDiscrepancyTransportMeansControllerSpec extends SpecBase with Mockito
 
           option.size() shouldBe 1
           option.text() shouldBe entry.value
+        }
+
+        val countrySelect = document.select("select#countryOfRegistration")
+
+        countrySelect.attr("data-module") shouldBe
+          "hmrc-accessible-autocomplete"
+
+        val countryOptions = countrySelect.select("option")
+
+        countryOptions.size() shouldBe nationalities.size + 1
+        countryOptions.first().attr("value") shouldBe ""
+        countryOptions.first().text() shouldBe "Select a country"
+
+        nationalities.foreach { entry =>
+          val option =
+            countrySelect.select(s"""option[value="${entry.key}"]""")
+
+          option.size() shouldBe 1
+          option.text() shouldBe s"${entry.value} (${entry.key})"
         }
 
         body should include("Transport across the border")
@@ -159,8 +187,12 @@ class AmendDiscrepancyTransportMeansControllerSpec extends SpecBase with Mockito
         document.select("input#transportIdNumber").attr("value") shouldBe
           "SHIP123"
 
-        document.select("input#countryOfRegistration").attr("value") shouldBe
-          "GB"
+        val selectedCountry =
+          document.select("select#countryOfRegistration option[selected]")
+
+        selectedCountry.size() shouldBe 1
+        selectedCountry.attr("value") shouldBe "GB"
+        selectedCountry.text() shouldBe "United Kingdom (GB)"
       }
     }
 
@@ -217,6 +249,44 @@ class AmendDiscrepancyTransportMeansControllerSpec extends SpecBase with Mockito
         val body = contentAsString(result)
         body should include("There is a problem")
         body should include("Select a valid transport type")
+      }
+    }
+
+    "must return a Bad Request when an unknown country code is submitted" in {
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(stubCodeListService()))
+        .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, discrepancyTransportMeansRoute)
+            .withFormUrlEncodedBody("transportType" -> "10", "transportIdNumber" -> "SHIP123", "countryOfRegistration" -> "ZZ")
+
+        val result = route(application, request).value
+
+        status(result) shouldBe BAD_REQUEST
+
+        val body = contentAsString(result)
+        body should include("Select a valid country of registration")
+
+        val document = Jsoup.parse(body)
+
+        document.select("form").attr("action") shouldBe
+          amendRoute.AmendDiscrepancyTransportMeansController
+            .onSubmit(NormalMode, submissionId)
+            .url
+
+        document
+          .select("select#transportType option[selected]")
+          .attr("value") shouldBe "10"
+
+        document
+          .select("input#transportIdNumber")
+          .attr("value") shouldBe "SHIP123"
+
+        document
+          .select("select#countryOfRegistration option")
+          .size() shouldBe nationalities.size + 1
       }
     }
 

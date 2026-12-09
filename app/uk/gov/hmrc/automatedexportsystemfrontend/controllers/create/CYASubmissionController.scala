@@ -59,15 +59,23 @@ class CYASubmissionController @Inject() (
             .flatMap(_.transportType)
         )
 
+      val nationalityDescription =
+        codeListService.getNationalityDescription(
+          userAnswers
+            .get(DiscrepancyTransportMeansPage)
+            .flatMap(_.countryOfRegistration)
+        )
+
       transportModeDescription
         .zip(transportTypeDescription)
-        .map { case (modeDescription, typeDescription) =>
+        .zip(nationalityDescription)
+        .map { case ((modeDescription, typeDescription), countryDescription) =>
           Ok(
             view(
               SummaryListViewModel(exportOperationRowsGenerator(userAnswers).flatten),
               SummaryListViewModel(locationOfGoodsRowsGenerator(userAnswers).flatten),
               SummaryListViewModel(customsOfficeExitRowGenerator(userAnswers).flatten),
-              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, modeDescription, typeDescription).flatten)
+              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, modeDescription, typeDescription, countryDescription).flatten)
             )
           )
         }
@@ -88,10 +96,12 @@ class CYASubmissionController @Inject() (
   private def customsOfficeExitRowGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
     Seq(OfficeOfExitSummary.row(answers))
 
-  private def discrepancyRowsGenerator(answers: UserAnswers, transportDescription: Option[String], transportTypeDescription: Option[String])(
-    implicit messages: Messages
-  ): Seq[Option[SummaryListRow]] = {
-
+  private def discrepancyRowsGenerator(
+    answers: UserAnswers,
+    transportDescription: Option[String],
+    transportTypeDescription: Option[String],
+    nationalityDescription: Option[String]
+  )(implicit messages: Messages): Seq[Option[SummaryListRow]] = {
     val transportEquipmentRows =
       (1 to DiscrepancyTransportEquipment.count(answers)).flatMap { transportEquipmentIndex =>
         DiscrepancyTransportSummary
@@ -106,7 +116,7 @@ class CYASubmissionController @Inject() (
       // Seq(DiscrepancySealsSummary.row(answers)) ++ TODO: Add Seals summary once design is finalised
       // Seq(DiscrepancyReferenceSummary.row(answers)) ++ TODO: Add goods reference once design is finalised
       DiscrepancyTransportMeansSummary
-        .rows(answers, transportTypeDescription)
+        .rows(answers, transportTypeDescription, nationalityDescription)
         .toSeq
         .flatten
         .map(Some(_))

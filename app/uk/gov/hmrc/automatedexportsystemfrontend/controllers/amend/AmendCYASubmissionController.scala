@@ -79,9 +79,17 @@ class AmendCYASubmissionController @Inject() (
             .flatMap(_.transportType)
         )
 
+      val nationalityDescription =
+        codeListService.getNationalityDescription(
+          answers
+            .get(AmendDiscrepancyTransportMeansPage(submissionId))
+            .flatMap(_.countryOfRegistration)
+        )
+
       transportModeDescription
         .zip(transportTypeDescription)
-        .map { case (transportDescription, typeDescription) =>
+        .zip(nationalityDescription)
+        .map { case ((transportDescription, typeDescription), countryDescription) =>
           val eori = request.eori
           val exportOperationList =
             SummaryListViewModel(
@@ -120,7 +128,7 @@ class AmendCYASubmissionController @Inject() (
             Seq(AmendDiscrepancyConsignmentSummary.row(answers)(submissionId, transportDescription)).flatten ++
               AmendDiscrepancyTransportSummary.rows(answers)(submissionId).flatten ++
               Seq(AmendDiscrepancySealsSummary.row(answers)(submissionId), AmendDiscrepancyReferenceSummary.row(answers)(submissionId)).flatten ++
-              AmendDiscrepancyTransportMeansSummary.rows(answers)(submissionId, typeDescription).flatten ++
+              AmendDiscrepancyTransportMeansSummary.rows(answers)(submissionId, typeDescription, countryDescription).flatten ++
               AmendDiscrepancyTransportDocSummary.rows(answers)(submissionId).flatten ++
               AmendDiscrepancyGoodsSummary.rows(answers)(submissionId).flatten
 

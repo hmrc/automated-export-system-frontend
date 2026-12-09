@@ -47,35 +47,51 @@ class DiscrepancyTransportMeansController @Inject() (
 
   def onPageLoad(mode: Mode): Action[AnyContent] =
     (actionBuilder andThen getData andThen requireData).async { implicit request =>
-      codeListService.getTransportMeans().map { entries =>
-        val form = formProvider(entries)
+      codeListService
+        .getTransportMeans()
+        .zip(codeListService.getNationalities())
+        .map { case (entries, nationalities) =>
+          val form = formProvider(entries, nationalities)
 
-        val preparedForm =
-          request.userAnswers
-            .get(DiscrepancyTransportMeansPage)
-            .fold(form)(form.fill)
+          val preparedForm =
+            request.userAnswers
+              .get(DiscrepancyTransportMeansPage)
+              .fold(form)(form.fill)
 
-        val options = CodeListService.selectItems(entries, messagesApi.preferred(request)("discrepancyTransportMeans.transportType.defaultOption"))
+          val messages = messagesApi.preferred(request)
 
-        Ok(view(preparedForm, mode, options))
-      }
+          val options = CodeListService.selectItems(entries, messages("discrepancyTransportMeans.transportType.defaultOption"))
+
+          val nationalityOptions =
+            CodeListService.nationalitySelectItems(nationalities, messages("discrepancyTransportMeans.countryOfRegistration.defaultOption"))
+
+          Ok(view(preparedForm, mode, options, nationalityOptions))
+        }
     }
 
   def onSubmit(mode: Mode): Action[AnyContent] =
     (actionBuilder andThen getData andThen requireData).async { implicit request =>
-      codeListService.getTransportMeans().flatMap { entries =>
-        val options = CodeListService.selectItems(entries, messagesApi.preferred(request)("discrepancyTransportMeans.transportType.defaultOption"))
+      codeListService
+        .getTransportMeans()
+        .zip(codeListService.getNationalities())
+        .flatMap { case (entries, nationalities) =>
+          val messages = messagesApi.preferred(request)
 
-        formProvider(entries)
-          .bindFromRequest()
-          .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, options))),
-            value =>
-              for {
-                updatedAnswers <- Future.fromTry(request.userAnswers.set(DiscrepancyTransportMeansPage, value))
-                _ <- sessionRepository.set(updatedAnswers)
-              } yield Redirect(createNavigator.nextPage(DiscrepancyTransportMeansPage, mode, updatedAnswers))
-          )
-      }
+          val options = CodeListService.selectItems(entries, messages("discrepancyTransportMeans.transportType.defaultOption"))
+
+          val nationalityOptions =
+            CodeListService.nationalitySelectItems(nationalities, messages("discrepancyTransportMeans.countryOfRegistration.defaultOption"))
+
+          formProvider(entries, nationalities)
+            .bindFromRequest()
+            .fold(
+              formWithErrors => Future.successful(BadRequest(view(formWithErrors, mode, options, nationalityOptions))),
+              value =>
+                for {
+                  updatedAnswers <- Future.fromTry(request.userAnswers.set(DiscrepancyTransportMeansPage, value))
+                  _ <- sessionRepository.set(updatedAnswers)
+                } yield Redirect(createNavigator.nextPage(DiscrepancyTransportMeansPage, mode, updatedAnswers))
+            )
+        }
     }
 }
