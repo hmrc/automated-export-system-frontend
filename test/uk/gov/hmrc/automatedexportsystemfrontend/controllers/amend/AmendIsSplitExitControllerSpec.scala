@@ -20,18 +20,19 @@ import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatest.matchers.must.Matchers.mustEqual
 import org.scalatestplus.mockito.MockitoSugar
+import play.api.data.Form
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.routes as amendRoute
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.amend.AmendIsSplitExitFormProvider
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{NormalMode, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.{FakeNavigator, Navigator}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.AmendIsSplitExitPage
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
-import uk.gov.hmrc.automatedexportsystemfrontend.views.html.amend.AmendIsSplitExitView
 import uk.gov.hmrc.http.SessionKeys
 
 import scala.concurrent.Future
@@ -41,9 +42,9 @@ class AmendIsSplitExitControllerSpec extends SpecBase with MockitoSugar {
   def onwardRoute = Call("GET", "/foo")
 
   val formProvider = new AmendIsSplitExitFormProvider()
-  val form = formProvider()
+  val form: Form[Boolean] = formProvider()
 
-  lazy val isSplitExitRoute = amendRoute.AmendIsSplitExitController.onPageLoad(NormalMode, "submissionId").url
+  lazy val isSplitExitRoute: String = amendRoute.AmendIsSplitExitController.onPageLoad(NormalMode, "submissionId").url
 
   "IsSplitExit Controller" - {
 
@@ -59,12 +60,10 @@ class AmendIsSplitExitControllerSpec extends SpecBase with MockitoSugar {
 
         val result = route(application, request).value
 
-        val view = application.injector.instanceOf[AmendIsSplitExitView]
-
         status(result) mustEqual OK
         val body = contentAsString(result)
         body should include("automated-export-system-frontend")
-        body should include("Is this a split exit?")
+        body should include("Will any part of these goods exit from anywhere other than Northern Ireland?")
       }
     }
 
@@ -79,8 +78,6 @@ class AmendIsSplitExitControllerSpec extends SpecBase with MockitoSugar {
       running(application) {
         val request = FakeRequest(GET, isSplitExitRoute)
           .withSession(SessionKeys.sessionId -> "some-session-id")
-
-        val view = application.injector.instanceOf[AmendIsSplitExitView]
 
         val result = route(application, request).value
 
@@ -129,49 +126,48 @@ class AmendIsSplitExitControllerSpec extends SpecBase with MockitoSugar {
             .withFormUrlEncodedBody(("value", ""))
             .withSession(SessionKeys.sessionId -> "some-session-id")
 
-        val boundForm = form.bind(Map("value" -> ""))
-
-        val view = application.injector.instanceOf[AmendIsSplitExitView]
-
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
         val body = contentAsString(result)
         body should include("automated-export-system-frontend")
         body should include("There is a problem")
+        body should include("Select ’Yes’ if any part of these goods are exiting from anywhere other than Northern Ireland")
       }
     }
 
-    // TODO readd when mongo set up
+    "must redirect to Journey Recovery for a GET if no existing data is found" in {
 
-    //    "must redirect to Journey Recovery for a GET if no existing data is found" in {
-//
-//      val application = applicationBuilder(userAnswers = None).build()
-//
-//      running(application) {
-//        val request = FakeRequest(GET, isSplitExitRoute)
-//
-//        val result = route(application, request).value
-//
-//        status(result) mustEqual SEE_OTHER
-//        redirectLocation(result).value mustEqual controllers.problem.routes.JourneyRecoveryController.onPageLoad().url
-//      }
-//    }
-//
-//    "must redirect to Journey Recovery for a POST if no existing data is found" in {
-//
-//      val application = applicationBuilder(userAnswers = None).build()
-//
-//      running(application) {
-//        val request =
-//          FakeRequest(POST, isSplitExitRoute)
-//            .withFormUrlEncodedBody(("value", "true"))
-//
-//        val result = route(application, request).value
-//
-//        status(result) mustEqual SEE_OTHER
-//        redirectLocation(result).value mustEqual controllers.problem.routes.JourneyRecoveryController.onPageLoad().url
-//      }
-//    }
+      val application = applicationBuilder(userAnswers = None)
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .build()
+
+      running(application) {
+        val request = FakeRequest(GET, isSplitExitRoute)
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual problemRoute.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
+    "must redirect to Journey Recovery for a POST if no existing data is found" in {
+
+      val application = applicationBuilder(userAnswers = None)
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, isSplitExitRoute)
+            .withFormUrlEncodedBody(("value", "true"))
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual problemRoute.JourneyRecoveryController.onPageLoad().url
+      }
+    }
   }
 }

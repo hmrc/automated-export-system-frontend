@@ -128,7 +128,9 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
         summaryRow("DUCR").select("a").isEmpty shouldBe true
 
         summaryRow("Discrepancies").select(".govuk-summary-list__value").text() shouldBe "No"
-        summaryRow("Split exit").select(".govuk-summary-list__value").text() shouldBe "No"
+        summaryRow("Will any part of these goods exit from anywhere other than Northern Ireland?")
+          .select(".govuk-summary-list__value")
+          .text() shouldBe "No"
         summaryRow("MUCR").select(".govuk-summary-list__value").text() shouldBe "123"
 
         summaryRow("Office of exit").select(".govuk-summary-list__value").text() should not be empty
@@ -148,7 +150,10 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
         summaryRow("Authorisation type").select("a").isEmpty shouldBe true
 
         assertChangeLink("Discrepancies", amendRoute.AmendAnyDiscrepanciesController.onPageLoad(CheckMode, submissionId).url)
-        assertChangeLink("Split exit", amendRoute.AmendIsSplitExitController.onPageLoad(CheckMode, submissionId).url)
+        assertChangeLink(
+          "Will any part of these goods exit from anywhere other than Northern Ireland?",
+          amendRoute.AmendIsSplitExitController.onPageLoad(CheckMode, submissionId).url
+        )
         assertChangeLink("MUCR", amendRoute.AmendPartOfConsolidationController.onPageLoad(CheckMode, submissionId).url)
         assertChangeLink("Office of exit", amendRoute.AmendOfficeOfExitController.onPageLoad(CheckMode, submissionId).url)
         assertChangeLink("Type of location", amendRoute.AmendLocationTypeController.onPageLoad(CheckMode, submissionId).url)
