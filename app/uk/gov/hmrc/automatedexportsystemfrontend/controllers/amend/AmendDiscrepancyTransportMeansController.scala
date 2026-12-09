@@ -49,7 +49,7 @@ class AmendDiscrepancyTransportMeansController @Inject() (
     extends FrontendBaseController with I18nSupport {
 
   def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] =
-    (actionBuilder andThen getData andThen requireData).async { implicit request =>
+    (actionBuilder andThen getData andThen requireData andThen amendFilter).async { implicit request =>
       codeListService
         .getTransportMeans()
         .zip(codeListService.getNationalities())
