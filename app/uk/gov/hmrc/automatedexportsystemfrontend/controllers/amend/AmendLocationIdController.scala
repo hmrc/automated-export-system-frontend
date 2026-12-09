@@ -19,7 +19,7 @@ package uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.*
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.amend.AmendLocationIdFormProvider
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{LocationDetails, Mode}
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.AmendNavigator
@@ -38,6 +38,7 @@ class AmendLocationIdController @Inject() (
   val actionBuilder: AesAuthRequestActionBuilder,
   getData: AesDataRetrievalAction,
   requireData: AesDataRequiredAction,
+  amendFilter: AmendFilter,
   formProvider: AmendLocationIdFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: AmendLocationIdView
@@ -46,14 +47,15 @@ class AmendLocationIdController @Inject() (
 
   val form: Form[LocationDetails] = formProvider()
 
-  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData) { implicit request =>
+  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData andThen amendFilter) {
+    implicit request =>
 
-    val preparedForm = request.userAnswers.get(AmendLocationIdPage(submissionId)) match {
-      case None        => form
-      case Some(value) => form.fill(value)
-    }
+      val preparedForm = request.userAnswers.get(AmendLocationIdPage(submissionId)) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
 
-    Ok(view(preparedForm, mode, submissionId))
+      Ok(view(preparedForm, mode, submissionId))
   }
 
   def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData).async { implicit request =>

@@ -40,6 +40,7 @@ class AmendEnterDucrController @Inject() (
   getData: AesDataRetrievalAction,
   requireData: AesDataRequiredAction,
   formProvider: AmendEnterDucrFormProvider,
+  amendFilter: AmendFilter,
   val controllerComponents: MessagesControllerComponents,
   view: AmendEnterDucrView
 )(implicit ec: ExecutionContext)
@@ -47,13 +48,17 @@ class AmendEnterDucrController @Inject() (
 
   val form = formProvider()
 
-  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData).async {
-    implicit request =>
+  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] =
+    (actionBuilder andThen getData andThen requireData andThen amendFilter).async { implicit request =>
 
-      val preparedForm: Form[String] = request.userAnswers.get(AmendEnterDucrPage(submissionId)).fold(form)(form.fill)
+      val preparedForm = request.userAnswers.get(AmendEnterDucrPage(submissionId)) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
+
       val preparedView: HtmlFormat.Appendable = view(preparedForm, mode, submissionId)
       Future.successful(Ok(preparedView))
-  }
+    }
 
   def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData).async { implicit request =>
     form
