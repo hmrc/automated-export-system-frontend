@@ -20,7 +20,12 @@ import play.api.Logger
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, Call, MessagesControllerComponents}
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{
+  AesAuthRequestActionBuilder,
+  AesDataRequiredAction,
+  AesDataRetrievalAction,
+  LoopingFilter
+}
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.create.DiscrepancyReferenceFormProvider
@@ -44,6 +49,7 @@ class DiscrepancyReferenceController @Inject() (
   requireData: AesDataRequiredAction,
   formProvider: DiscrepancyReferenceFormProvider,
   val controllerComponents: MessagesControllerComponents,
+  loopingFilter: LoopingFilter,
   view: DiscrepancyReferenceView
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
@@ -53,7 +59,7 @@ class DiscrepancyReferenceController @Inject() (
   val form: Form[Option[String]] = formProvider()
 
   def onPageLoad(transportEquipmentIndex: Int, discrepancyReferenceIndex: Int, mode: Mode): Action[AnyContent] =
-    (actionBuilder andThen getData andThen requireData) { implicit request =>
+    (actionBuilder andThen getData andThen requireData andThen loopingFilter) { implicit request =>
       val userAnswers: UserAnswers = request.userAnswers
       val nextIndex: Int = DiscrepancyReference(transportEquipmentIndex).nextIndex(userAnswers)
 
@@ -76,7 +82,7 @@ class DiscrepancyReferenceController @Inject() (
     }
 
   def onSubmit(transportEquipmentIndex: Int, discrepancyReferenceIndex: Int, mode: Mode): Action[AnyContent] =
-    (actionBuilder andThen getData andThen requireData).async { implicit request =>
+    (actionBuilder andThen getData andThen requireData andThen loopingFilter).async { implicit request =>
       val userAnswers: UserAnswers = request.userAnswers
       val nextIndex: Int = DiscrepancyReference(transportEquipmentIndex).nextIndex(userAnswers)
 

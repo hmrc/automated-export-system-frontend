@@ -17,8 +17,10 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.navigation
 
 import play.api.mvc.Call
+import uk.gov.hmrc.automatedexportsystemfrontend.config.FrontendAppConfig
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{Mode, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.Page
+import org.mockito.Mockito.mock
 
 class FakeNavigator(desiredRoute: Call) extends Navigator {
 
@@ -26,7 +28,7 @@ class FakeNavigator(desiredRoute: Call) extends Navigator {
     desiredRoute
 }
 
-class FakeCreateNavigator(desiredRoute: Call) extends CreateNavigator {
+class FakeCreateNavigator(desiredRoute: Call) extends CreateNavigator(mock(classOf[FrontendAppConfig])) {
 
   override def nextPage(page: Page, mode: Mode, userAnswers: UserAnswers): Call =
     desiredRoute
