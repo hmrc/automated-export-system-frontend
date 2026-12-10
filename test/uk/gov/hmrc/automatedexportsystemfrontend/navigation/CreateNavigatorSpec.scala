@@ -33,39 +33,29 @@ class CreateNavigatorSpec extends SpecBase {
   "CreateNavigator" - {
 
     "in Normal mode" - {
-      "navigate from IsSplitExitPage" - {
-        "to AnyDiscrepanciesPage when false" in {
-          val userAnswers = emptyUserAnswers.set(IsSplitExitPage, false).success.value
-          navigator.nextPage(IsSplitExitPage, NormalMode, userAnswers) shouldBe
-            createRoute.AnyDiscrepanciesController.onPageLoad(NormalMode)
-        }
-        "to DiscrepancyConsignmentPage true" in {
-          val userAnswers = emptyUserAnswers.set(IsSplitExitPage, true).success.value
-          navigator.nextPage(IsSplitExitPage, NormalMode, userAnswers) shouldBe
-            createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
-        }
-        "to JourneyRecovery TEMPORARY when None" in {
-          val userAnswers = emptyUserAnswers
-          navigator.nextPage(IsSplitExitPage, NormalMode, userAnswers) shouldBe
-            problemRoute.JourneyRecoveryController.onPageLoad()
-        }
-      }
-
       "navigate from AnyDiscrepanciesPage" - {
-        "to CYASubmissionController when false" in {
+        "to CYASubmissionController when AnyDiscrepanciesPage is false" in {
           val userAnswers = emptyUserAnswers.set(AnyDiscrepanciesPage, false).success.value
           navigator.nextPage(AnyDiscrepanciesPage, NormalMode, userAnswers) shouldBe
             createRoute.CYASubmissionController.onPageLoad()
         }
-        "to DiscrepancyConsignmentPage when true" in {
+        "to IsSplitExitPage when AnyDiscrepanciesPage is true" in {
           val userAnswers = emptyUserAnswers.set(AnyDiscrepanciesPage, true).success.value
           navigator.nextPage(AnyDiscrepanciesPage, NormalMode, userAnswers) shouldBe
-            createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
+            createRoute.IsSplitExitController.onPageLoad(NormalMode)
         }
         "to JourneyRecovery TEMPORARY when None" in {
           val userAnswers = emptyUserAnswers
           navigator.nextPage(AnyDiscrepanciesPage, NormalMode, userAnswers) shouldBe
             problemRoute.JourneyRecoveryController.onPageLoad()
+        }
+      }
+
+      "navigate from IsSplitExitPage" - {
+        "to DiscrepancyConsignmentPage" in {
+          val userAnswers = emptyUserAnswers.set(IsSplitExitPage, true).success.value
+          navigator.nextPage(IsSplitExitPage, NormalMode, userAnswers) shouldBe
+            createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
         }
       }
 
@@ -282,62 +272,17 @@ class CreateNavigatorSpec extends SpecBase {
         }
       }
 
-      "navigate from IsSplitExitPage" - {
-        "to DiscrepancyConsignmentPage when IsSplitExitPage is true and DiscrepancyConsignmentPage is unanswered" in {
-          val userAnswers = emptyUserAnswers.set(IsSplitExitPage, true).success.value
-          navigator.nextPage(IsSplitExitPage, CheckMode, userAnswers) shouldBe
-            createRoute.DiscrepancyConsignmentController.onPageLoad(CheckMode)
-        }
-
-        "to CYASubmissionPage when IsSplitExitPage is true and DiscrepancyConsignmentPage is answered" in {
-          val userAnswers = emptyUserAnswers
-            .set(IsSplitExitPage, true)
-            .success
-            .value
-            .set(DiscrepancyConsignmentPage, "1")
-            .success
-            .value
-          navigator.nextPage(IsSplitExitPage, CheckMode, userAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-
-        "to AnyDiscrepanciesPage when IsSplitExitPage is false and AnyDiscrepanciesPage is unanswered" in {
-          val userAnswers = emptyUserAnswers.set(IsSplitExitPage, false).success.value
-          navigator.nextPage(IsSplitExitPage, CheckMode, userAnswers) shouldBe
-            createRoute.AnyDiscrepanciesController.onPageLoad(CheckMode)
-        }
-
-        "to CYASubmissionPage when IsSplitExitPage is false and AnyDiscrepanciesPage is answered" in {
-          val userAnswers = emptyUserAnswers
-            .set(IsSplitExitPage, false)
-            .success
-            .value
-            .set(AnyDiscrepanciesPage, false)
-            .success
-            .value
-          navigator.nextPage(IsSplitExitPage, CheckMode, userAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-
-        "to JourneyRecovery if IsSplitExitPage is unanswered" in {
-          navigator.nextPage(IsSplitExitPage, CheckMode, emptyUserAnswers) shouldBe
-            problemRoute.JourneyRecoveryController.onPageLoad()
-        }
-      }
-
       "navigate from AnyDiscrepanciesPage" - {
-        "to DiscrepancyConsignmentPage when AnyDiscrepanciesPage is true and DiscrepancyConsignmentPage is unanswered" in {
+        "to IsSplitExitPage when AnyDiscrepanciesPage is true and IsSplitExitPage is unanswered" in {
           val userAnswers = emptyUserAnswers.set(AnyDiscrepanciesPage, true).success.value
           navigator.nextPage(AnyDiscrepanciesPage, CheckMode, userAnswers) shouldBe
-            createRoute.DiscrepancyConsignmentController.onPageLoad(CheckMode)
+            createRoute.IsSplitExitController.onPageLoad(CheckMode)
         }
 
-        "to CYASubmissionPage when AnyDiscrepanciesPage is true and DiscrepancyConsignmentPage is answered" in {
+        "to CYASubmissionPage when AnyDiscrepanciesPage is true and IsSplitExitPage is answered" in {
           val userAnswers = emptyUserAnswers
             .set(AnyDiscrepanciesPage, true)
-            .success
-            .value
-            .set(DiscrepancyConsignmentPage, "1")
+            .flatMap(_.set(IsSplitExitPage, true))
             .success
             .value
           navigator.nextPage(AnyDiscrepanciesPage, CheckMode, userAnswers) shouldBe
@@ -345,14 +290,33 @@ class CreateNavigatorSpec extends SpecBase {
         }
 
         "to CYASubmissionPage when AnyDiscrepanciesPage is false" in {
-          val userAnswers = emptyUserAnswers.set(AnyDiscrepanciesPage, false).success.value
+          val userAnswers = emptyUserAnswers
+            .set(AnyDiscrepanciesPage, false)
+            .success
+            .value
           navigator.nextPage(AnyDiscrepanciesPage, CheckMode, userAnswers) shouldBe
             createRoute.CYASubmissionController.onPageLoad()
         }
 
-        "to JourneyRecovery if AnyDiscrepanciesPage is unanswered" in {
+        "to JourneyRecovery when AnyDiscrepanciesPage is unanswered" in {
           navigator.nextPage(AnyDiscrepanciesPage, CheckMode, emptyUserAnswers) shouldBe
             problemRoute.JourneyRecoveryController.onPageLoad()
+        }
+      }
+
+      "navigate from IsSplitExitPage" - {
+        "to DiscrepancyConsignmentPage when DiscrepancyConsignmentPage is unanswered" in {
+          navigator.nextPage(IsSplitExitPage, CheckMode, emptyUserAnswers) shouldBe
+            createRoute.DiscrepancyConsignmentController.onPageLoad(CheckMode)
+        }
+
+        "to CYASubmissionPage when DiscrepancyConsignmentPage is answered" in {
+          val userAnswers = emptyUserAnswers
+            .set(DiscrepancyConsignmentPage, "1")
+            .success
+            .value
+          navigator.nextPage(IsSplitExitPage, CheckMode, userAnswers) shouldBe
+            createRoute.CYASubmissionController.onPageLoad()
         }
       }
 

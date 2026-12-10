@@ -27,11 +27,4 @@ case object IsSplitExitPage extends QuestionPage[Boolean] {
   override def path: JsPath = JsPath \ "standard" \ toString
 
   override def toString: String = "isSplitExit"
-
-  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
-    value match {
-      case Some(true) =>
-        userAnswers.remove(AnyDiscrepanciesPage)
-      case _ => super.cleanup(value, userAnswers)
-    }
 }

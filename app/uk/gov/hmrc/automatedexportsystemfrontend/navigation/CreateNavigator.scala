@@ -33,9 +33,9 @@ class CreateNavigator extends Navigator {
     case PartOfConsolidationPage    => partOfConsolidationRoute
     case LocationTypePage           => _ => createRoute.LocationIdController.onPageLoad(NormalMode)
     case LocationIdPage             => _ => createRoute.OfficeOfExitController.onPageLoad(NormalMode)
-    case OfficeOfExitPage           => _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
-    case IsSplitExitPage            => isSplitExitRoute
+    case OfficeOfExitPage           => _ => createRoute.AnyDiscrepanciesController.onPageLoad(NormalMode)
     case AnyDiscrepanciesPage       => anyDiscrepanciesRoute
+    case IsSplitExitPage            => _ => createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
     case DiscrepancyConsignmentPage => _ => createRoute.DiscrepancyTransportController.onPageLoad(1, NormalMode)
     case DiscrepancyTransportPage(transportEquipmentIndex) =>
       userAnswers => discrepancyTransportEquipmentRoute(userAnswers, transportEquipmentIndex, NormalMode)
@@ -51,8 +51,8 @@ class CreateNavigator extends Navigator {
   }
 
   override val checkRoutes: Page => UserAnswers => Call = {
-    case IsSplitExitPage            => isSplitExitCheckRoute
     case AnyDiscrepanciesPage       => anyDiscrepanciesCheckRoute
+    case IsSplitExitPage            => isSplitExitCheckRoute
     case DiscrepancyConsignmentPage => discrepancyConsignmentCheckRoute
     case DiscrepancyTransportPage(transportEquipmentIndex) =>
       userAnswers => discrepancyTransportEquipmentRoute(userAnswers, transportEquipmentIndex, CheckMode)
@@ -74,33 +74,17 @@ class CreateNavigator extends Navigator {
       case None       => problemRoute.JourneyRecoveryController.onPageLoad()
     }
 
-  private def isSplitExitRoute(answers: UserAnswers): Call =
-    answers.get(IsSplitExitPage) match {
-      case Some(true)  => createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
-      case Some(false) => createRoute.AnyDiscrepanciesController.onPageLoad(NormalMode)
-      case None        => problemRoute.JourneyRecoveryController.onPageLoad()
-    }
-
   private def anyDiscrepanciesRoute(answers: UserAnswers): Call =
     answers.get(AnyDiscrepanciesPage) match {
-      case Some(true)  => createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
+      case Some(true)  => createRoute.IsSplitExitController.onPageLoad(NormalMode)
       case Some(false) => createRoute.CYASubmissionController.onPageLoad()
       case None        => problemRoute.JourneyRecoveryController.onPageLoad()
     }
 
   private def isSplitExitCheckRoute(answers: UserAnswers): Call =
-    answers.get(IsSplitExitPage) match {
-      case Some(true) =>
-        answers.get(DiscrepancyConsignmentPage) match {
-          case None => createRoute.DiscrepancyConsignmentController.onPageLoad(CheckMode)
-          case _    => createRoute.CYASubmissionController.onPageLoad()
-        }
-      case Some(false) =>
-        answers.get(AnyDiscrepanciesPage) match {
-          case None => createRoute.AnyDiscrepanciesController.onPageLoad(CheckMode)
-          case _    => createRoute.CYASubmissionController.onPageLoad()
-        }
-      case _ => problemRoute.JourneyRecoveryController.onPageLoad()
+    answers.get(DiscrepancyConsignmentPage) match {
+      case None => createRoute.DiscrepancyConsignmentController.onPageLoad(CheckMode)
+      case _    => createRoute.CYASubmissionController.onPageLoad()
     }
 
   private def discrepancyReferenceRoute(answers: UserAnswers, transportEquipmentIndex: Int, discrepancyReferenceIndex: Int, mode: Mode): Call =
@@ -115,12 +99,13 @@ class CreateNavigator extends Navigator {
   private def anyDiscrepanciesCheckRoute(answers: UserAnswers): Call =
     answers.get(AnyDiscrepanciesPage) match {
       case Some(true) =>
-        answers.get(DiscrepancyConsignmentPage) match {
-          case None => createRoute.DiscrepancyConsignmentController.onPageLoad(CheckMode)
+        answers.get(IsSplitExitPage) match {
+          case None => createRoute.IsSplitExitController.onPageLoad(CheckMode)
           case _    => createRoute.CYASubmissionController.onPageLoad()
         }
-      case Some(false) => createRoute.CYASubmissionController.onPageLoad()
-      case _           => problemRoute.JourneyRecoveryController.onPageLoad()
+      case Some(false) =>
+        createRoute.CYASubmissionController.onPageLoad()
+      case _ => problemRoute.JourneyRecoveryController.onPageLoad()
     }
 
   private def discrepancyConsignmentCheckRoute(answers: UserAnswers): Call =

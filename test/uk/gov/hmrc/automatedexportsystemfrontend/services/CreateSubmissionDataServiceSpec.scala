@@ -291,8 +291,8 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- answers.set(LocationTypePage, LocationType.AuthorisedPlace)
         answers <- answers.set(LocationIdPage, LocationDetails(LocationQualifier.UnLocode, Some("GBBEL"), Some("1234"), Some("abc123")))
         answers <- answers.set(OfficeOfExitPage, OfficeOfExit.Belfast)
-        answers <- answers.set(IsSplitExitPage, false)
         answers <- answers.set(AnyDiscrepanciesPage, false)
+        answers <- answers.set(IsSplitExitPage, false)
       } yield answers
 
       val result = service.buildStandardSubmission(userAnswers.get)
