@@ -19,7 +19,7 @@ package uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.*
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.amend.AmendDiscrepancyTransportDocFormProvider
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{DocumentDetails, Mode}
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.AmendNavigator
@@ -39,6 +39,7 @@ class AmendDiscrepancyTransportDocController @Inject() (
   getData: AesDataRetrievalAction,
   requireData: AesDataRequiredAction,
   formProvider: AmendDiscrepancyTransportDocFormProvider,
+  amendFilter: AmendFilter,
   val controllerComponents: MessagesControllerComponents,
   view: AmendDiscrepancyTransportDocView
 )(implicit ec: ExecutionContext)
@@ -46,14 +47,15 @@ class AmendDiscrepancyTransportDocController @Inject() (
 
   val form: Form[DocumentDetails] = formProvider()
 
-  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData) { implicit request =>
+  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData andThen amendFilter) {
+    implicit request =>
 
-    val preparedForm = request.userAnswers.get(AmendDiscrepancyTransportDocPage(submissionId)) match {
-      case None        => form
-      case Some(value) => form.fill(value)
-    }
+      val preparedForm = request.userAnswers.get(AmendDiscrepancyTransportDocPage(submissionId)) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
 
-    Ok(view(preparedForm, mode, submissionId))
+      Ok(view(preparedForm, mode, submissionId))
   }
 
   def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData).async { implicit request =>

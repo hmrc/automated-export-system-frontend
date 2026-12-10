@@ -17,11 +17,13 @@
 @import uk.gov.hmrc.automatedexportsystemfrontend.models.ViewSubmissionViewModel
 @import uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes
 @import uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode
+@import uk.gov.hmrc.automatedexportsystemfrontend.config.FrontendAppConfig
 
 
 @this(
-layout: Layout,
-govukButton: GovukButton
+ layout: Layout,
+ govukButton: GovukButton,
+ appConfig: FrontendAppConfig
 )
 
 @(submission: ViewSubmissionViewModel)(implicit request: Request[_], messages: Messages)
@@ -209,10 +211,11 @@ pageTitle = titleNoForm(messages("viewSubmission.title"))
 
 <div class="govuk-button-group">
 
-
+ @if(appConfig.amendEnabled){
 @govukButton(
  ButtonViewModel(messages("viewSubmission.amendButton"))
  .asLink(routes.ViewSingleSubmissionController.startAmend(submission.submissionId).url))
+ }
 
  <a href="/automated-export-system/cancel-submission/@submission.submissionId"
     role="button"
