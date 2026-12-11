@@ -63,7 +63,7 @@ class SubmissionController @Inject() (
               .recoverWith { case scala.util.control.NonFatal(ex) =>
                 logger.warn("Unexpected error from standard submission", ex)
                 sessionRepository.set(userAnswerHelper.removeStandardSubmissionAnswers(request.userAnswers)).map { _ =>
-                  Redirect(problem.routes.JourneyRecoveryController.onPageLoad().url)
+                  Redirect(problem.routes.SyncTechnicalErrorController.onPageLoad().url)
                 }
               }
           doSubmission
