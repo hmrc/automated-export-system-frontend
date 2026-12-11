@@ -618,3 +618,11 @@ whatDoYouWantToDo.viewOrCancel = View or cancel an existing notification
 whatDoYouWantToDo.checkYourAnswersLabel = What do you want to do?
 whatDoYouWantToDo.error.required = Select whatDoYouWantToDo
 whatDoYouWantToDo.change.hidden = WhatDoYouWantToDo
+
+rejectedSubmission.title = Your IE507(a) has been rejected
+rejectedSubmission.heading = Your IE507(a) has been rejected
+rejectedSubmission.body = The Customs Declaration Service rejected your IE507(a) for MRN {0}.
+rejectedSubmission.list.heading = Reasons for rejection
+rejectedSubmission.submit = You'll need to submit a new IE507(a) to correct this.
+rejectedSubmission.link = Submit a new IE507(a) notification
+
