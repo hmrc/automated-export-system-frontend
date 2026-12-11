@@ -618,3 +618,9 @@ whatDoYouWantToDo.viewOrCancel = View or cancel an existing notification
 whatDoYouWantToDo.checkYourAnswersLabel = What do you want to do?
 whatDoYouWantToDo.error.required = Select whatDoYouWantToDo
 whatDoYouWantToDo.change.hidden = WhatDoYouWantToDo
+
+syncTechnicalError.title = Sorry, there's a problem with the service
+syncTechnicalError.heading = Sorry, there's a problem with the service
+syncTechnicalError.tryAgain = Try again later.
+syncTechnicalError.notSaved = We have not saved your answers.
+syncTechnicalError.startAgain = When the service is available, you will have to start again.

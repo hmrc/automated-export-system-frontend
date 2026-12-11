@@ -169,7 +169,7 @@ class AmendCYASubmissionController @Inject() (
             .recoverWith { case NonFatal(ex) =>
               logger.warn("Unexpected error from amend submission", ex)
               sessionRepository.set(userAnswerHelper.removeAmendSubmissionAnswers(submissionId, request.userAnswers)).map { _ =>
-                Redirect(problemRoute.JourneyRecoveryController.onPageLoad().url)
+                Redirect(problemRoute.SyncTechnicalErrorController.onPageLoad().url)
               }
             }
 
