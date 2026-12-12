@@ -143,7 +143,8 @@ class CreateSubmissionDataService @Inject() extends Logging {
         userAnswers.get(DiscrepancyConsignmentPage).map(TransportMode.apply)
 
       val mucr =
-        userAnswers.get(PartOfConsolidationPage).flatMap(_.mucr)
+        userAnswers.get(EnterMucrPage)
+
       val transportEquipment =
         collectTransportEquipment(userAnswers)
 

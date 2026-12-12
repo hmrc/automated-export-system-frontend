@@ -94,7 +94,7 @@ class AmendmentAnswersMapperSpec extends SpecBase with Matchers {
           authorisationReferenceNumber = None
         )
       )
-      result.get(AmendPartOfConsolidationPage(submissionId)) shouldBe Some(PartOfConsolidationAnswer(boolean = true, mucr = Some("MUCR123")))
+      result.get(AmendEnterMucrPage(submissionId)) shouldBe Some("MUCR123")
       result.get(AmendDiscrepancyConsignmentPage(submissionId)) shouldBe Some("3")
     }
 

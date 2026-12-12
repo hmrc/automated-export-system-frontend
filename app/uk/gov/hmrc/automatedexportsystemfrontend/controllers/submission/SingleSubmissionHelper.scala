@@ -27,6 +27,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.checkAnswers.Amend.{
   AmendDiscrepancyTransportDocSummary,
   AmendDiscrepancyTransportMeansSummary,
   AmendDiscrepancyTransportSummary,
+  AmendEnterMucrSummary,
   AmendLocationIdSummary,
   AmendLocationTypeSummary,
   AmendPartOfConsolidationSummary
@@ -44,8 +45,8 @@ class SingleSubmissionHelper {
     implicit messages: Messages
   ): Option[SummaryListRow] =
     referenceNumber match {
-      case Some(mucr) => AmendPartOfConsolidationSummary.row(Some(mucr), submissionId, withChangeLink)
-      case _          => AmendPartOfConsolidationSummary.row(None, submissionId, withChangeLink)
+      case Some(mucr) => AmendEnterMucrSummary.row(mucr, submissionId, withChangeLink)
+      case _          => None
     }
 
   def containerIdHandler(containerId: Option[String], submissionId: String, withChangeLink: Boolean)(

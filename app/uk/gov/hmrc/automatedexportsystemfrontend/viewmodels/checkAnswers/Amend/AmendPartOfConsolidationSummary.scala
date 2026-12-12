@@ -18,7 +18,7 @@ package uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.checkAnswers.Amend
 
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.routes as amendRoute
 import play.api.i18n.Messages
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, PartOfConsolidationAnswer, UserAnswers}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.AmendPartOfConsolidationPage
 import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.govuk.summarylist.*
 import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.implicits.*
@@ -27,22 +27,17 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 object AmendPartOfConsolidationSummary {
   def row(answers: UserAnswers)(submissionId: String)(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(AmendPartOfConsolidationPage(submissionId)).map { answer =>
-      build(answer.boolean, answer.mucr, submissionId, withChangeLink = true)
+      build(answer, submissionId, withChangeLink = true)
     }
 
   def row(referenceNumber: Option[String], submissionId: String, withChangeLink: Boolean)(implicit messages: Messages): Option[SummaryListRow] =
-    Some(build(referenceNumber.isDefined, referenceNumber, submissionId, withChangeLink))
+    Some(build(referenceNumber.isDefined, submissionId, withChangeLink))
 
-  private def build(isPartOfConsolidation: Boolean, parentUcr: Option[String], submissionId: String, withChangeLink: Boolean)(
-    implicit messages: Messages
-  ): SummaryListRow = {
+  private def build(isPartOfConsolidation: Boolean, submissionId: String, withChangeLink: Boolean)(implicit messages: Messages): SummaryListRow = {
 
     val value =
       if (isPartOfConsolidation) {
-        parentUcr match {
-          case Some(mucr) => mucr
-          case None       => messages("site.no")
-        }
+        messages("site.yes")
       } else {
         messages("site.no")
       }
@@ -60,21 +55,4 @@ object AmendPartOfConsolidationSummary {
     )
   }
 
-  def mucrRow(answers: UserAnswers)(submissionId: String)(implicit messages: Messages): Option[SummaryListRow] =
-    answers.get(AmendPartOfConsolidationPage(submissionId)).map { answer =>
-      val value =
-        if (answer.boolean)
-          answer.mucr.getOrElse(messages("amendCheckYourAnswers.notApplicable"))
-        else
-          messages("amendCheckYourAnswers.notApplicable")
-
-      SummaryListRowViewModel(
-        key = "viewSubmission.consignment.mucr",
-        value = ValueViewModel(value),
-        actions = Seq(
-          ActionItemViewModel("site.change", amendRoute.AmendPartOfConsolidationController.onPageLoad(CheckMode, submissionId).url)
-            .withVisuallyHiddenText(messages("viewSubmission.consignment.mucr"))
-        )
-      )
-    }
 }
