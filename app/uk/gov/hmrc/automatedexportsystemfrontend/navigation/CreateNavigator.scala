@@ -17,6 +17,7 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.navigation
 
 import play.api.mvc.Call
+import uk.gov.hmrc.automatedexportsystemfrontend.config.FrontendAppConfig
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, Mode, NormalMode, UserAnswers}
@@ -25,27 +26,38 @@ import uk.gov.hmrc.automatedexportsystemfrontend.pages.Page
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.*
 
-class CreateNavigator extends Navigator {
+import javax.inject.Inject
+
+class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator {
 
   override val normalRoutes: Page => UserAnswers => Call = {
-    case EnterMrnPage               => _ => createRoute.EnterDucrController.onPageLoad(NormalMode)
-    case EnterDucrPage              => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
-    case PartOfConsolidationPage    => partOfConsolidationRoute
-    case LocationTypePage           => _ => createRoute.LocationIdController.onPageLoad(NormalMode)
-    case LocationIdPage             => _ => createRoute.OfficeOfExitController.onPageLoad(NormalMode)
-    case OfficeOfExitPage           => _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
-    case IsSplitExitPage            => isSplitExitRoute
-    case AnyDiscrepanciesPage       => anyDiscrepanciesRoute
-    case DiscrepancyConsignmentPage => _ => createRoute.DiscrepancyTransportController.onPageLoad(1, NormalMode)
+    case EnterMrnPage            => _ => createRoute.EnterDucrController.onPageLoad(NormalMode)
+    case EnterDucrPage           => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
+    case PartOfConsolidationPage => partOfConsolidationRoute
+    case LocationTypePage        => _ => createRoute.LocationIdController.onPageLoad(NormalMode)
+    case LocationIdPage          => _ => createRoute.OfficeOfExitController.onPageLoad(NormalMode)
+    case OfficeOfExitPage        => _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
+    case IsSplitExitPage         => isSplitExitRoute
+    case AnyDiscrepanciesPage    => anyDiscrepanciesRoute
+    case DiscrepancyConsignmentPage =>
+      _ =>
+        if (appConfig.loopingEnabled) createRoute.DiscrepancyTransportController.onPageLoad(1, NormalMode)
+        else createRoute.DiscrepancyTransportMeansController.onPageLoad(NormalMode)
     case DiscrepancyTransportPage(transportEquipmentIndex) =>
       userAnswers => discrepancyTransportEquipmentRoute(userAnswers, transportEquipmentIndex, NormalMode)
     case DiscrepancySealsPage(transportEquipmentIndex, sealsIndex) =>
       userAnswers => discrepancySealsRoute(userAnswers, transportEquipmentIndex, sealsIndex, NormalMode)
     case DiscrepancyReferencePage(transportEquipmentIndex, discrepancyReferenceIndex) =>
       userAnswers => discrepancyReferenceRoute(userAnswers, transportEquipmentIndex, discrepancyReferenceIndex, NormalMode)
-    case DiscrepancyTransportMeansPage         => _ => createRoute.DiscrepancyTransportDocController.onPageLoad(1, NormalMode)
+    case DiscrepancyTransportMeansPage =>
+      _ =>
+        if (appConfig.loopingEnabled) createRoute.DiscrepancyTransportDocController.onPageLoad(1, NormalMode)
+        else createRoute.DiscrepancyGoodsController.onPageLoad(1, NormalMode)
     case DiscrepancyTransportDocPage(docIndex) => userAnswers => discrepancyTransportDocRoute(userAnswers, docIndex, NormalMode)
-    case DiscrepancyGoodsPage(goodsItemIndex)  => userAnswers => discrepancyGoodsRoute(userAnswers, goodsItemIndex, NormalMode)
+    case DiscrepancyGoodsPage(goodsItemIndex) =>
+      userAnswers =>
+        if (appConfig.loopingEnabled) discrepancyGoodsWithPackingRoute(userAnswers, goodsItemIndex, NormalMode)
+        else discrepancyGoodsRoute(userAnswers, goodsItemIndex, NormalMode)
     case DiscrepancyPackingPage(goodsItemIndex, packagingDetailIndex) =>
       userAnswers => discrepancyPackingRoute(userAnswers, goodsItemIndex, packagingDetailIndex, NormalMode)
   }
@@ -62,7 +74,10 @@ class CreateNavigator extends Navigator {
       userAnswers => discrepancyReferenceRoute(userAnswers, transportEquipmentIndex, discrepancyReferenceIndex, CheckMode)
     case DiscrepancyTransportMeansPage         => discrepancyTransportMeansCheckRoute
     case DiscrepancyTransportDocPage(docIndex) => userAnswers => discrepancyTransportDocRoute(userAnswers, docIndex, CheckMode)
-    case DiscrepancyGoodsPage(goodsItemIndex)  => userAnswers => discrepancyGoodsRoute(userAnswers, goodsItemIndex, CheckMode)
+    case DiscrepancyGoodsPage(goodsItemIndex) =>
+      userAnswers =>
+        if (appConfig.loopingEnabled) discrepancyGoodsWithPackingRoute(userAnswers, goodsItemIndex, CheckMode)
+        else discrepancyGoodsRoute(userAnswers, goodsItemIndex, CheckMode)
     case DiscrepancyPackingPage(goodsItemIndex, packagingDetailIndex) =>
       userAnswers => discrepancyPackingRoute(userAnswers, goodsItemIndex, packagingDetailIndex, CheckMode)
     case _ => _ => createRoute.CYASubmissionController.onPageLoad()
@@ -124,16 +139,30 @@ class CreateNavigator extends Navigator {
     }
 
   private def discrepancyConsignmentCheckRoute(answers: UserAnswers): Call =
-    if (!answers.get(VisitedDiscrepancySealsPage(1)).contains(true)) {
-      createRoute.DiscrepancyTransportController.onPageLoad(1, CheckMode)
+    if (appConfig.loopingEnabled) {
+      if (!answers.get(VisitedDiscrepancySealsPage(1)).contains(true)) {
+        createRoute.DiscrepancyTransportController.onPageLoad(1, CheckMode)
+      } else {
+        createRoute.CYASubmissionController.onPageLoad()
+      }
     } else {
-      createRoute.CYASubmissionController.onPageLoad()
+      answers.get(DiscrepancyTransportMeansPage) match {
+        case None => createRoute.DiscrepancyTransportMeansController.onPageLoad(CheckMode)
+        case _    => createRoute.CYASubmissionController.onPageLoad()
+      }
     }
 
   private def discrepancyTransportMeansCheckRoute(answers: UserAnswers): Call =
-    answers.get(DiscrepancyTransportDocPage(1)) match {
-      case None => createRoute.DiscrepancyTransportDocController.onPageLoad(1, CheckMode)
-      case _    => createRoute.CYASubmissionController.onPageLoad()
+    if (appConfig.loopingEnabled) {
+      answers.get(DiscrepancyTransportDocPage(1)) match {
+        case None => createRoute.DiscrepancyTransportDocController.onPageLoad(1, CheckMode)
+        case _    => createRoute.CYASubmissionController.onPageLoad()
+      }
+    } else {
+      answers.get(DiscrepancyGoodsPage(1)) match {
+        case None => createRoute.DiscrepancyGoodsController.onPageLoad(1, CheckMode)
+        case _    => createRoute.CYASubmissionController.onPageLoad()
+      }
     }
 
   private def discrepancyTransportDocRoute(answers: UserAnswers, docIndex: Int, mode: Mode): Call =
@@ -175,13 +204,17 @@ class CreateNavigator extends Navigator {
 
   private def discrepancyGoodsRoute(userAnswers: UserAnswers, goodsItemIndex: Int, mode: Mode): Call =
     userAnswers.get(DiscrepancyGoodsPage(goodsItemIndex)) match {
-      case Some(_)                                   => createRoute.DiscrepancyPackingController.onPageLoad(goodsItemIndex, 1, mode)
+      case Some(_)                                   => createRoute.GoodsItemCYAController.onPageLoad(goodsItemIndex, mode)
       case None if hasExistingGoodsItem(userAnswers) => createRoute.AddAnotherGoodsItemController.onPageLoad(None, mode)
       case None                                      => createRoute.CYASubmissionController.onPageLoad()
     }
 
-  private def hasExistingGoodsItem(userAnswers: UserAnswers): Boolean =
-    DiscrepancyGoods.count(userAnswers) > 0
+  private def discrepancyGoodsWithPackingRoute(userAnswers: UserAnswers, goodsItemIndex: Int, mode: Mode): Call =
+    userAnswers.get(DiscrepancyGoodsPage(goodsItemIndex)) match {
+      case Some(_)                                   => createRoute.DiscrepancyPackingController.onPageLoad(goodsItemIndex, 1, mode)
+      case None if hasExistingGoodsItem(userAnswers) => createRoute.AddAnotherGoodsItemController.onPageLoad(None, mode)
+      case None                                      => createRoute.CYASubmissionController.onPageLoad()
+    }
 
   private def discrepancyPackingRoute(userAnswers: UserAnswers, goodsItemIndex: Int, packagingDetailIndex: Int, mode: Mode): Call =
     (userAnswers.get(DiscrepancyPackingPage(goodsItemIndex, packagingDetailIndex)), mode) match {
@@ -191,6 +224,9 @@ class CreateNavigator extends Navigator {
       case (None, NormalMode) if hasExistingGoodsItem(userAnswers) => createRoute.AddAnotherGoodsItemController.onPageLoad(None, mode)
       case (None, _)                                               => createRoute.CYASubmissionController.onPageLoad()
     }
+
+  private def hasExistingGoodsItem(userAnswers: UserAnswers): Boolean =
+    DiscrepancyGoods.count(userAnswers) > 0
 
   private def hasExistingPacking(userAnswers: UserAnswers, goodsItemIndex: Int): Boolean =
     DiscrepancyPacking(goodsItemIndex).count(userAnswers) > 0
