@@ -20,9 +20,9 @@ import uk.gov.hmrc.automatedexportsystemfrontend.pages.QuestionPage
 import play.api.libs.json.JsPath
 import uk.gov.hmrc.automatedexportsystemfrontend.models.PartOfConsolidationAnswer
 
-case class AmendPartOfConsolidationPage(submissionId: String) extends QuestionPage[PartOfConsolidationAnswer] {
+case class AmendPartOfConsolidationPage(submissionId: String) extends QuestionPage[Boolean] {
 
   override def path: JsPath = JsPath \ "amend" \ submissionId \ toString
 
-  override def toString: String = "mucr"
+  override def toString: String = "partOfConsolidation"
 }

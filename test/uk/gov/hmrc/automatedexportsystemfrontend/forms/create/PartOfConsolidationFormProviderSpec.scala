@@ -16,61 +16,23 @@
 
 package uk.gov.hmrc.automatedexportsystemfrontend.forms.create
 
-import org.scalatest.OptionValues.convertOptionToValuable
-import org.scalatest.freespec.AnyFreeSpec
-import org.scalatest.matchers.must.Matchers
+import uk.gov.hmrc.automatedexportsystemfrontend.forms.behaviours.BooleanFieldBehaviours
 import play.api.data.FormError
-import uk.gov.hmrc.automatedexportsystemfrontend.forms.create.PartOfConsolidationFormProvider
-import uk.gov.hmrc.automatedexportsystemfrontend.models.PartOfConsolidationAnswer
 
-class PartOfConsolidationFormProviderSpec extends AnyFreeSpec with Matchers {
+class PartOfConsolidationFormProviderSpec extends BooleanFieldBehaviours {
 
-  private val form = new PartOfConsolidationFormProvider()
+  val requiredKey = "partOfConsolidation.error.required"
+  val invalidKey = "error.boolean"
 
-  "PartOfConsolidationFormProvider" - {
+  val form = new PartOfConsolidationFormProvider()()
 
-    "bind when false and no MUCR supplied" in {
-      val result = form().bind(Map("boolean" -> "false"))
+  ".value" - {
 
-      result.value.value mustEqual
-        PartOfConsolidationAnswer(false, None)
-    }
+    val fieldName = "value"
 
-    "bind when true and MUCR supplied" in {
-      val result = form().bind(Map("boolean" -> "true", "mucr" -> "123456"))
+    behave like booleanField(form, fieldName, invalidError = FormError(fieldName, invalidKey))
 
-      result.value.value mustEqual
-        PartOfConsolidationAnswer(true, Some("123456"))
-    }
-
-    "return an error when no boolean selected" in {
-      val result = form().bind(Map.empty)
-
-      result.errors must contain(FormError("boolean", "partOfConsolidation.error.required"))
-    }
-
-    "allow no selected with MUCR omitted" in {
-      val result = form().bind(Map("boolean" -> "false"))
-
-      result.errors mustBe empty
-    }
-
-    "must not bind when true and MUCR larger than max length" in {
-      val result = form.validateAnswer(PartOfConsolidationAnswer(boolean = true, mucr = Some("abcdefghijklmnopqr123456789012345678")))
-
-      result.errors must contain(FormError("mucr", "partOfConsolidation.mucr.length"))
-    }
-
-    "must not bind invalid data" in {
-      val result = form.validateAnswer(PartOfConsolidationAnswer(boolean = true, mucr = Some("abc!123?")))
-
-      result.errors must contain(FormError("mucr", "partOfConsolidation.mucr.invalid"))
-    }
-    "clear MUCR when no is selected" in {
-      val result = form.validateAnswer(PartOfConsolidationAnswer(boolean = false, mucr = Some("INVALID-MUCR")))
-
-      result.value.value mustEqual PartOfConsolidationAnswer(false, None)
-      result.errors mustBe empty
-    }
+    behave like mandatoryField(form, fieldName, requiredError = FormError(fieldName, requiredKey))
   }
+
 }

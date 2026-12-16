@@ -39,13 +39,13 @@ class PartOfConsolidationSummarySpec extends AnyFreeSpec with Matchers {
   "row" - {
     "when Yes is selected, return the summary row" in {
       val userAnswers = UserAnswers("id")
-        .set(PartOfConsolidationPage, PartOfConsolidationAnswer(true, Some("mucr")))
+        .set(PartOfConsolidationPage, true)
         .get
 
       PartOfConsolidationSummary.row(userAnswers) shouldBe Some(
         SummaryListRowViewModel(
           key = "partOfConsolidation.checkYourAnswersLabel",
-          value = ValueViewModel("site.yes - site.mucr: mucr"),
+          value = ValueViewModel("site.yes"),
           actions = Seq(
             ActionItemViewModel(
               "site.change",
@@ -59,7 +59,7 @@ class PartOfConsolidationSummarySpec extends AnyFreeSpec with Matchers {
 
     "when No is selected, return the summary row" in {
       val userAnswers = UserAnswers("id")
-        .set(PartOfConsolidationPage, PartOfConsolidationAnswer(false, None))
+        .set(PartOfConsolidationPage, false)
         .get
 
       PartOfConsolidationSummary.row(userAnswers) shouldBe Some(
