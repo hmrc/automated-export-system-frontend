@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.addAnother.create
+package uk.gov.hmrc.automatedexportsystemfrontend.utils
 
 import play.api.i18n.Messages
 import play.api.test.Helpers

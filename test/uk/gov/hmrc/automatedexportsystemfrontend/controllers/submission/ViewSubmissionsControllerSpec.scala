@@ -240,5 +240,49 @@ class ViewSubmissionsControllerSpec extends SpecBase {
       }
     }
 
+    "must return OK and the correct view for a GET with paginated submissions" in {
+
+      val mockAutomatedExportSystemConnector = mock[AutomatedExportSystemConnector]
+
+      val response: SubmissionSummaryResponseList =
+        SubmissionSummaryResponseList(
+          (1 to 30).map(i =>
+            SubmissionSummaryResponse(
+              submissionId = UUID.randomUUID(),
+              ducr = Some(s"GB1234567890$i"),
+              mrn = s"26GB0000X12345A$i",
+              officeOfExitCode = "XI000142",
+              updatedAt = LocalDateTime.parse("2026-08-03T00:00:00"),
+              status = 1
+            )
+          )
+        )
+
+      when(mockAutomatedExportSystemConnector.getSubmissionSummaryResponses()(any()))
+        .thenReturn(Future.successful(response))
+
+      val application = applicationBuilder(userAnswers = None)
+        .overrides(
+          bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector),
+          bind[AutomatedExportSystemConnector].toInstance(mockAutomatedExportSystemConnector)
+        )
+        .build()
+
+      running(application) {
+        val request =
+          FakeRequest(GET, routes.ViewSubmissionsController.onPageLoad(Some(2)).url)
+            .withSession(SessionKeys.sessionId -> "some-session-id")
+
+        val result = route(application, request).value
+
+        status(result) shouldBe OK
+
+        val body = contentAsString(result)
+
+        body should include("26GB0000X12345A26")
+        body should include("GB123456789026")
+      }
+    }
+
   }
 }

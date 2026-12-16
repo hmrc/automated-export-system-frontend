@@ -21,30 +21,36 @@ import play.api.data.Forms.*
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.Constants.identificationNumberRegex
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.mappings.Mappings
 import uk.gov.hmrc.automatedexportsystemfrontend.models.TransportAcrossBorderDetails
+import uk.gov.hmrc.automatedexportsystemfrontend.models.codelists.CodeListEntry
 
 import javax.inject.Inject
 
 class DiscrepancyTransportMeansFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[TransportAcrossBorderDetails] = Form(
-    mapping(
-      "transportType" -> optional(
-        text()
-          .verifying(maxLength(100, "discrepancyTransportMeans.error.transportType.length"))
-      ),
-      "transportIdNumber" -> optional(
-        text()
-          .verifying(
-            firstError(
-              maxLength(35, "discrepancyTransportMeans.error.transportIdNumber.length"),
-              regexp(identificationNumberRegex, "discrepancyTransportMeans.error.transportIdNumber.invalid")
+  def apply(entries: Seq[CodeListEntry], nationalities: Seq[CodeListEntry]): Form[TransportAcrossBorderDetails] = {
+    val validCodes = entries.map(_.key).toSet
+    val validNationalityCodes = nationalities.map(_.key).toSet
+
+    Form(
+      mapping(
+        "transportType" -> optional(
+          text()
+            .verifying("discrepancyTransportMeans.error.transportType.invalid", validCodes.contains)
+        ),
+        "transportIdNumber" -> optional(
+          text()
+            .verifying(
+              firstError(
+                maxLength(35, "discrepancyTransportMeans.error.transportIdNumber.length"),
+                regexp(identificationNumberRegex, "discrepancyTransportMeans.error.transportIdNumber.invalid")
+              )
             )
-          )
-      ),
-      "countryOfRegistration" -> optional(
-        text()
-          .verifying(maxLength(100, "discrepancyTransportMeans.error.countryOfRegistration.length"))
-      )
-    )(TransportAcrossBorderDetails.apply)(x => Some((x.transportType, x.transportIdNumber, x.countryOfRegistration)))
-  )
+        ),
+        "countryOfRegistration" -> optional(
+          text()
+            .verifying("discrepancyTransportMeans.error.countryOfRegistration.invalid", validNationalityCodes.contains)
+        )
+      )(TransportAcrossBorderDetails.apply)(details => Some((details.transportType, details.transportIdNumber, details.countryOfRegistration)))
+    )
+  }
 }

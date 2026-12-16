@@ -32,4 +32,14 @@ class CodeListConnector @Inject() (frontendAppConfig: FrontendAppConfig, httpCli
     httpClient
       .get(url"${frontendAppConfig.automatedExportSystemApi}/codelist/transport-mode")
       .execute[Seq[CodeListEntry]]
+
+  def getTransportMeans()(using HeaderCarrier): Future[Seq[CodeListEntry]] =
+    httpClient
+      .get(url"${frontendAppConfig.automatedExportSystemApi}/codelist/transport-means")
+      .execute[Seq[CodeListEntry]]
+
+  def getNationalities()(using HeaderCarrier): Future[Seq[CodeListEntry]] =
+    httpClient
+      .get(url"${frontendAppConfig.automatedExportSystemApi}/codelist/nationality")
+      .execute[Seq[CodeListEntry]]
 }

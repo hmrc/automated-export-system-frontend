@@ -20,6 +20,8 @@
 @import uk.gov.hmrc.automatedexportsystemfrontend.views.html.components._
 @import uk.gov.hmrc.automatedexportsystemfrontend.controllers.{routes => appRoutes}
 @import uk.gov.hmrc.automatedexportsystemfrontend.controllers.auth.{routes => authRoutes}
+@import uk.gov.hmrc.hmrcfrontend.views.html.helpers.HmrcAccessibleAutocompleteCss
+@import uk.gov.hmrc.hmrcfrontend.views.html.helpers.HmrcAccessibleAutocompleteJavascript
 
 @this(
     appConfig: FrontendAppConfig,
@@ -28,12 +30,15 @@
     alphaBanner: StandardAlphaBanner,
     fullWidthMainContent: fullWidthMainContent,
     twoThirdsOneThirdMainContent: TwoThirdsOneThirdMainContent,
-    hmrcStandardPage: HmrcStandardPage
+    hmrcStandardPage: HmrcStandardPage,
+    autocompleteCss: HmrcAccessibleAutocompleteCss,
+    autocompleteJavascript: HmrcAccessibleAutocompleteJavascript
 )
 
 @(pageTitle: String, showBackLink: Boolean = true, timeout: Boolean = true, showSignOut: Boolean = true, showHmrcBanner: Boolean = false, isFullWidth: Boolean = false, sidebar: Option[Html] = None)(contentBlock: Html)(implicit rh: RequestHeader, messages: Messages)
 
 @head = {
+    @autocompleteCss()
 
     @if(timeout) {
         @hmrcTimeoutDialog(TimeoutDialog(
@@ -59,6 +64,7 @@
     pageTitle = Some(pageTitle),
     templateOverrides = TemplateOverrides(
         additionalHeadBlock = Some(head),
+        additionalScriptsBlock = Some(autocompleteJavascript()),
         mainContentLayout = if(isFullWidth) Some(fullWidthMainContent(_)) else sidebar.map(s => twoThirdsOneThirdMainContent(s)),
     ),
     serviceURLs = ServiceURLs(
