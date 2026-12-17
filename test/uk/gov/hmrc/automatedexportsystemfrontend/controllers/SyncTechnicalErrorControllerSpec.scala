@@ -58,7 +58,7 @@ class SyncTechnicalErrorControllerSpec extends SpecBase {
 
         val body = contentAsString(result)
 
-        body should include("Sorry, theres a problem with the service")
+        body should include("Sorry, there is a problem with the service")
         body should include("Try again later.")
         body should include("We have not saved your answers.")
         body should include("When the service is available, you will have to start again.")

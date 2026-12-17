@@ -637,6 +637,8 @@ enterMucr.change.hidden = what is the Master Unique Consignment Reference (MUCR)
 
 syncTechnicalError.title = Sorry, there's a problem with the service
 syncTechnicalError.heading = Sorry, there's a problem with the service
+syncTechnicalError.title = Sorry, there is a problem with the service
+syncTechnicalError.heading = Sorry, there is a problem with the service
 syncTechnicalError.tryAgain = Try again later.
 syncTechnicalError.notSaved = We have not saved your answers.
 syncTechnicalError.startAgain = When the service is available, you will have to start again.
