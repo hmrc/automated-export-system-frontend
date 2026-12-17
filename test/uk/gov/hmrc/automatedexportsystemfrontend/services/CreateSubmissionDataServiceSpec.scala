@@ -19,6 +19,7 @@ package uk.gov.hmrc.automatedexportsystemfrontend.services
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.models.*
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
+import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyGoods
 
 import scala.language.postfixOps
 
@@ -44,7 +45,10 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         userAnswers <- userAnswers.set(LocationIdPage, LocationDetails(LocationQualifier.UnLocode, Some("GBBEL"), Some("locationId"), Some("abc123")))
         userAnswers <- userAnswers.set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("road"), Some("transportId"), Some("GB")))
         userAnswers <- userAnswers.set(DiscrepancyTransportDocPage(index), DocumentDetails(Some("1"), Some(1234)))
-        userAnswers <- userAnswers.set(DiscrepancyGoodsPage(index), WhatHasChangedDetails(Some(1), Some("5GB000000000000-12345"), "20", "10"))
+        userAnswers <- userAnswers.set(
+          DiscrepancyGoods,
+          List(GoodsItemEntry(GoodsDetails(1, Some("5GB000000000000-12345")), GoodsMeasure("20", "10")))
+        )
         userAnswers <- userAnswers.set(DiscrepancyReferencePage(parentIndex, index), "1")
         userAnswers <- userAnswers.set(DiscrepancyPackingPage(parentIndex, index), PackingDetails(Some("PK"), Some(1), Some("marks")))
       } yield userAnswers
@@ -109,9 +113,14 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         userAnswers <- userAnswers.set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("road"), Some("transportId"), Some("GB")))
         userAnswers <- userAnswers.set(DiscrepancyTransportDocPage(index), DocumentDetails(Some("1"), Some(1234)))
         userAnswers <- userAnswers.set(DiscrepancyReferencePage(parentIndex, index), "1")
-        userAnswers <- userAnswers.set(DiscrepancyGoodsPage(index), WhatHasChangedDetails(Some(1), Some("5GB000000000000-12345"), "20", "10"))
+        userAnswers <- userAnswers.set(
+          DiscrepancyGoods,
+          List(
+            GoodsItemEntry(GoodsDetails(1, Some("5GB000000000000-12345")), GoodsMeasure("20", "10")),
+            GoodsItemEntry(GoodsDetails(2, Some("5GB000000000000-123452")), GoodsMeasure("202", "102"))
+          )
+        )
         userAnswers <- userAnswers.set(DiscrepancyPackingPage(parentIndex, index), PackingDetails(Some("PK"), Some(1), Some("marks")))
-        userAnswers <- userAnswers.set(DiscrepancyGoodsPage(2), WhatHasChangedDetails(Some(2), Some("5GB000000000000-123452"), "202", "102"))
         userAnswers <- userAnswers.set(DiscrepancyPackingPage(2, 1), PackingDetails(Some("PK1"), Some(11), Some("marks1")))
         userAnswers <- userAnswers.set(DiscrepancyPackingPage(2, 2), PackingDetails(Some("PK2"), Some(22), Some("marks2")))
       } yield userAnswers

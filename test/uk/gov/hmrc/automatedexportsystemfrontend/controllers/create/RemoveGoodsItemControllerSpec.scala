@@ -27,7 +27,15 @@ import play.api.test.Helpers.*
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, NormalMode, PackingDetails, UserAnswers, WhatHasChangedDetails}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{
+  CheckMode,
+  GoodsDetails,
+  GoodsItemEntry,
+  GoodsMeasure,
+  NormalMode,
+  PackingDetails,
+  UserAnswers
+}
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.{FakeNavigator, Navigator}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancyGoodsPage
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyGoods
@@ -41,8 +49,8 @@ class RemoveGoodsItemControllerSpec extends SpecBase with MockitoSugar {
 
   val goodsItemIndex = 30
 
-  val goodsItemsList50 = (1 to 50).map { number =>
-    WhatHasChangedDetails(Some(number), Some(s"5GB0000000-$number"), number.toString, number.toString)
+  private def goodsItemsList(n: Int) = (1 to n).map { number =>
+    GoodsItemEntry(GoodsDetails(number, Some(s"5GB0000000-$number")), GoodsMeasure(number.toString, number.toString))
   }.toList
 
   "Remove Goods item Controller" - {
@@ -50,7 +58,7 @@ class RemoveGoodsItemControllerSpec extends SpecBase with MockitoSugar {
     "must return OK and the correct view for a GET" in {
 
       val userAnswers: UserAnswers = emptyUserAnswers
-        .set(DiscrepancyGoods, goodsItemsList50)
+        .set(DiscrepancyGoods, goodsItemsList(50))
         .success
         .value
 
@@ -74,7 +82,7 @@ class RemoveGoodsItemControllerSpec extends SpecBase with MockitoSugar {
     "must redirect to AddAnotherGoodsItem while preserving the return page and update user answers when true" in {
 
       val userAnswers: UserAnswers = emptyUserAnswers
-        .set(DiscrepancyGoods, goodsItemsList50)
+        .set(DiscrepancyGoods, goodsItemsList(50))
         .success
         .value
 
@@ -107,7 +115,7 @@ class RemoveGoodsItemControllerSpec extends SpecBase with MockitoSugar {
     "must redirect to AddAnotherGoodsItem while preserving return page and CheckMode and update user answers when true" in {
 
       val userAnswers: UserAnswers = emptyUserAnswers
-        .set(DiscrepancyGoods, goodsItemsList50)
+        .set(DiscrepancyGoods, goodsItemsList(50))
         .success
         .value
 
@@ -140,7 +148,7 @@ class RemoveGoodsItemControllerSpec extends SpecBase with MockitoSugar {
     "must redirect to AddAnotherGoodsItem while preserving the return page and not update user answers when false" in {
 
       val userAnswers: UserAnswers = emptyUserAnswers
-        .set(DiscrepancyGoods, goodsItemsList50)
+        .set(DiscrepancyGoods, goodsItemsList(50))
         .success
         .value
 
@@ -170,12 +178,8 @@ class RemoveGoodsItemControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to AddAnotherGoodsItem at next valid page when true and last item is removed from the expected return page" in {
 
-      val goodsItemsList = (1 to 51).map { number =>
-        WhatHasChangedDetails(Some(number), Some(s"5GB0000000-$number"), number.toString, number.toString)
-      }.toList
-
       val userAnswers: UserAnswers = emptyUserAnswers
-        .set(DiscrepancyGoods, goodsItemsList)
+        .set(DiscrepancyGoods, goodsItemsList(51))
         .success
         .value
 
@@ -208,7 +212,7 @@ class RemoveGoodsItemControllerSpec extends SpecBase with MockitoSugar {
     "must redirect to DiscrepancyGoods when true and last item removed" in {
 
       val userAnswers: UserAnswers = emptyUserAnswers
-        .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some(s"5GB0000000-1"), "1", "1"))
+        .set(DiscrepancyGoods, goodsItemsList(1))
         .success
         .value
 
@@ -241,7 +245,7 @@ class RemoveGoodsItemControllerSpec extends SpecBase with MockitoSugar {
     "must return a Bad Request and errors when invalid data is submitted" in {
 
       val userAnswers: UserAnswers = emptyUserAnswers
-        .set(DiscrepancyGoods, goodsItemsList50)
+        .set(DiscrepancyGoods, goodsItemsList(50))
         .success
         .value
 
@@ -265,7 +269,7 @@ class RemoveGoodsItemControllerSpec extends SpecBase with MockitoSugar {
     "must redirect to Journey Recovery for a GET if index isn't defined" in {
 
       val userAnswers: UserAnswers = emptyUserAnswers
-        .set(DiscrepancyGoods, goodsItemsList50)
+        .set(DiscrepancyGoods, goodsItemsList(50))
         .success
         .value
 
@@ -286,7 +290,7 @@ class RemoveGoodsItemControllerSpec extends SpecBase with MockitoSugar {
     "must redirect to Journey Recovery for a GET if return page isn't valid" in {
 
       val userAnswers: UserAnswers = emptyUserAnswers
-        .set(DiscrepancyGoods, goodsItemsList50)
+        .set(DiscrepancyGoods, goodsItemsList(50))
         .success
         .value
 
@@ -307,7 +311,7 @@ class RemoveGoodsItemControllerSpec extends SpecBase with MockitoSugar {
     "must redirect to Journey Recovery for a POST if index isn't defined" in {
 
       val userAnswers: UserAnswers = emptyUserAnswers
-        .set(DiscrepancyGoods, goodsItemsList50)
+        .set(DiscrepancyGoods, goodsItemsList(50))
         .success
         .value
 

@@ -16,115 +16,164 @@
 
 package uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.govuk.create
 
-import generators.Generators
-import org.scalatest.freespec.AnyFreeSpec
-import org.scalatest.matchers.should.Matchers
 import play.api.i18n.Messages
 import play.api.test.Helpers
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, NormalMode, UserAnswers, WhatHasChangedDetails}
-import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancyGoodsPage
+import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, GoodsDetails, GoodsItemEntry, GoodsMeasure, NormalMode, UserAnswers}
+import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyGoods
 import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.checkAnswers.Create.DiscrepancyGoodsSummary
 import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.govuk.all.*
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 
-class DiscrepancyGoodsSummarySpec extends AnyFreeSpec with Matchers with Generators {
+class DiscrepancyGoodsSummarySpec extends SpecBase {
 
   private implicit val messages: Messages = Helpers.stubMessages()
 
   "rows" - {
     "when answered, return all summary rows in NormalMode" in {
-      val whatHasChangedDetails = WhatHasChangedDetails(Some(1), Some("2GB647298735290-S569"), "20", "10")
       val userAnswers = UserAnswers("id")
-        .set(DiscrepancyGoodsPage(1), whatHasChangedDetails)
+        .set(DiscrepancyGoods, List(GoodsItemEntry(GoodsDetails(1, Some("5GB0000000-1")), GoodsMeasure("20", "10"))))
         .get
 
-      DiscrepancyGoodsSummary.rows(1, userAnswers, NormalMode) shouldBe Some(
-        Seq(
-          SummaryListRowViewModel(
-            key = "discrepancyGoods.goodsItemNumber.checkYourAnswersLabel",
-            value = ValueViewModel(HtmlContent("1")),
-            actions = Seq(
-              ActionItemViewModel(
-                "site.change",
-                uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsController.onPageLoad(1, NormalMode).url
-              )
-                .withVisuallyHiddenText("discrepancyGoods.goodsItemNumber.change.hidden")
+      DiscrepancyGoodsSummary.rows(1, userAnswers, NormalMode) shouldBe Seq(
+        SummaryListRowViewModel(
+          key = "discrepancyGoods.goodsItemNumber.checkYourAnswersLabel",
+          value = ValueViewModel(Text("1")),
+          actions = Seq(
+            ActionItemViewModel(
+              "site.change",
+              uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsController.onPageLoad(1, NormalMode).url
             )
-          ),
-          SummaryListRowViewModel(
-            key = "discrepancyGoods.ducr.checkYourAnswersLabel",
-            value = ValueViewModel(HtmlContent("2GB647298735290-S569")),
-            actions = Seq(
-              ActionItemViewModel(
-                "site.change",
-                uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsController.onPageLoad(1, NormalMode).url
-              )
-                .withVisuallyHiddenText("discrepancyGoods.ducr.change.hidden")
+              .withVisuallyHiddenText("discrepancyGoods.goodsItemNumber.change.hidden")
+          )
+        ),
+        SummaryListRowViewModel(
+          key = "discrepancyGoods.ducr.checkYourAnswersLabel",
+          value = ValueViewModel(Text("5GB0000000-1")),
+          actions = Seq(
+            ActionItemViewModel(
+              "site.change",
+              uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsController.onPageLoad(1, NormalMode).url
             )
-          ),
-          SummaryListRowViewModel(
-            key = "discrepancyGoods.newGrossMass.checkYourAnswersLabel",
-            value = ValueViewModel(HtmlContent("20")),
-            actions = Seq(
-              ActionItemViewModel(
-                "site.change",
-                uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsController.onPageLoad(1, NormalMode).url
-              )
-                .withVisuallyHiddenText("discrepancyGoods.newGrossMass.change.hidden")
+              .withVisuallyHiddenText("discrepancyGoods.ducr.change.hidden")
+          )
+        ),
+        SummaryListRowViewModel(
+          key = "discrepancyGoods.grossMass.checkYourAnswersLabel",
+          value = ValueViewModel(Text("20")),
+          actions = Seq(
+            ActionItemViewModel(
+              "site.change",
+              uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsMeasureController.onPageLoad(1, NormalMode).url
             )
-          ),
-          SummaryListRowViewModel(
-            key = "discrepancyGoods.newNetMass.checkYourAnswersLabel",
-            value = ValueViewModel(HtmlContent("10")),
-            actions = Seq(
-              ActionItemViewModel(
-                "site.change",
-                uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsController.onPageLoad(1, NormalMode).url
-              )
-                .withVisuallyHiddenText("discrepancyGoods.newNetMass.change.hidden")
+              .withVisuallyHiddenText("discrepancyGoods.grossMass.change.hidden")
+          )
+        ),
+        SummaryListRowViewModel(
+          key = "discrepancyGoods.netMass.checkYourAnswersLabel",
+          value = ValueViewModel(Text("10")),
+          actions = Seq(
+            ActionItemViewModel(
+              "site.change",
+              uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsMeasureController.onPageLoad(1, NormalMode).url
             )
+              .withVisuallyHiddenText("discrepancyGoods.netMass.change.hidden")
           )
         )
       )
+
     }
 
     "when answered, return summary rows excluding optional values" in {
-      val whatHasChangedDetails = WhatHasChangedDetails(None, None, "20", "10")
       val userAnswers = UserAnswers("id")
-        .set(DiscrepancyGoodsPage(1), whatHasChangedDetails)
+        .set(DiscrepancyGoods, List(GoodsItemEntry(GoodsDetails(1, None), GoodsMeasure("20", "10"))))
         .get
 
-      DiscrepancyGoodsSummary.rows(1, userAnswers, CheckMode) shouldBe Some(
-        Seq(
-          SummaryListRowViewModel(
-            key = "discrepancyGoods.newGrossMass.checkYourAnswersLabel",
-            value = ValueViewModel(HtmlContent("20")),
-            actions = Seq(
-              ActionItemViewModel(
-                "site.change",
-                uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsController.onPageLoad(1, CheckMode).url
-              )
-                .withVisuallyHiddenText("discrepancyGoods.newGrossMass.change.hidden")
+      DiscrepancyGoodsSummary.rows(1, userAnswers, CheckMode) shouldBe Seq(
+        SummaryListRowViewModel(
+          key = "discrepancyGoods.goodsItemNumber.checkYourAnswersLabel",
+          value = ValueViewModel(Text("1")),
+          actions = Seq(
+            ActionItemViewModel(
+              "site.change",
+              uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsController.onPageLoad(1, CheckMode).url
             )
-          ),
-          SummaryListRowViewModel(
-            key = "discrepancyGoods.newNetMass.checkYourAnswersLabel",
-            value = ValueViewModel(HtmlContent("10")),
-            actions = Seq(
-              ActionItemViewModel(
-                "site.change",
-                uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsController.onPageLoad(1, CheckMode).url
-              )
-                .withVisuallyHiddenText("discrepancyGoods.newNetMass.change.hidden")
+              .withVisuallyHiddenText("discrepancyGoods.goodsItemNumber.change.hidden")
+          )
+        ),
+        SummaryListRowViewModel(
+          key = "discrepancyGoods.grossMass.checkYourAnswersLabel",
+          value = ValueViewModel(Text("20")),
+          actions = Seq(
+            ActionItemViewModel(
+              "site.change",
+              uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsMeasureController.onPageLoad(1, CheckMode).url
             )
+              .withVisuallyHiddenText("discrepancyGoods.grossMass.change.hidden")
+          )
+        ),
+        SummaryListRowViewModel(
+          key = "discrepancyGoods.netMass.checkYourAnswersLabel",
+          value = ValueViewModel(Text("10")),
+          actions = Seq(
+            ActionItemViewModel(
+              "site.change",
+              uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsMeasureController.onPageLoad(1, CheckMode).url
+            )
+              .withVisuallyHiddenText("discrepancyGoods.netMass.change.hidden")
           )
         )
       )
     }
+  }
 
-    "when answer unavailable, return empty" in {
-      val userAnswers = UserAnswers("id")
-      DiscrepancyGoodsSummary.rows(1, userAnswers, NormalMode) shouldBe None
+  "finalCYARows" - {
+
+    def goodsItemsList(n: Int) = (1 to n).map { number =>
+      GoodsItemEntry(GoodsDetails(number, Some(s"5GB0000000-$number")), GoodsMeasure(number.toString, number.toString))
+    }.toList
+
+    def answersWith(n: Int): UserAnswers = emptyUserAnswers
+      .set(DiscrepancyGoods, goodsItemsList(n))
+      .success
+      .value
+
+    "should return no rows when there are no goods items" in {
+      DiscrepancyGoodsSummary.finalCYARows(emptyUserAnswers) shouldBe empty
     }
+
+    "should return one row per goods item" in {
+      DiscrepancyGoodsSummary.finalCYARows(answersWith(3)).size shouldBe 3
+    }
+
+    "should show the goods item number as the value" in {
+      val rows = DiscrepancyGoodsSummary.finalCYARows(answersWith(3))
+      rows.map(_.value.content) shouldBe Seq(Text("1"), Text("2"), Text("3"))
+    }
+
+    "should have one Change action per row" in {
+      DiscrepancyGoodsSummary.finalCYARows(answersWith(3)).foreach(_.actions.value.items.size shouldBe 1)
+    }
+
+    "should list every goods item individually when there are exactly 10" in {
+      DiscrepancyGoodsSummary.finalCYARows(answersWith(10)).size shouldBe 10
+    }
+
+    "should collapse to one row when there are more than 10" in {
+      DiscrepancyGoodsSummary.finalCYARows(answersWith(11)).size shouldBe 1
+    }
+
+    "should link the collapsed row to the goods item list in CheckMode" in {
+      val row = DiscrepancyGoodsSummary.finalCYARows(answersWith(11)).head
+      row.actions.value.items.head.href shouldBe
+        uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.AddAnotherGoodsItemController.onPageLoad(None, CheckMode).url
+    }
+
+    "should link the individual row to the goods item in CheckMode" in {
+      val row = DiscrepancyGoodsSummary.finalCYARows(answersWith(1)).head
+      row.actions.value.items.head.href shouldBe
+        uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsController.onPageLoad(1, CheckMode).url
+    }
+
   }
 }

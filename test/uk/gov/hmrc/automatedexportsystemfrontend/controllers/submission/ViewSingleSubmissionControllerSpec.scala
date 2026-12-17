@@ -260,10 +260,10 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
 
         body should include("Goods Item")
         body should include("Declaration goods item number")
-        body should include("Declaration Unique Consignment Reference (DUCR)")
-        body should include("New gross mass")
+        body should include("Unique Consignment Reference (UCR)")
+        body should include("Gross mass")
         body should include("100.55")
-        body should include("New net mass")
+        body should include("Net mass")
         body should include("80.45")
         body should include("Package type")
         body should include("typeOfPackages")
