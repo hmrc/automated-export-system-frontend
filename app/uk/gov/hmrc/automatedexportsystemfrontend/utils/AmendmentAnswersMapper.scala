@@ -112,10 +112,7 @@ class AmendmentAnswersMapper {
       }
     }
 
-  def toUserAnswers(
-                     sessionId: String,
-                     submission: SingleSubmissionResponse
-                   ): Try[UserAnswers] = {
+  def toUserAnswers(sessionId: String, submission: SingleSubmissionResponse): Try[UserAnswers] = {
     val submissionId = submission.submissionId
     val consignment = submission.goodsShipment.consignment
     val goodsItemsOpt = submission.goodsShipment.goodsItems
@@ -123,44 +120,26 @@ class AmendmentAnswersMapper {
     for {
       base <- Try(UserAnswers(sessionId))
 
-      a1 <- base.set(
-        AmendEnterMrnPage(submissionId),
-        submission.exportOperation.mrn
-      )
+      a1 <- base.set(AmendEnterMrnPage(submissionId), submission.exportOperation.mrn)
 
-      a2 <- a1.set(
-        AmendIsSplitExitPage(submissionId),
-        submission.exportOperation.splitIndicator == 1
-      )
+      a2 <- a1.set(AmendIsSplitExitPage(submissionId), submission.exportOperation.splitIndicator == 1)
 
-      a3 <- a2.set(
-        AmendAnyDiscrepanciesPage(submissionId),
-        submission.exportOperation.discrepanciesExist == 1
-      )
+      a3 <- a2.set(AmendAnyDiscrepanciesPage(submissionId), submission.exportOperation.discrepanciesExist == 1)
 
-      a4 <- b1IfDucrPresentOrSame(
-        a3,
-        submissionId,
-        consignment.referenceNumberUCR
-      )
+      a4 <- b1IfDucrPresentOrSame(a3, submissionId, consignment.referenceNumberUCR)
 
-      a5 <- setAmendLocation(
-        a4,
-        submissionId,
-        consignment.locationOfGoods
-      )
+      a5 <- setAmendLocation(a4, submissionId, consignment.locationOfGoods)
 
-      a6 <- a5.set(
-        AmendEnterMucrPage(submissionId),
-        consignment.parentUCRID.orNull
-      )
+      a6 <- consignment.parentUCRID match {
+        case Some(mucr) =>
+          a5.set(AmendEnterMucrPage(submissionId), mucr)
+        case None =>
+          Try(a5)
+      }
 
       a7 <- consignment.modeOfTransportAtTheBorder match {
         case Some(code) =>
-          a6.set(
-            AmendDiscrepancyConsignmentPage(submissionId),
-            code.toString
-          )
+          a6.set(AmendDiscrepancyConsignmentPage(submissionId), code.toString)
         case None =>
           Try(a6)
       }

@@ -28,6 +28,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyTransportEquipment
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.{DiscrepancyConsignmentPage, DiscrepancyTransportMeansPage}
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.GoodsLocationCodePage
 
 import scala.concurrent.ExecutionContext
 import javax.inject.Inject
@@ -74,25 +75,14 @@ class CYASubmissionController @Inject() (
         .map { case (((modeDescription, typeDescription), countryDescription), locationDescription) =>
           Ok(
             view(
-              SummaryListViewModel(
-                exportOperationRowsGenerator(userAnswers).flatten
-              ),
+              SummaryListViewModel(exportOperationRowsGenerator(userAnswers).flatten),
               SummaryListViewModel(
                 GoodsLocationCodeSummary
                   .row(userAnswers, locationDescription)
                   .toSeq
               ),
-              SummaryListViewModel(
-                discrepancyRowsGenerator(
-                  userAnswers,
-                  modeDescription,
-                  typeDescription,
-                  countryDescription
-                ).flatten
-              ),
-              SummaryListViewModel(
-                DiscrepancyGoodsSummary.finalCYARows(userAnswers)
-              )
+              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, modeDescription, typeDescription, countryDescription).flatten),
+              SummaryListViewModel(DiscrepancyGoodsSummary.finalCYARows(userAnswers))
             )
           )
         }

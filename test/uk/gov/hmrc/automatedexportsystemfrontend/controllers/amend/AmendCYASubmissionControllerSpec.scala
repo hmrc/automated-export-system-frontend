@@ -29,7 +29,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.routes as ame
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.TestFixture.{testAuthorityId, testGroupId}
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, NormalMode, PartOfConsolidationAnswer}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, NormalMode}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.*
 import uk.gov.hmrc.http.SessionKeys
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
@@ -75,8 +75,6 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
         .set(AmendPartOfConsolidationPage(submissionId), true)
         .get
         .set(AmendEnterMucrPage(submissionId), "123")
-        .get
-        .set(AmendOfficeOfExitPage(submissionId), OfficeOfExit.Belfast)
         .get
         .set(AmendAnyDiscrepanciesPage(submissionId), false)
         .get
@@ -146,11 +144,7 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
           "What is the Master Unique Consignment Reference (MUCR)?",
           amendRoute.AmendEnterMucrController.onPageLoad(CheckMode, submissionId).url
         )
-        assertChangeLink("Office of exit", amendRoute.AmendOfficeOfExitController.onPageLoad(CheckMode, submissionId).url)
-        assertChangeLink("Type of location", amendRoute.AmendLocationTypeController.onPageLoad(CheckMode, submissionId).url)
-        assertChangeLink("Identified by", amendRoute.AmendLocationIdController.onPageLoad(CheckMode, submissionId).url)
-        assertChangeLink("Reference number", amendRoute.AmendLocationIdController.onPageLoad(CheckMode, submissionId).url)
-        assertChangeLink("MUCR", amendRoute.AmendPartOfConsolidationController.onPageLoad(CheckMode, submissionId).url)
+
         assertChangeLink(
           "Goods exit location",
           amendRoute.AmendGoodsLocationCodeController

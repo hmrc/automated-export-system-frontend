@@ -38,11 +38,11 @@ class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator
       _ => createRoute.GoodsLocationCodeController.onPageLoad(NormalMode)
     case GoodsLocationCodePage =>
       _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
-    case LocationTypePage        => _ => createRoute.LocationIdController.onPageLoad(NormalMode)
-    case LocationIdPage          => _ => createRoute.OfficeOfExitController.onPageLoad(NormalMode)
-    case OfficeOfExitPage        => _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
-    case IsSplitExitPage         => isSplitExitRoute
-    case AnyDiscrepanciesPage    => anyDiscrepanciesRoute
+    case LocationTypePage     => _ => createRoute.LocationIdController.onPageLoad(NormalMode)
+    case LocationIdPage       => _ => createRoute.OfficeOfExitController.onPageLoad(NormalMode)
+    case OfficeOfExitPage     => _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
+    case IsSplitExitPage      => isSplitExitRoute
+    case AnyDiscrepanciesPage => anyDiscrepanciesRoute
     case DiscrepancyConsignmentPage =>
       _ =>
         if (appConfig.loopingEnabled) createRoute.DiscrepancyTransportController.onPageLoad(1, NormalMode)
