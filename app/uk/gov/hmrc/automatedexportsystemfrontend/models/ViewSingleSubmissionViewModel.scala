@@ -19,13 +19,11 @@ package uk.gov.hmrc.automatedexportsystemfrontend.models
 import uk.gov.hmrc.automatedexportsystemfrontend.utils.DateTimeFormats
 import uk.gov.hmrc.automatedexportsystemfrontend.views.submission.lookups.SubmissionLookups
 
-import java.time.LocalDateTime
-
 case class ViewSingleSubmissionViewModel(
   reference: String,
   mrn: String,
   ducr: String,
-  officeOfExit: OfficeOfExit,
+  goodsLocationCode: String,
   submittedDate: String,
   submissionStatus: SubmissionStatus,
   errors: Seq[String] = Seq.empty
@@ -37,8 +35,8 @@ object ViewSingleSubmissionViewModel {
     ViewSingleSubmissionViewModel(
       reference = response.submissionId,
       mrn = response.exportOperation.mrn,
-      ducr = response.goodsShipment.map(_.consignment.referenceNumberUCR).getOrElse(""),
-      officeOfExit = SubmissionLookups.mapOfficeOfExit(response.customsOfficeOfExitActual.referenceNumber),
+      ducr = response.goodsShipment.consignment.referenceNumberUCR,
+      goodsLocationCode = response.goodsShipment.consignment.locationOfGoods.goodsLocationCode,
       submittedDate = response.updatedAt.format(DateTimeFormats.shortDateFormat).toString,
       submissionStatus = SubmissionLookups.mapStatus(response.exportOperation.exportOperationType.toInt),
       errors = response.metadata.toSeq.flatMap(_.errors.flatMap(_.description))

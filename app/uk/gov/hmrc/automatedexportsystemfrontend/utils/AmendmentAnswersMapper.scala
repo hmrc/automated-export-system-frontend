@@ -17,46 +17,14 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.utils
 
 import uk.gov.hmrc.automatedexportsystemfrontend.models.*
-import uk.gov.hmrc.automatedexportsystemfrontend.models.IE507a.TypeOfLocation
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.*
 
 import scala.util.Try
 
 class AmendmentAnswersMapper {
 
-  private def mapLocationType(value: String): LocationType =
-    value match {
-      case "designatedLocation" => LocationType.DesignatedLocation
-      case "authorisedPlace"    => LocationType.AuthorisedPlace
-      case "approvedPlace"      => LocationType.ApprovedPlace
-      case _                    => LocationType.Other
-    }
-
-  private def mapLocationQualifier(value: String): LocationQualifier =
-    value.trim.toLowerCase match {
-      case "u" | "unlocode" =>
-        LocationQualifier.UnLocode
-
-      case "y" | "authorisationnumber" | "authnumber" =>
-        LocationQualifier.AuthorisationNumber
-
-      case _ =>
-        LocationQualifier.UnLocode
-    }
-
-  private def setAmendLocation(answers: UserAnswers, submissionId: String, loc: SingleSubmissionLocationOfGoods): Try[UserAnswers] =
-    for {
-      a1 <- answers.set(AmendLocationTypePage(submissionId), LocationType.mapLocationType(TypeOfLocation.toLocationTypeKey(loc.typeOfLocation)))
-      a2 <- a1.set(
-        AmendLocationIdPage(submissionId),
-        LocationDetails(
-          locationType = mapLocationQualifier(loc.qualifierOfIdentification),
-          unlocode = loc.UNLocode,
-          locationAdditionalIdentifier = loc.additionalIdentifier,
-          authorisationReferenceNumber = loc.authorisationNumber
-        )
-      )
-    } yield a2
+  private def setAmendLocation(answers: UserAnswers, submissionId: String, location: SingleSubmissionLocationOfGoods): Try[UserAnswers] =
+    answers.set(AmendGoodsLocationCodePage(submissionId), location.goodsLocationCode)
 
   private def setTransportEquipment(
     answers: UserAnswers,
@@ -144,40 +112,71 @@ class AmendmentAnswersMapper {
       }
     }
 
-  def toUserAnswers(sessionId: String, submission: SingleSubmissionResponse): Try[UserAnswers] = {
+  def toUserAnswers(
+                     sessionId: String,
+                     submission: SingleSubmissionResponse
+                   ): Try[UserAnswers] = {
     val submissionId = submission.submissionId
-    val consignmentOpt = submission.goodsShipment.map(_.consignment)
-    val goodsItemsOpt = submission.goodsShipment.flatMap(_.goodsItems)
+    val consignment = submission.goodsShipment.consignment
+    val goodsItemsOpt = submission.goodsShipment.goodsItems
 
     for {
       base <- Try(UserAnswers(sessionId))
-      a1 <- base.set(AmendEnterMrnPage(submissionId), submission.exportOperation.mrn)
-      a2 <- a1.set(AmendIsSplitExitPage(submissionId), submission.exportOperation.splitIndicator == 1)
-      a3 <- a2.set(AmendAnyDiscrepanciesPage(submissionId), submission.exportOperation.discrepanciesExist == 1)
-      a4 <- a3.set(AmendOfficeOfExitPage(submissionId), OfficeOfExit.fromCode(submission.customsOfficeOfExitActual.referenceNumber))
-      a5 <- consignmentOpt.fold(Try(a4)) { consignment =>
-        for {
-          b1 <- b1IfDucrPresentOrSame(a4, submissionId, consignment.referenceNumberUCR)
-          b2 <- setAmendLocation(b1, submissionId, consignment.locationOfGoods)
-          b3 <- b2.set(AmendEnterMucrPage(submissionId), consignment.parentUCRID.orNull)
-          b4 <- consignment.modeOfTransportAtTheBorder match {
-            case Some(code) =>
-              b3.set(AmendDiscrepancyConsignmentPage(submissionId), code.toString)
-            case None =>
-              Try(b3)
-          }
-          b5 <- consignment.activeBorderTransportMeans.fold(Try(b4)) { transportMeans =>
-            setTransportMeans(b4, submissionId, transportMeans)
-          }
-          b6 <- consignment.transportDocument.fold(Try(b5)) { documents =>
-            setTransportDocuments(b5, submissionId, documents)
-          }
-          b7 <- goodsItemsOpt.fold(Try(b6)) { goodsItems =>
-            setGoodsItems(b6, submissionId, goodsItems)
-          }
-        } yield b7
+
+      a1 <- base.set(
+        AmendEnterMrnPage(submissionId),
+        submission.exportOperation.mrn
+      )
+
+      a2 <- a1.set(
+        AmendIsSplitExitPage(submissionId),
+        submission.exportOperation.splitIndicator == 1
+      )
+
+      a3 <- a2.set(
+        AmendAnyDiscrepanciesPage(submissionId),
+        submission.exportOperation.discrepanciesExist == 1
+      )
+
+      a4 <- b1IfDucrPresentOrSame(
+        a3,
+        submissionId,
+        consignment.referenceNumberUCR
+      )
+
+      a5 <- setAmendLocation(
+        a4,
+        submissionId,
+        consignment.locationOfGoods
+      )
+
+      a6 <- a5.set(
+        AmendEnterMucrPage(submissionId),
+        consignment.parentUCRID.orNull
+      )
+
+      a7 <- consignment.modeOfTransportAtTheBorder match {
+        case Some(code) =>
+          a6.set(
+            AmendDiscrepancyConsignmentPage(submissionId),
+            code.toString
+          )
+        case None =>
+          Try(a6)
       }
-    } yield a5
+
+      a8 <- consignment.activeBorderTransportMeans.fold(Try(a7)) { transportMeans =>
+        setTransportMeans(a7, submissionId, transportMeans)
+      }
+
+      a9 <- consignment.transportDocument.fold(Try(a8)) { documents =>
+        setTransportDocuments(a8, submissionId, documents)
+      }
+
+      a10 <- goodsItemsOpt.fold(Try(a9)) { goodsItems =>
+        setGoodsItems(a9, submissionId, goodsItems)
+      }
+    } yield a10
   }
 
   private def b1IfDucrPresentOrSame(answers: UserAnswers, submissionId: String, ducr: String): Try[UserAnswers] =

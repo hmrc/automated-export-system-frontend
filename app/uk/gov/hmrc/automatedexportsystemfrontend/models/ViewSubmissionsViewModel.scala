@@ -32,7 +32,6 @@ case class ViewSubmissionsViewModel(summaries: Seq[SubmissionSummary], paginatio
         Seq(
           HeadCell(content = Text(messages("viewSubmissions.mrn"))),
           HeadCell(content = Text(messages("viewSubmissions.ducr"))),
-          HeadCell(content = Text(messages("viewSubmissions.officeOfExit"))),
           HeadCell(content = Text(messages("site.submitted"))),
           HeadCell(content = Text(messages("site.status")))
         )
@@ -41,7 +40,6 @@ case class ViewSubmissionsViewModel(summaries: Seq[SubmissionSummary], paginatio
         Seq(
           TableRow(content = HtmlContent(mrnLink(summary))),
           TableRow(content = Text(summary.ducr)),
-          TableRow(content = Text(messages(s"officeOfExit.${summary.officeOfExit}"))),
           TableRow(content = Text(summary.submittedDate)),
           TableRow(content = HtmlContent(statusTag(summary)))
         )
@@ -64,7 +62,6 @@ case class SubmissionSummary(
   reference: String,
   mrn: String,
   ducr: String,
-  officeOfExit: OfficeOfExit,
   submittedDate: String,
   submissionStatus: SubmissionStatus,
   errors: Seq[SubmissionErrorMessage] = Seq.empty

@@ -18,17 +18,15 @@ package uk.gov.hmrc.automatedexportsystemfrontend.navigation
 
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.routes as amendRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, NormalMode, OfficeOfExit, PartOfConsolidationAnswer}
-import uk.gov.hmrc.automatedexportsystemfrontend.navigation.AmendNavigator
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, NormalMode, PartOfConsolidationAnswer}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.*
 
 class AmendNavigatorSpec extends SpecBase {
 
   val navigator = new AmendNavigator
 
-  "ThirdPartyNavigator" - {
+  "AmendNavigator" - {
 
     "in Normal mode" - {
 
@@ -48,11 +46,15 @@ class AmendNavigatorSpec extends SpecBase {
         }
       }
 
-      "navigate from AmendOfficeOfExitPage" - {
+      "navigate from AmendGoodsLocationCodePage" - {
         "to AmendIsSplitExitPage" in {
-          val userAnswers = emptyUserAnswers.set(AmendOfficeOfExitPage("submissionId"), OfficeOfExit.Belfast).success.value
-          navigator.nextPage(AmendOfficeOfExitPage("submissionId"), NormalMode, userAnswers) shouldBe
-            amendRoute.AmendIsSplitExitController.onPageLoad(NormalMode, "submissionId")
+          val userAnswers = emptyUserAnswers
+            .set(AmendGoodsLocationCodePage("submissionId"), "GBAUBELBELGVM")
+            .success
+            .value
+
+          navigator.nextPage(AmendGoodsLocationCodePage("submissionId"), NormalMode, userAnswers) shouldBe amendRoute.AmendIsSplitExitController
+            .onPageLoad(NormalMode, "submissionId")
         }
       }
 
@@ -76,43 +78,55 @@ class AmendNavigatorSpec extends SpecBase {
             amendRoute.AmendDiscrepancyConsignmentController.onPageLoad(NormalMode, "submissionId")
         }
         "to JourneyRecovery TEMPORARY when None" in {
-          val userAnswers = emptyUserAnswers
-          navigator.nextPage(AmendPartOfConsolidationPage("submissionId"), NormalMode, userAnswers) shouldBe
-            problemRoute.JourneyRecoveryController.onPageLoad()
+          navigator.nextPage(AmendIsSplitExitPage("submissionId"), NormalMode, emptyUserAnswers) shouldBe problemRoute.JourneyRecoveryController
+            .onPageLoad()
         }
       }
 
-//      "navigate from AmendAnyDiscrepanciesPage" - {
-//        "to AmendCYASubmissionController when false" in {
-//          val userAnswers = emptyUserAnswers.set(AmendAnyDiscrepanciesPage("submissionId"), false).success.value
-//          navigator.nextPage(AmendAnyDiscrepanciesPage("submissionId"), NormalMode, userAnswers) shouldBe
-//            amendRoute.AmendCYASubmissionController.onPageLoad("submissionId")
-//        }
-      "to DiscrepancyConsignmentPage when true" in {
-        val userAnswers = emptyUserAnswers.set(AmendAnyDiscrepanciesPage("submissionId"), true).success.value
-        navigator.nextPage(AmendAnyDiscrepanciesPage("submissionId"), NormalMode, userAnswers) shouldBe
-          amendRoute.AmendDiscrepancyConsignmentController.onPageLoad(NormalMode, "submissionId")
-      }
-      "to JourneyRecovery TEMPORARY when None" in {
-        val userAnswers = emptyUserAnswers
-        navigator.nextPage(AmendPartOfConsolidationPage("submissionId"), NormalMode, userAnswers) shouldBe
-          problemRoute.JourneyRecoveryController.onPageLoad()
+      "navigate from AmendAnyDiscrepanciesPage" - {
+
+        "to AmendCYASubmissionPage when false" in {
+          val userAnswers = emptyUserAnswers
+            .set(AmendAnyDiscrepanciesPage("submissionId"), false)
+            .success
+            .value
+
+          navigator.nextPage(AmendAnyDiscrepanciesPage("submissionId"), NormalMode, userAnswers) shouldBe amendRoute.AmendCYASubmissionController
+            .onPageLoad(NormalMode, "submissionId")
+        }
+
+        "to AmendDiscrepancyConsignmentPage when true" in {
+          val userAnswers = emptyUserAnswers
+            .set(AmendAnyDiscrepanciesPage("submissionId"), true)
+            .success
+            .value
+
+          navigator.nextPage(
+            AmendAnyDiscrepanciesPage("submissionId"),
+            NormalMode,
+            userAnswers
+          ) shouldBe amendRoute.AmendDiscrepancyConsignmentController
+            .onPageLoad(NormalMode, "submissionId")
+        }
+
+        "to JourneyRecovery when None" in {
+          navigator.nextPage(AmendAnyDiscrepanciesPage("submissionId"), NormalMode, emptyUserAnswers) shouldBe problemRoute.JourneyRecoveryController
+            .onPageLoad()
+        }
       }
     }
 
     "in Check mode" - {
 
-      "must return to the review page after changing the location type" in {
+      "must return to the review page after changing the goods location code" in {
         val submissionId = "submissionId"
 
-        navigator.nextPage(AmendLocationTypePage(submissionId), CheckMode, emptyUserAnswers) shouldBe amendRoute.AmendCYASubmissionController
-          .onPageLoad(CheckMode, submissionId)
-      }
+        val userAnswers = emptyUserAnswers
+          .set(AmendGoodsLocationCodePage(submissionId), "GBAUBELBELGVM")
+          .success
+          .value
 
-      "must return to the review page after changing the location identification" in {
-        val submissionId = "submissionId"
-
-        navigator.nextPage(AmendLocationIdPage(submissionId), CheckMode, emptyUserAnswers) shouldBe amendRoute.AmendCYASubmissionController
+        navigator.nextPage(AmendGoodsLocationCodePage(submissionId), CheckMode, userAnswers) shouldBe amendRoute.AmendCYASubmissionController
           .onPageLoad(CheckMode, submissionId)
       }
     }

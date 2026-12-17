@@ -64,20 +64,39 @@ class CYASubmissionController @Inject() (
             .flatMap(_.countryOfRegistration)
         )
 
+      val goodsLocationDescription =
+        codeListService.getGoodsLocationDescription(userAnswers.get(GoodsLocationCodePage))
+
       transportModeDescription
         .zip(transportTypeDescription)
         .zip(nationalityDescription)
-        .map { case ((modeDescription, typeDescription), countryDescription) =>
+        .zip(goodsLocationDescription)
+        .map { case (((modeDescription, typeDescription), countryDescription), locationDescription) =>
           Ok(
             view(
-              SummaryListViewModel(exportOperationRowsGenerator(userAnswers).flatten),
-              SummaryListViewModel(locationOfGoodsRowsGenerator(userAnswers).flatten),
-              SummaryListViewModel(customsOfficeExitRowGenerator(userAnswers).flatten),
-              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, modeDescription, typeDescription, countryDescription).flatten),
-              SummaryListViewModel(DiscrepancyGoodsSummary.finalCYARows(userAnswers))
+              SummaryListViewModel(
+                exportOperationRowsGenerator(userAnswers).flatten
+              ),
+              SummaryListViewModel(
+                GoodsLocationCodeSummary
+                  .row(userAnswers, locationDescription)
+                  .toSeq
+              ),
+              SummaryListViewModel(
+                discrepancyRowsGenerator(
+                  userAnswers,
+                  modeDescription,
+                  typeDescription,
+                  countryDescription
+                ).flatten
+              ),
+              SummaryListViewModel(
+                DiscrepancyGoodsSummary.finalCYARows(userAnswers)
+              )
             )
           )
         }
+
     }
 
   private def exportOperationRowsGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
@@ -89,12 +108,6 @@ class CYASubmissionController @Inject() (
       IsSplitExitSummary.row(answers),
       AnyDiscrepanciesSummary.row(answers)
     )
-
-  private def locationOfGoodsRowsGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
-    Seq(LocationTypeSummary.row(answers)) ++ LocationIdSummary.row(answers).toSeq.flatten.map(Some(_))
-
-  private def customsOfficeExitRowGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
-    Seq(OfficeOfExitSummary.row(answers))
 
   private def discrepancyRowsGenerator(
     answers: UserAnswers,

@@ -32,7 +32,6 @@ object SubmissionViewModelMapper {
         reference = submission.submissionId.toString,
         mrn = submission.mrn,
         ducr = submission.ducr.getOrElse(""),
-        officeOfExit = SubmissionLookups.mapOfficeOfExit(submission.officeOfExitCode),
         submittedDate = submission.updatedAt.format(DateTimeFormats.shortDateFormat),
         submissionStatus = SubmissionLookups.mapStatus(submission.status),
         errors = SubmissionErrorMapper.toMessageKeys(
@@ -48,14 +47,6 @@ object SubmissionViewModelMapper {
       pagination = PaginationBuilder.pagination(currentPage, totalPages, page => routes.ViewSubmissionsController.onPageLoad(Some(page)).url)
     )
   }
-
-  private def mapOfficeOfExit(code: String): OfficeOfExit =
-    code match {
-      case "XI000142" => OfficeOfExit.Belfast
-      case "XI005220" => OfficeOfExit.Larne
-      case "XI005160" => OfficeOfExit.Warrenpoint
-      case _          => throw new IllegalArgumentException(s"Unknown office of exit code: $code")
-    }
 
   private def mapStatus(status: Int): SubmissionStatus =
     status match {

@@ -314,24 +314,9 @@ class CreateNavigatorSpec extends SpecBase {
         }
       }
 
-      "navigate from LocationTypePage" - {
+      "navigate from GoodsLocationCodePage" - {
         "to CYASubmissionPage" in {
-          navigator.nextPage(LocationTypePage, CheckMode, emptyUserAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      "navigate from LocationIdPage" - {
-        "to CYASubmissionPage" in {
-          navigator.nextPage(LocationIdPage, CheckMode, emptyUserAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      "navigate from OfficeOfExitPage" - {
-        "to CYASubmissionPage" in {
-          navigator.nextPage(OfficeOfExitPage, CheckMode, emptyUserAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
+          navigator.nextPage(GoodsLocationCodePage, CheckMode, emptyUserAnswers) shouldBe createRoute.CYASubmissionController.onPageLoad()
         }
       }
 
@@ -610,7 +595,7 @@ class CreateNavigatorSpec extends SpecBase {
         }
       }
 
-      Seq(EnterMrnPage, EnterDucrPage, EnterMucrPage, LocationTypePage, LocationIdPage, OfficeOfExitPage).foreach { page =>
+      Seq(EnterMrnPage, EnterDucrPage, EnterMucrPage, GoodsLocationCodePage, LocationTypePage, LocationIdPage, OfficeOfExitPage).foreach { page =>
         s"navigate from $page" - {
           "to CYASubmissionPage" in {
             navigator.nextPage(page, CheckMode, emptyUserAnswers) shouldBe
