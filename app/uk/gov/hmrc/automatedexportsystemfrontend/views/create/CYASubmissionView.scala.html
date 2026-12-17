@@ -26,7 +26,8 @@
     exportOperationList: SummaryList,
     locationOfGoodsList: SummaryList,
     customsOfficeExitList: SummaryList,
-    discrepancyDetailsList: SummaryList
+    discrepancyDetailsList: SummaryList,
+    goodsItemsList: SummaryList
     )(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = titleNoForm(messages("cYASubmission.title"))) {
@@ -47,6 +48,11 @@
     @if(discrepancyDetailsList.rows.nonEmpty) {
         <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.discrepancyDetails")</h2>
         @govukSummaryList(discrepancyDetailsList)
+    }
+
+    @if(goodsItemsList.rows.nonEmpty) {
+        <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.goodsItems")</h2>
+        @govukSummaryList(goodsItemsList)
     }
 
     @govukWarningText(
