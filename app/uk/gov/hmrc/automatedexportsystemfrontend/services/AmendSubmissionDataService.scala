@@ -60,7 +60,7 @@ class AmendSubmissionDataService @Inject() extends Logging {
         userAnswers.get(AmendDiscrepancyConsignmentPage(submissionId)).map(TransportMode.apply)
 
       val mucr =
-        userAnswers.get(AmendPartOfConsolidationPage(submissionId)).flatMap(_.mucr)
+        userAnswers.get(AmendEnterMucrPage(submissionId))
 
       val seals = collectAmendSeals(userAnswers, submissionId)
       val goodsReference = collectAmendGoodsReference(userAnswers, submissionId)

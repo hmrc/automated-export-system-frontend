@@ -45,7 +45,7 @@ class PartOfConsolidationController @Inject() (
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
-  val form: Form[PartOfConsolidationAnswer] = formProvider()
+  val form: Form[Boolean] = formProvider()
 
   def onPageLoad(mode: Mode): Action[AnyContent] = (actionBuilder andThen getData andThen requireData).async { implicit request =>
     val preparedForm = request.userAnswers.get(PartOfConsolidationPage) match {
@@ -63,19 +63,11 @@ class PartOfConsolidationController @Inject() (
           val errorPage: play.twirl.api.HtmlFormat.Appendable = view(formWithErrors, mode)
           Future.successful(BadRequest(errorPage))
         },
-        value => {
-          val validatedForm = formProvider.validateAnswer(value)
-          if (validatedForm.hasErrors) {
-            val errorPage: play.twirl.api.HtmlFormat.Appendable = view(validatedForm, mode)
-            Future.successful(BadRequest(errorPage))
-          } else {
-            val cleanedValue = if (!value.boolean) value.copy(mucr = None) else value
-            for {
-              updatedAnswers <- Future.fromTry(request.userAnswers.set(PartOfConsolidationPage, cleanedValue))
-              _ <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(createNavigator.nextPage(PartOfConsolidationPage, mode, updatedAnswers))
-          }
-        }
+        value =>
+          for {
+            updatedAnswers <- Future.fromTry(request.userAnswers.set(PartOfConsolidationPage, value))
+            _ <- sessionRepository.set(updatedAnswers)
+          } yield Redirect(createNavigator.nextPage(PartOfConsolidationPage, mode, updatedAnswers))
       )
   }
 }

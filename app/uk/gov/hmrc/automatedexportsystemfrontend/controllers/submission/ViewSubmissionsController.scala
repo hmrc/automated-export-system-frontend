@@ -37,12 +37,12 @@ class ViewSubmissionsController @Inject() (
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad: Action[AnyContent] =
+  def onPageLoad(page: Option[Int]): Action[AnyContent] =
     (actionBuilder andThen getData).async { implicit request =>
       automatedExportSystemConnector
         .getSubmissionSummaryResponses()
         .map { submissions =>
-          val viewModel = SubmissionViewModelMapper.toViewModel(submissions)
+          val viewModel = SubmissionViewModelMapper.toViewModel(submissions, page)
           if (viewModel.summaries.nonEmpty) {
             Ok(view(Some(viewModel)))
           } else {

@@ -30,7 +30,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CreateSubmissionDataService
 import play.api.test.Helpers.*
 import uk.gov.hmrc.automatedexportsystemfrontend.models.UserAnswers
-import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.IsSplitExitPage
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.{EnterDucrPage, EnterMrnPage, IsSplitExitPage}
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
 import uk.gov.hmrc.http.UpstreamErrorResponse
 
@@ -43,7 +43,11 @@ class SubmissionControllerSpec extends SpecBase with MockitoSugar {
   private val mockSessionRepository = mock[SessionRepository]
   private val userAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
 
-  val answers = emptyUserAnswers.set(IsSplitExitPage, false).get
+  val answers = emptyUserAnswers
+    .set(IsSplitExitPage, false)
+    .flatMap(_.set(EnterMrnPage, "mrnReference"))
+    .flatMap(_.set(EnterDucrPage, "ducrReference"))
+    .get
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -84,6 +88,8 @@ class SubmissionControllerSpec extends SpecBase with MockitoSugar {
         capturedAnswers.get(IsSplitExitPage) shouldBe None
         redirectLocation(result).value shouldBe
           routes.StandardSubmissionConfirmationController.onPageLoad().url
+        flash(result).get("mrn") shouldBe Some("mrnReference")
+        flash(result).get("ducr") shouldBe Some("ducrReference")
       }
     }
 

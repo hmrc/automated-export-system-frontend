@@ -37,7 +37,7 @@ import uk.gov.hmrc.http.SessionKeys
 
 import scala.concurrent.Future
 
-class AmendPartOfConsolidationControllerSpec extends SpecBase {
+class AmendPartOfConsolidationControllerSpec extends SpecBase with MockitoSugar {
 
   def onwardRoute = Call("GET", "/foo")
 
@@ -66,14 +66,15 @@ class AmendPartOfConsolidationControllerSpec extends SpecBase {
 
         status(result) shouldBe OK
         val body = contentAsString(result)
+        body should include("automated-export-system-frontend")
+        body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
 
       }
     }
 
     "must populate the view correctly on a GET when the question has previously been answered" in {
 
-      val userAnswers =
-        UserAnswers(userAnswersId).set(AmendPartOfConsolidationPage("submissionId"), PartOfConsolidationAnswer(true, Some("mucr"))).success.value
+      val userAnswers = UserAnswers(userAnswersId).set(AmendPartOfConsolidationPage("submissionId"), true).success.value
 
       val application = applicationBuilder(userAnswers = Some(userAnswers))
         .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
@@ -82,17 +83,19 @@ class AmendPartOfConsolidationControllerSpec extends SpecBase {
       running(application) {
         val request = FakeRequest(GET, partOfConsolidationRoute)
           .withSession(SessionKeys.sessionId -> "some-session-id")
+        val view = application.injector.instanceOf[AmendPartOfConsolidationView]
 
         val result = route(application, request).value
-        val body = contentAsString(result)
 
         status(result) mustEqual OK
+        val body = contentAsString(result)
         body should include("automated-export-system-frontend")
-        body should include("Is this part of a consolidation?")
+        body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
+        body should include("""id="value"""")
+        body should include("""name="value"""")
         body should include("""type="radio"""")
         body should include("""value="true"""")
-        body should include("""checked""")
-        body should include("""mucr""")
+        body should include("checked")
       }
     }
 
@@ -140,30 +143,10 @@ class AmendPartOfConsolidationControllerSpec extends SpecBase {
         status(result) shouldBe BAD_REQUEST
         val body = contentAsString(result)
         body should include("automated-export-system-frontend")
-        body should include("mucr")
+        body should include("There is a problem")
       }
     }
 
-    "must return an error when yes selected but no mucr entered" in {
-
-      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
-        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
-        .build()
-
-      running(application) {
-        val request =
-          FakeRequest(POST, partOfConsolidationRoute)
-            .withFormUrlEncodedBody("boolean" -> "true", "mucr" -> "")
-            .withSession(SessionKeys.sessionId -> "some-session-id")
-
-        val result = route(application, request).value
-
-        status(result) shouldBe BAD_REQUEST
-        val body = contentAsString(result)
-        body should include("automated-export-system-frontend")
-        body should include("MUCR required")
-      }
-    }
     // TODO readd when mongo set up
 
 //    "must redirect to Journey Recovery for a GET if no existing data is found" in {

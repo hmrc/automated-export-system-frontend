@@ -16,9 +16,49 @@
 
 package uk.gov.hmrc.automatedexportsystemfrontend.models
 
+import play.api.i18n.Messages
 import play.api.libs.json.{Format, Json}
+import play.twirl.api.{Html, HtmlFormat}
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes
+import uk.gov.hmrc.govukfrontend.views.Aliases.Text
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
+import uk.gov.hmrc.govukfrontend.views.viewmodels.pagination.Pagination
+import uk.gov.hmrc.govukfrontend.views.viewmodels.table.{HeadCell, Table, TableRow}
 
-case class ViewSubmissionsViewModel(summaries: Seq[SubmissionSummary])
+case class ViewSubmissionsViewModel(summaries: Seq[SubmissionSummary], pagination: Option[Pagination]) {
+  def table(implicit messages: Messages): Table =
+    Table(
+      head = Some(
+        Seq(
+          HeadCell(content = Text(messages("viewSubmissions.mrn"))),
+          HeadCell(content = Text(messages("viewSubmissions.ducr"))),
+          HeadCell(content = Text(messages("viewSubmissions.officeOfExit"))),
+          HeadCell(content = Text(messages("site.submitted"))),
+          HeadCell(content = Text(messages("site.status")))
+        )
+      ),
+      rows = summaries.map { summary =>
+        Seq(
+          TableRow(content = HtmlContent(mrnLink(summary))),
+          TableRow(content = Text(summary.ducr)),
+          TableRow(content = Text(messages(s"officeOfExit.${summary.officeOfExit}"))),
+          TableRow(content = Text(summary.submittedDate)),
+          TableRow(content = HtmlContent(statusTag(summary)))
+        )
+      },
+      caption = Some(messages("viewSubmissions.heading")),
+      captionClasses = "govuk-visually-hidden",
+      firstCellIsHeader = true
+    )
+
+  private def mrnLink(summary: SubmissionSummary): Html = {
+    val url = routes.ViewSubmissionController.onPageLoad(summary.reference).url
+    Html(s"""<a class="govuk-link" href="$url">${HtmlFormat.escape(summary.mrn)}</a>""")
+  }
+
+  private def statusTag(summary: SubmissionSummary)(implicit messages: Messages): Html =
+    Html(s"""<strong class ="govuk-tag ${summary.submissionStatus.cssClass}">${HtmlFormat.escape(messages(summary.submissionStatus.key))}</strong>""")
+}
 
 case class SubmissionSummary(
   reference: String,
