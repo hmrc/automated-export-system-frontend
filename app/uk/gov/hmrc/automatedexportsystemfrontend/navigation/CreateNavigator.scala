@@ -43,9 +43,10 @@ class CreateNavigator extends Navigator {
       userAnswers => discrepancySealsRoute(userAnswers, transportEquipmentIndex, sealsIndex, NormalMode)
     case DiscrepancyReferencePage(transportEquipmentIndex, discrepancyReferenceIndex) =>
       userAnswers => discrepancyReferenceRoute(userAnswers, transportEquipmentIndex, discrepancyReferenceIndex, NormalMode)
-    case DiscrepancyTransportMeansPage         => _ => createRoute.DiscrepancyTransportDocController.onPageLoad(1, NormalMode)
-    case DiscrepancyTransportDocPage(docIndex) => userAnswers => discrepancyTransportDocRoute(userAnswers, docIndex, NormalMode)
-    case DiscrepancyGoodsPage(goodsItemIndex)  => userAnswers => discrepancyGoodsRoute(userAnswers, goodsItemIndex, NormalMode)
+    case DiscrepancyTransportMeansPage               => _ => createRoute.DiscrepancyTransportDocController.onPageLoad(1, NormalMode)
+    case DiscrepancyTransportDocPage(docIndex)       => userAnswers => discrepancyTransportDocRoute(userAnswers, docIndex, NormalMode)
+    case DiscrepancyGoodsPage(goodsItemIndex)        => _ => discrepancyGoodsRoute(goodsItemIndex, NormalMode)
+    case DiscrepancyGoodsMeasurePage(goodsItemIndex) => _ => discrepancyGoodsMeasureRoute(goodsItemIndex, NormalMode)
     case DiscrepancyPackingPage(goodsItemIndex, packagingDetailIndex) =>
       userAnswers => discrepancyPackingRoute(userAnswers, goodsItemIndex, packagingDetailIndex, NormalMode)
   }
@@ -60,9 +61,10 @@ class CreateNavigator extends Navigator {
       userAnswers => discrepancySealsRoute(userAnswers, transportEquipmentIndex, sealsIndex, CheckMode)
     case DiscrepancyReferencePage(transportEquipmentIndex, discrepancyReferenceIndex) =>
       userAnswers => discrepancyReferenceRoute(userAnswers, transportEquipmentIndex, discrepancyReferenceIndex, CheckMode)
-    case DiscrepancyTransportMeansPage         => discrepancyTransportMeansCheckRoute
-    case DiscrepancyTransportDocPage(docIndex) => userAnswers => discrepancyTransportDocRoute(userAnswers, docIndex, CheckMode)
-    case DiscrepancyGoodsPage(goodsItemIndex)  => userAnswers => discrepancyGoodsRoute(userAnswers, goodsItemIndex, CheckMode)
+    case DiscrepancyTransportMeansPage               => discrepancyTransportMeansCheckRoute
+    case DiscrepancyTransportDocPage(docIndex)       => userAnswers => discrepancyTransportDocRoute(userAnswers, docIndex, CheckMode)
+    case DiscrepancyGoodsPage(goodsItemIndex)        => _ => discrepancyGoodsRoute(goodsItemIndex, CheckMode)
+    case DiscrepancyGoodsMeasurePage(goodsItemIndex) => _ => discrepancyGoodsMeasureRoute(goodsItemIndex, CheckMode)
     case DiscrepancyPackingPage(goodsItemIndex, packagingDetailIndex) =>
       userAnswers => discrepancyPackingRoute(userAnswers, goodsItemIndex, packagingDetailIndex, CheckMode)
     case _ => _ => createRoute.CYASubmissionController.onPageLoad()
@@ -173,15 +175,17 @@ class CreateNavigator extends Navigator {
   private def hasExistingSeals(userAnswers: UserAnswers, transportEquipmentIndex: Int): Boolean =
     DiscrepancySeals(transportEquipmentIndex).count(userAnswers) > 0
 
-  private def discrepancyGoodsRoute(userAnswers: UserAnswers, goodsItemIndex: Int, mode: Mode): Call =
-    userAnswers.get(DiscrepancyGoodsPage(goodsItemIndex)) match {
-      case Some(_)                                   => createRoute.DiscrepancyPackingController.onPageLoad(goodsItemIndex, 1, mode)
-      case None if hasExistingGoodsItem(userAnswers) => createRoute.AddAnotherGoodsItemController.onPageLoad(None, mode)
-      case None                                      => createRoute.CYASubmissionController.onPageLoad()
+  private def discrepancyGoodsRoute(goodsItemIndex: Int, mode: Mode): Call =
+    mode match {
+      case NormalMode => createRoute.DiscrepancyGoodsMeasureController.onPageLoad(goodsItemIndex, mode)
+      case CheckMode  => createRoute.CYASubmissionController.onPageLoad()
     }
 
-  private def hasExistingGoodsItem(userAnswers: UserAnswers): Boolean =
-    DiscrepancyGoods.count(userAnswers) > 0
+  private def discrepancyGoodsMeasureRoute(goodsItemIndex: Int, mode: Mode): Call =
+    mode match {
+      case NormalMode => createRoute.GoodsItemCYAController.onPageLoad(goodsItemIndex, mode)
+      case CheckMode  => createRoute.CYASubmissionController.onPageLoad()
+    }
 
   private def discrepancyPackingRoute(userAnswers: UserAnswers, goodsItemIndex: Int, packagingDetailIndex: Int, mode: Mode): Call =
     (userAnswers.get(DiscrepancyPackingPage(goodsItemIndex, packagingDetailIndex)), mode) match {
@@ -191,6 +195,9 @@ class CreateNavigator extends Navigator {
       case (None, NormalMode) if hasExistingGoodsItem(userAnswers) => createRoute.AddAnotherGoodsItemController.onPageLoad(None, mode)
       case (None, _)                                               => createRoute.CYASubmissionController.onPageLoad()
     }
+
+  private def hasExistingGoodsItem(userAnswers: UserAnswers): Boolean =
+    DiscrepancyGoods.count(userAnswers) > 0
 
   private def hasExistingPacking(userAnswers: UserAnswers, goodsItemIndex: Int): Boolean =
     DiscrepancyPacking(goodsItemIndex).count(userAnswers) > 0
