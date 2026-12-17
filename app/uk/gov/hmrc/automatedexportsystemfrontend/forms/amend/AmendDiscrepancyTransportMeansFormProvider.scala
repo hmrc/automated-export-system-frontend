@@ -27,8 +27,9 @@ import javax.inject.Inject
 
 class AmendDiscrepancyTransportMeansFormProvider @Inject() extends Mappings {
 
-  def apply(entries: Seq[CodeListEntry]): Form[TransportAcrossBorderDetails] = {
+  def apply(entries: Seq[CodeListEntry], nationalities: Seq[CodeListEntry]): Form[TransportAcrossBorderDetails] = {
     val validCodes = entries.map(_.key).toSet
+    val validNationalityCodes = nationalities.map(_.key).toSet
 
     Form(
       mapping(
@@ -47,7 +48,7 @@ class AmendDiscrepancyTransportMeansFormProvider @Inject() extends Mappings {
         ),
         "countryOfRegistration" -> optional(
           text()
-            .verifying(maxLength(100, "discrepancyTransportMeans.error.countryOfRegistration.length"))
+            .verifying("discrepancyTransportMeans.error.countryOfRegistration.invalid", validNationalityCodes.contains)
         )
       )(TransportAcrossBorderDetails.apply)(details => Some((details.transportType, details.transportIdNumber, details.countryOfRegistration)))
     )

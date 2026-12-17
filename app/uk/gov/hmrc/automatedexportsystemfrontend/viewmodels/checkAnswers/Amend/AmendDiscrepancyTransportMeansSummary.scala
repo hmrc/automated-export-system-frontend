@@ -28,9 +28,9 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 
 object AmendDiscrepancyTransportMeansSummary {
 
-  def rows(
-    answers: UserAnswers
-  )(submissionId: String, transportTypeDescription: Option[String])(implicit messages: Messages): Seq[Option[SummaryListRow]] = {
+  def rows(answers: UserAnswers)(submissionId: String, transportTypeDescription: Option[String], nationalityDescription: Option[String])(
+    implicit messages: Messages
+  ): Seq[Option[SummaryListRow]] = {
     val maybeAnswer =
       answers.get(AmendDiscrepancyTransportMeansPage(submissionId))
 
@@ -42,7 +42,7 @@ object AmendDiscrepancyTransportMeansSummary {
         buildTransportId(transportIdNumber, submissionId, withAmendLink = true)
       }),
       maybeAnswer.flatMap(_.countryOfRegistration.map { countryOfRegistration =>
-        buildCountryOfRegistration(countryOfRegistration, submissionId, withAmendLink = true)
+        buildCountryOfRegistration(nationalityDescription.getOrElse(countryOfRegistration), submissionId, withAmendLink = true)
       })
     )
   }
@@ -71,17 +71,19 @@ object AmendDiscrepancyTransportMeansSummary {
   def transportIdRow(answerFromXml: String, submissionId: String, withAmendLink: Boolean)(implicit messages: Messages): Option[SummaryListRow] =
     Some(buildTransportId(answerFromXml, submissionId, withAmendLink))
 
-  def countryOfRegistrationRow(answers: UserAnswers)(submissionId: String)(implicit messages: Messages): Option[SummaryListRow] =
+  def countryOfRegistrationRow(
+    answers: UserAnswers
+  )(submissionId: String, nationalityDescription: Option[String])(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(AmendDiscrepancyTransportMeansPage(submissionId)).flatMap { answer =>
       answer.countryOfRegistration.map { countryOfRegistration =>
-        buildCountryOfRegistration(countryOfRegistration, submissionId, withAmendLink = true)
+        buildCountryOfRegistration(nationalityDescription.getOrElse(countryOfRegistration), submissionId, withAmendLink = true)
       }
     }
 
-  def countryOfRegistrationRow(answerFromXml: String, submissionId: String, withAmendLink: Boolean)(
+  def countryOfRegistrationRow(answerFromXml: String, submissionId: String, withAmendLink: Boolean, nationalityDescription: Option[String])(
     implicit messages: Messages
   ): Option[SummaryListRow] =
-    Some(buildCountryOfRegistration(answerFromXml, submissionId, withAmendLink))
+    Some(buildCountryOfRegistration(nationalityDescription.getOrElse(answerFromXml), submissionId, withAmendLink))
 
   private def buildTransportType(value: String, submissionId: String, withAmendLink: Boolean)(implicit messages: Messages): SummaryListRow =
     SummaryListRowViewModel(

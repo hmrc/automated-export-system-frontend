@@ -57,6 +57,21 @@ class CodeListService @Inject() (connector: CodeListConnector)(using ec: Executi
         Future.successful(None)
     }
 
+  def getNationalities()(using HeaderCarrier): Future[Seq[CodeListEntry]] =
+    connector.getNationalities().map { entries =>
+      validateEntries(entries, "Nationality")
+    }
+
+  def getNationalityDescription(code: Option[String])(using HeaderCarrier): Future[Option[String]] =
+    code match {
+      case Some(value) =>
+        getNationalities().map { entries =>
+          CodeListService.description(value, entries)
+        }
+      case None =>
+        Future.successful(None)
+    }
+
   private def validateEntries(entries: Seq[CodeListEntry], codeListName: String): Seq[CodeListEntry] = {
     require(entries.nonEmpty, s"$codeListName codelist is empty")
 
@@ -80,4 +95,9 @@ object CodeListService {
 
   def description(code: String, entries: Seq[CodeListEntry]): Option[String] =
     entries.find(_.key == code).map(_.value)
+
+  def nationalitySelectItems(entries: Seq[CodeListEntry], defaultOption: String): Seq[SelectItem] =
+    SelectItem(text = defaultOption, value = Some("")) +: entries.map { entry =>
+      SelectItem(text = s"${entry.value} (${entry.key})", value = Some(entry.key))
+    }
 }

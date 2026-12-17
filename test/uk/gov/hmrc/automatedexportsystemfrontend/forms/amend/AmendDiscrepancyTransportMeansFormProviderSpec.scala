@@ -37,8 +37,14 @@ class AmendDiscrepancyTransportMeansFormProviderSpec extends StringFieldBehaviou
     CodeListEntry("81", "Name of the inland waterways vessel", Json.obj())
   )
 
+  private val nationalities = Seq(
+    CodeListEntry("GB", "United Kingdom", Json.obj()),
+    CodeListEntry("FR", "France", Json.obj()),
+    CodeListEntry("CI", "Côte d'Ivoire", Json.obj())
+  )
+
   val form =
-    new AmendDiscrepancyTransportMeansFormProvider()(transportMeans)
+    new AmendDiscrepancyTransportMeansFormProvider()(transportMeans, nationalities)
 
   ".transportType" - {
 
@@ -107,12 +113,33 @@ class AmendDiscrepancyTransportMeansFormProviderSpec extends StringFieldBehaviou
   ".countryOfRegistration" - {
 
     val fieldName = "countryOfRegistration"
-    val lengthKey = "discrepancyTransportMeans.error.countryOfRegistration.length"
-    val maxLength = 100
+    val invalidKey =
+      "discrepancyTransportMeans.error.countryOfRegistration.invalid"
 
-    behave like fieldThatBindsValidData(form, fieldName, stringsWithMaxLength(maxLength))
+    "must accept every code returned by the codelist" in {
+      nationalities.foreach { entry =>
+        form.bind(Map(fieldName -> entry.key)).value mustBe
+          Some(TransportAcrossBorderDetails(None, None, Some(entry.key)))
+      }
+    }
 
-    behave like fieldWithMaxLength(form, fieldName, maxLength = maxLength, lengthError = FormError(fieldName, lengthKey, Seq(maxLength)))
+    "must reject an unknown code" in {
+      form.bind(Map(fieldName -> "ZZ")).apply(fieldName).errors must contain(FormError(fieldName, invalidKey))
+    }
+
+    "must reject a description submitted instead of a code" in {
+      form.bind(Map(fieldName -> "United Kingdom")).apply(fieldName).errors must contain(FormError(fieldName, invalidKey))
+    }
+
+    "must accept a missing selection" in {
+      form.bind(Map.empty[String, String]).value mustBe
+        Some(TransportAcrossBorderDetails(None, None, None))
+    }
+
+    "must accept an empty selection" in {
+      form.bind(Map(fieldName -> "")).value mustBe
+        Some(TransportAcrossBorderDetails(None, None, None))
+    }
   }
 
   "must accept all fields missing" in {

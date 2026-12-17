@@ -199,7 +199,7 @@ class DiscrepancyMeasureControllerSpec extends SpecBase with MockitoSugar {
         .build()
 
       running(application) {
-        val request = FakeRequest(GET, createRoute.DiscrepancyGoodsController.onPageLoad(5, NormalMode).url)
+        val request = FakeRequest(GET, createRoute.DiscrepancyGoodsMeasureController.onPageLoad(5, NormalMode).url)
 
         val result = route(application, request).value
 
@@ -215,7 +215,7 @@ class DiscrepancyMeasureControllerSpec extends SpecBase with MockitoSugar {
         .build()
 
       running(application) {
-        val request = FakeRequest(POST, createRoute.DiscrepancyGoodsController.onPageLoad(5, NormalMode).url)
+        val request = FakeRequest(POST, createRoute.DiscrepancyGoodsMeasureController.onPageLoad(5, NormalMode).url)
 
         val result = route(application, request).value
 

@@ -73,7 +73,7 @@ class AmendDiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matcher
         )
       )
 
-      AmendDiscrepancyTransportMeansSummary.countryOfRegistrationRow(countryOfRegistration, "submissionId", true) shouldBe Some(
+      AmendDiscrepancyTransportMeansSummary.countryOfRegistrationRow(countryOfRegistration, "submissionId", true, None) shouldBe Some(
         SummaryListRowViewModel(
           key = "discrepancyTransportMeans.countryOfRegistration.checkYourAnswersLabel",
           value = ValueViewModel(HtmlContent("countryOfRegistration")),
@@ -115,7 +115,7 @@ class AmendDiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matcher
         )
       )
 
-      AmendDiscrepancyTransportMeansSummary.countryOfRegistrationRow(countryOfRegistration, "submissionId", false) shouldBe Some(
+      AmendDiscrepancyTransportMeansSummary.countryOfRegistrationRow(countryOfRegistration, "submissionId", false, None) shouldBe Some(
         SummaryListRowViewModel(
           key = "discrepancyTransportMeans.countryOfRegistration.checkYourAnswersLabel",
           value = ValueViewModel(HtmlContent("countryOfRegistration")),

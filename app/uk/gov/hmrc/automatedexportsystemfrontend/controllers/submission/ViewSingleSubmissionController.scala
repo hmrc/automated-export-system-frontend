@@ -94,9 +94,13 @@ class ViewSingleSubmissionController @Inject() (
       val transportTypeDescription =
         codeListService.getTransportMeansDescription(activeBorderTransportMeans.flatMap(_.typeOfIdentification))
 
+      val nationalityDescription =
+        codeListService.getNationalityDescription(activeBorderTransportMeans.flatMap(_.nationality))
+
       transportModeDescription
         .zip(transportTypeDescription)
-        .map { case (transportDescription, typeDescription) =>
+        .zip(nationalityDescription)
+        .map { case ((transportDescription, typeDescription), countryDescription) =>
           Ok(
             view(
               submissionId,
@@ -107,7 +111,11 @@ class ViewSingleSubmissionController @Inject() (
               Some(SummaryListViewModel(consignmentRowsGenerator(consignment, submissionId, transportDescription).flatten)),
               Some(SummaryListViewModel(transportEquipmentRowsGenerator(transportEquipment, submissionId).flatMap(_.flatten))),
               Some(SummaryListViewModel(locationOfGoodsRowsGenerator(locationOfGoods, submissionId).flatten)),
-              Some(SummaryListViewModel(activeBorderTransportMeansRowsGenerator(activeBorderTransportMeans, submissionId, typeDescription).flatten)),
+              Some(
+                SummaryListViewModel(
+                  activeBorderTransportMeansRowsGenerator(activeBorderTransportMeans, submissionId, typeDescription, countryDescription).flatten
+                )
+              ),
               Some(SummaryListViewModel(transportDocumentRowsGenerator(transportDocument, submissionId).flatten)),
               Some(SummaryListViewModel(goodsItemRowsGenerator(goodsItem, submissionId).flatMap(_.flatten)))
             )
@@ -174,7 +182,8 @@ class ViewSingleSubmissionController @Inject() (
   private def activeBorderTransportMeansRowsGenerator(
     answers: Option[SingleSubmissionActiveBorderTransportMeans],
     submissionId: String,
-    transportTypeDescription: Option[String]
+    transportTypeDescription: Option[String],
+    nationalityDescription: Option[String]
   )(implicit messages: Messages): Seq[Option[SummaryListRow]] =
     Seq(
       singleSubmissionHelper.transportTypeHandler(
@@ -184,7 +193,12 @@ class ViewSingleSubmissionController @Inject() (
         transportTypeDescription = transportTypeDescription
       ),
       singleSubmissionHelper.transportIdHandler(answers.flatMap(_.identificationNumber), submissionId, false),
-      singleSubmissionHelper.countryOfRegistrationHandler(answers.flatMap(_.nationality), submissionId, false)
+      singleSubmissionHelper.countryOfRegistrationHandler(
+        answers.flatMap(_.nationality),
+        submissionId,
+        withChangeLink = false,
+        nationalityDescription = nationalityDescription
+      )
     )
 
   private def transportDocumentRowsGenerator(answers: Option[Seq[SingleSubmissionTransportDocument]], submissionId: String)(

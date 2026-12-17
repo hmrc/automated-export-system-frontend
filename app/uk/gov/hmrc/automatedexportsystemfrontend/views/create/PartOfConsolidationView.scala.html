@@ -31,15 +31,6 @@
 
 @(form: Form[_], mode: Mode)(implicit request: Request[_], messages: Messages)
 
-@content = {
-    <p class="govuk-body">
-        @messages("partOfConsolidation.mucr")
-    </p>
-    <p class="govuk-hint">
-        @messages("partOfConsolidation.mucr.hint")
-    </p>
-}
-
 @layout(pageTitle = title(form, messages("partOfConsolidation.title"))) {
 
     @formHelper(action = happyRoute.PartOfConsolidationController.onSubmit(mode), Symbol("autoComplete") -> "off") {
@@ -50,35 +41,30 @@
 
         @{
 
-            val booleanField = form("boolean")
-            val mucrField = form("mucr")
-
-            val conditionalInput: Html = govukInput(
-              InputViewModel(
-                field = mucrField,
-                label = LabelViewModel(HtmlContent(content)
-                )
-              )
-            )
+            val valueField = form("value")
 
             val yesItem = RadioItem(
-                id = Some(booleanField.id),
+                id = Some(valueField.id),
                 value = Some("true"),
-                content = Text(messages("partOfConsolidation.yes")),
-                conditionalHtml = Some(Html(conditionalInput.body)))
+                content = Text(messages("site.yes"))
+            )
 
             val noItem = RadioItem(
-                id = Some(s"${booleanField.id}-no"),
+                id = Some(s"${valueField.id}-no"),
                 value = Some("false"),
-                content = Text(messages("partOfConsolidation.no")))
+                content = Text(messages("site.no"))
+            )
 
             govukRadios(
                 RadiosViewModel(
-                    field = booleanField,
-                    items = Seq(noItem, yesItem),
-                    legend = LegendViewModel(messages("partOfConsolidation.heading")).asPageHeading(LegendSize.Large))
-                .withHint(HintViewModel(messages("partOfConsolidation.hint"))))
-
+                    field = valueField,
+                    items = Seq(yesItem, noItem),
+                    legend = HmrcPageHeadingLegend(
+                        content = messages("partOfConsolidation.heading"),
+                        classes = "govuk-fieldset__legend--l"
+                    )
+                )
+            )
         }
 
         @govukButton(

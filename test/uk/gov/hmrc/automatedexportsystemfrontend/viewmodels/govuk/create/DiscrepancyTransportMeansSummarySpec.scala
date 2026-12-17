@@ -38,7 +38,7 @@ class DiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matchers wit
         .set(DiscrepancyTransportMeansPage, transportAcrossBorderDetails)
         .get
 
-      DiscrepancyTransportMeansSummary.rows(userAnswers, Some("IMO Ship Identification Number")) shouldBe Some(
+      DiscrepancyTransportMeansSummary.rows(userAnswers, Some("IMO Ship Identification Number"), None) shouldBe Some(
         Seq(
           SummaryListRowViewModel(
             key = "discrepancyTransportMeans.transportType.checkYourAnswersLabel",
@@ -79,7 +79,7 @@ class DiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matchers wit
 
     "when answer unavailable, return empty" in {
       val userAnswers = UserAnswers("id")
-      DiscrepancyTransportMeansSummary.rows(userAnswers, None) shouldBe None
+      DiscrepancyTransportMeansSummary.rows(userAnswers, None, None) shouldBe None
     }
 
     "when all fields are blank, return no summary rows" in {
@@ -87,7 +87,7 @@ class DiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matchers wit
         .set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(None, None, None))
         .get
 
-      DiscrepancyTransportMeansSummary.rows(userAnswers, None) shouldBe Some(Seq.empty)
+      DiscrepancyTransportMeansSummary.rows(userAnswers, None, None) shouldBe Some(Seq.empty)
     }
 
     "when only one field is entered, return only its summary row" in {
@@ -96,7 +96,7 @@ class DiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matchers wit
         .get
 
       val rows =
-        DiscrepancyTransportMeansSummary.rows(userAnswers, None).get
+        DiscrepancyTransportMeansSummary.rows(userAnswers, None, None).get
 
       rows.size shouldBe 1
       rows.head.value.content shouldBe HtmlContent("GB")
@@ -108,7 +108,7 @@ class DiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matchers wit
         .get
 
       val rows =
-        DiscrepancyTransportMeansSummary.rows(userAnswers, None).get
+        DiscrepancyTransportMeansSummary.rows(userAnswers, None, None).get
 
       rows should have size 1
       rows.head.value.content shouldBe HtmlContent("99")
