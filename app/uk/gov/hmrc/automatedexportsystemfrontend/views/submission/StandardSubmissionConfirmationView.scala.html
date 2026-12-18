@@ -14,81 +14,57 @@
  * limitations under the License.
  *@
 
+@import uk.gov.hmrc.automatedexportsystemfrontend.controllers.routes as mainRoute
+@import uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes as submissionRoute
+
 @this(
         layout: Layout,
-        govukPanel: GovukPanel,
-        govukInsetText: GovukInsetText
+        govukPanel: GovukPanel
 )
 
-@()(implicit request: Request[_], messages: Messages)
+@(mrn: Option[String], ducr: Option[String])(implicit request: Request[_], messages: Messages)
 
-
-@insetContent = {
-    <p class="govuk-body">
-        <span class="govuk-!-font-weight-bold">
-            @messages("standardSubmissionConfirmation.inset.heading")
-        </span>
-        @messages("standardSubmissionConfirmation.inset.message")
-    </p>
+@mrnContent = {
+    @mrn.map { mrnRef =>
+      @messages("standardSubmissionConfirmation.mrn")
+      <br>
+      <strong>@mrnRef</strong>
+    }
 }
+
+@boldDucr(ducr: String) = {<strong>@ducr</strong>}
 
 @layout(pageTitle = titleNoForm(messages("standardSubmissionConfirmation.title")), showBackLink = false) {
 
      @govukPanel(Panel(
-      title = Text(messages("standardSubmissionConfirmation.title"))))
+       title = Text(messages("standardSubmissionConfirmation.heading")),
+       content = HtmlContent(mrnContent)
+     ))
 
     <h2 class="govuk-heading-m">@messages("standardSubmissionConfirmation.subHeading1")</h2>
 
     <p class="govuk-body">@messages("standardSubmissionConfirmation.message1")</p>
 
-    <p class="govuk-body">@messages("standardSubmissionConfirmation.message2")</p>
+    @ducr.map { ducrRef =>
+        <p class="govuk-body">@Html(messages("standardSubmissionConfirmation.message2", boldDucr(ducrRef)))</p>
 
-    <ul class="govuk-list--bullet">
-        <li>
-            <p class="govuk-body">
-                <span class="govuk-!-font-weight-bold">
-                    @messages("standardSubmissionConfirmation.bullet1.heading")
-                </span>
-                @messages("standardSubmissionConfirmation.bullet1.message")
-            </p>
-        </li>
-        <li>
-            <p class="govuk-body">
-                <span class="govuk-!-font-weight-bold">
-                    @messages("standardSubmissionConfirmation.bullet2.heading")
-                </span>
-                @messages("standardSubmissionConfirmation.bullet2.message")
-            </p>
-        </li>
-        <li>
-            <p class="govuk-body">
-                <span class="govuk-!-font-weight-bold">
-                    @messages("standardSubmissionConfirmation.bullet3.heading")
-                </span>
-                @messages("standardSubmissionConfirmation.bullet3.message")
-            </p>
-        </li>
-    </ul>
+        <p class="govuk-body">@messages("standardSubmissionConfirmation.message3")</p>
+    }
 
-    <p class="govuk-body">@messages("standardSubmissionConfirmation.message3")</p>
-
-    @govukInsetText(InsetText(
-        content = HtmlContent(insetContent)
-    ))
+    <p class="govuk-body">
+        <a class="govuk-link" href="@submissionRoute.ViewSubmissionsController.onPageLoad().url">
+          @messages("standardSubmissionConfirmation.link1")
+        </a>
+    </p>
 
     <h2 class="govuk-heading-m">@messages("standardSubmissionConfirmation.subHeading2")</h2>
 
     <p class="govuk-body">@messages("standardSubmissionConfirmation.message4")</p>
 
     <p class="govuk-body">
-        <a class="govuk-link" href="@uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes.ViewSubmissionsController.onPageLoad()">
-            @messages("standardSubmissionConfirmation.link1")
+        <a class="govuk-link" href="@mainRoute.IndexController.onPageLoad().url">
+          @messages("standardSubmissionConfirmation.link2")
         </a>
     </p>
 
-    <p class="govuk-body">
-        <a class="govuk-link" href="@uk.gov.hmrc.automatedexportsystemfrontend.controllers.routes.IndexController.onPageLoad().url">
-            @messages("standardSubmissionConfirmation.link2")
-        </a>
-    </p>
 }

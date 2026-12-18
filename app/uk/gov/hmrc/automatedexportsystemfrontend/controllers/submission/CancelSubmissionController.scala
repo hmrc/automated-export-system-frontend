@@ -64,7 +64,7 @@ class CancelSubmissionController @Inject() (
           logger.error(s"Failed to cancel submission $submissionID", exception)
 
           Redirect(
-            uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes.JourneyRecoveryController
+            uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes.SyncTechnicalErrorController
               .onPageLoad()
           )
         }

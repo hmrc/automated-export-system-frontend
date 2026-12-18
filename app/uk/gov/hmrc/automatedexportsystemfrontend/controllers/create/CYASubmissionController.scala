@@ -26,13 +26,12 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyTransportEquipment
-import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancyConsignmentPage
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.{DiscrepancyConsignmentPage, DiscrepancyTransportMeansPage}
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.GoodsLocationCodePage
 
 import scala.concurrent.ExecutionContext
-
 import javax.inject.Inject
-import scala.concurrent.Future
 
 class CYASubmissionController @Inject() (
   override val messagesApi: MessagesApi,
@@ -49,18 +48,45 @@ class CYASubmissionController @Inject() (
     (actionBuilder andThen getData andThen requireData).async { implicit request =>
       val userAnswers = request.userAnswers
 
-      codeListService
-        .getTransportModeDescription(userAnswers.get(DiscrepancyConsignmentPage))
-        .map { description =>
+      val transportModeDescription =
+        codeListService.getTransportModeDescription(userAnswers.get(DiscrepancyConsignmentPage))
+
+      val transportTypeDescription =
+        codeListService.getTransportMeansDescription(
+          userAnswers
+            .get(DiscrepancyTransportMeansPage)
+            .flatMap(_.transportType)
+        )
+
+      val nationalityDescription =
+        codeListService.getNationalityDescription(
+          userAnswers
+            .get(DiscrepancyTransportMeansPage)
+            .flatMap(_.countryOfRegistration)
+        )
+
+      val goodsLocationDescription =
+        codeListService.getGoodsLocationDescription(userAnswers.get(GoodsLocationCodePage))
+
+      transportModeDescription
+        .zip(transportTypeDescription)
+        .zip(nationalityDescription)
+        .zip(goodsLocationDescription)
+        .map { case (((modeDescription, typeDescription), countryDescription), locationDescription) =>
           Ok(
             view(
               SummaryListViewModel(exportOperationRowsGenerator(userAnswers).flatten),
-              SummaryListViewModel(locationOfGoodsRowsGenerator(userAnswers).flatten),
-              SummaryListViewModel(customsOfficeExitRowGenerator(userAnswers).flatten),
-              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, description).flatten)
+              SummaryListViewModel(
+                GoodsLocationCodeSummary
+                  .row(userAnswers, locationDescription)
+                  .toSeq
+              ),
+              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, modeDescription, typeDescription, countryDescription).flatten),
+              SummaryListViewModel(DiscrepancyGoodsSummary.finalCYARows(userAnswers))
             )
           )
         }
+
     }
 
   private def exportOperationRowsGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
@@ -68,20 +94,17 @@ class CYASubmissionController @Inject() (
       EnterMrnSummary.row(answers),
       EnterDucrSummary.row(answers),
       PartOfConsolidationSummary.row(answers),
+      EnterMucrSummary.row(answers),
       IsSplitExitSummary.row(answers),
       AnyDiscrepanciesSummary.row(answers)
     )
 
-  private def locationOfGoodsRowsGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
-    Seq(LocationTypeSummary.row(answers)) ++ LocationIdSummary.row(answers).toSeq.flatten.map(Some(_))
-
-  private def customsOfficeExitRowGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
-    Seq(OfficeOfExitSummary.row(answers))
-
-  private def discrepancyRowsGenerator(answers: UserAnswers, transportDescription: Option[String])(
-    implicit messages: Messages
-  ): Seq[Option[SummaryListRow]] = {
-
+  private def discrepancyRowsGenerator(
+    answers: UserAnswers,
+    transportDescription: Option[String],
+    transportTypeDescription: Option[String],
+    nationalityDescription: Option[String]
+  )(implicit messages: Messages): Seq[Option[SummaryListRow]] = {
     val transportEquipmentRows =
       (1 to DiscrepancyTransportEquipment.count(answers)).flatMap { transportEquipmentIndex =>
         DiscrepancyTransportSummary
@@ -93,12 +116,10 @@ class CYASubmissionController @Inject() (
 
     Seq(DiscrepancyConsignmentSummary.row(answers, transportDescription)) ++
       transportEquipmentRows ++
-      // Seq(DiscrepancySealsSummary.row(answers)) ++ TODO: Add Seals summary once design is finalised
-      // Seq(DiscrepancyReferenceSummary.row(answers)) ++ TODO: Add goods reference once design is finalised
-      DiscrepancyTransportMeansSummary.rows(answers).toSeq.flatten.map(Some(_))
-    // DiscrepancyTransportDocSummary.rows(answers).toSeq.flatten.map(Some(_)) ++ TODO: Temp comment out check with team
-    // DiscrepancyGoodsSummary.rows(answers).toSeq.flatten.map(Some(_)) TODO: Add goods item summary once design is finalised
+      DiscrepancyTransportMeansSummary
+        .rows(answers, transportTypeDescription, nationalityDescription)
+        .toSeq
+        .flatten
+        .map(Some(_))
   }
-  // DiscrepancyPackingSummary.rows(answers).toSeq.flatten.map(Some(_)) TODO: Add packing details once design is finalised
-
 }

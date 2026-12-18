@@ -31,11 +31,9 @@ import uk.gov.hmrc.automatedexportsystemfrontend.models.LocationQualifier.Author
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{
   ContainerDetails,
   LocationDetails,
-  LocationType,
-  ModeOfTransportAtBorder,
-  OfficeOfExit,
   PartOfConsolidationAnswer,
-  TransportAcrossBorderDetails
+  TransportAcrossBorderDetails,
+  WhatHasChangedDetails
 }
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
@@ -59,6 +57,15 @@ class CYASubmissionControllerSpec extends SpecBase {
       when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(None))
 
+      when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(None))
+
+      when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(None))
+
+      when(mockCodeListService.getGoodsLocationDescription(eqTo[Option[String]](Some("GBAUBELBELGVM")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("Belfast GVMS Port")))
+
       val userAnswers = emptyUserAnswers
         .set(EnterMrnPage, "MRN")
         .get
@@ -66,15 +73,13 @@ class CYASubmissionControllerSpec extends SpecBase {
         .get
         .set(EnterDucrPage, "DUCR")
         .get
-        .set(PartOfConsolidationPage, PartOfConsolidationAnswer(true, Some("123")))
+        .set(PartOfConsolidationPage, true)
         .get
-        .set(OfficeOfExitPage, OfficeOfExit.Belfast)
+        .set(EnterMucrPage, "123")
         .get
         .set(AnyDiscrepanciesPage, false)
         .get
-        .set(LocationTypePage, LocationType.DesignatedLocation)
-        .get
-        .set(LocationIdPage, LocationDetails(AuthorisationNumber, Some("unlocode"), Some("1234"), Some("authorisationReferenceNumber")))
+        .set(GoodsLocationCodePage, "GBAUBELBELGVM")
         .get
 
       val application = applicationBuilder(userAnswers = Some(userAnswers))
@@ -93,20 +98,13 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("Will any part of these goods exit from anywhere other than Northern Ireland?")
         body should include("DUCR")
         body should include("123")
+        body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
+        body should include("What is the Master Unique Consignment Reference (MUCR)?")
+        body should include("123")
         body should include("Discrepancies")
         body should include("Location of goods")
-        body should include("Type of location")
-        body should include("Designated location")
-        body should include("Identified by")
-        body should include("Authorisation number")
-        body should include("UN/LOCODE")
-        body should include("unlocode")
-        body should include("Location additional identifier")
-        body should include("1234")
-        body should include("Authorisation reference number")
-        body should include("authorisationReferenceNumber")
-        body should include("Customs office of exit")
-        body should include("Belfast")
+        body should include("Goods exit location")
+        body should include("Belfast GVMS Port (GBAUBELBELGVM)")
         body should not include "Discrepancy details"
       }
     }
@@ -123,6 +121,15 @@ class CYASubmissionControllerSpec extends SpecBase {
       when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](Some("1")))(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(Some("Sea transport")))
 
+      when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](Some("10")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("IMO Ship Identification Number")))
+
+      when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](Some("GB")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("United Kingdom")))
+
+      when(mockCodeListService.getGoodsLocationDescription(eqTo[Option[String]](Some("GBAUBELBELGVM")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("Belfast GVMS Port")))
+
       val userAnswers = emptyUserAnswers
         .set(EnterMrnPage, "MRN")
         .get
@@ -130,27 +137,20 @@ class CYASubmissionControllerSpec extends SpecBase {
         .get
         .set(EnterDucrPage, "DUCR")
         .get
-        .set(PartOfConsolidationPage, PartOfConsolidationAnswer(true, Some("123")))
-        .get
-        .set(OfficeOfExitPage, OfficeOfExit.Belfast)
+        .set(PartOfConsolidationPage, false)
         .get
         .set(AnyDiscrepanciesPage, true)
         .get
-        .set(LocationTypePage, LocationType.DesignatedLocation)
-        .get
-        .set(LocationIdPage, LocationDetails(AuthorisationNumber, Some("unlocode"), Some("1234"), Some("authorisationReferenceNumber")))
+        .set(GoodsLocationCodePage, "GBAUBELBELGVM")
         .get
         .set(DiscrepancyConsignmentPage, "1")
         .get
         .set(DiscrepancyTransportPage(1), ContainerDetails(Some("containerId123"), Some(99)))
         .get
-        .set(
-          DiscrepancyTransportMeansPage,
-          TransportAcrossBorderDetails(Some("transportType"), Some("transportIdNumber"), Some("countryOfRegistration"))
-        )
+        .set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("10"), Some("transportIdNumber"), Some("GB")))
         .get
-//        .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("2GB647298735290-S569"), "20", "10"))
-//        .get TODO: revisit during CYA
+        .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1234), Some("2GB647298735290-S569"), "20", "10"))
+        .get
 
       val application = applicationBuilder(userAnswers = Some(userAnswers))
         .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(mockCodeListService))
@@ -168,20 +168,11 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("Will any part of these goods exit from anywhere other than Northern Ireland?")
         body should include("DUCR")
         body should include("123")
+        body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
         body should include("Discrepancies")
         body should include("Location of goods")
-        body should include("Type of location")
-        body should include("Designated location")
-        body should include("Identified by")
-        body should include("Authorisation number")
-        body should include("UN/LOCODE")
-        body should include("unlocode")
-        body should include("Location additional identifier")
-        body should include("1234")
-        body should include("Authorisation reference number")
-        body should include("authorisationReferenceNumber")
-        body should include("Customs office of exit")
-        body should include("Belfast")
+        body should include("Goods exit location")
+        body should include("Belfast GVMS Port (GBAUBELBELGVM)")
         body should include("Discrepancy details")
         body should include("How will the goods cross the border?")
         body should include("Sea transport")
@@ -190,24 +181,14 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("Number of seals")
         body should include("99")
         body should include("Transport means type")
-        body should include("transportType")
+        body should include("IMO Ship Identification Number")
         body should include("Transport means ID")
         body should include("transportIdNumber")
         body should include("Transport means nationality")
-        body should include("countryOfRegistration")
-        // TODO: Revisit the transport document and goods assertions when the CYA section is ready.
-//        body should include("Transport document type")
-//        body should include("1")
-//        body should include("Transport document reference")
-//        body should include("1234")
-//        body should include("Declaration goods item number")
-//        body should include("1")
-//        body should include("Declaration Unique Consignment Reference (DUCR)")
-//        body should include("2GB647298735290-S569")
-//        body should include("New gross mass")
-//        body should include("20")
-//        body should include("New net mass")
-//        body should include("10")
+        body should include("United Kingdom")
+        body should include("Goods items")
+        body should include("Goods item 1")
+        body should include("1234")
       }
     }
 

@@ -25,9 +25,6 @@ import javax.inject.Inject
 
 class AmendDiscrepancyConsignmentFormProvider @Inject() extends Mappings {
 
-  /*def apply(): Form[ModeOfTransportAtBorder] =
-    Form("value" -> enumerable[ModeOfTransportAtBorder]("discrepancyConsignment.error.required"))*/
-
   def forCodeList(entries: Seq[CodeListEntry]): Form[String] = {
     val allowedCodes = entries.map(_.key).toSet
 

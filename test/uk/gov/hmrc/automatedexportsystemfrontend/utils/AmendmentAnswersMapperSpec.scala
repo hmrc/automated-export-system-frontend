@@ -37,38 +37,29 @@ class AmendmentAnswersMapperSpec extends SpecBase with Matchers {
         status = 1,
         exportOperation =
           SingleSubmissionExportOperation(exportOperationType = "1", mrn = "24GB12345678901234", discrepanciesExist = 1, splitIndicator = 1),
-        customsOfficeOfExitActual = SingleSubmissionCustomsOfficeOfExitActual("XI000142"),
-        goodsShipment = Some(
-          SingleSubmissionGoodsShipment(
-            consignment = SingleSubmissionConsignment(
-              modeOfTransportAtTheBorder = Some(3),
-              referenceNumberUCR = "DUCR123456",
-              parentUCRID = Some("MUCR123"),
-              transportEquipment = None,
-              locationOfGoods = SingleSubmissionLocationOfGoods(
-                typeOfLocation = "A",
-                qualifierOfIdentification = "unlocode",
-                authorisationNumber = None,
-                additionalIdentifier = Some("Additional ID"),
-                UNLocode = Some("GBABC")
-              ),
-              activeBorderTransportMeans = Some(
-                SingleSubmissionActiveBorderTransportMeans(
-                  typeOfIdentification = Some("11"),
-                  identificationNumber = Some("ID123"),
-                  nationality = Some("GB")
-                )
-              ),
-              transportDocument = None
+        goodsShipment = SingleSubmissionGoodsShipment(
+          consignment = SingleSubmissionConsignment(
+            modeOfTransportAtTheBorder = Some(3),
+            referenceNumberUCR = "DUCR123456",
+            parentUCRID = Some("MUCR123"),
+            transportEquipment = None,
+            locationOfGoods = SingleSubmissionLocationOfGoods(goodsLocationCode = "GBAUBELBELGVM"),
+            activeBorderTransportMeans = Some(
+              SingleSubmissionActiveBorderTransportMeans(
+                typeOfIdentification = Some("11"),
+                identificationNumber = Some("ID123"),
+                nationality = Some("GB")
+              )
             ),
-            goodsItems = Some(
-              Seq(
-                SingleSubmissionGoodsItem(
-                  declarationGoodsItemNumber = Some(1),
-                  referenceNumberUCR = Some("GRN1"),
-                  commodity = SingleSubmissionCommodity(BigDecimal(10), BigDecimal(9)),
-                  packaging = None
-                )
+            transportDocument = None
+          ),
+          goodsItems = Some(
+            Seq(
+              SingleSubmissionGoodsItem(
+                declarationGoodsItemNumber = Some(1),
+                referenceNumberUCR = Some("GRN1"),
+                commodity = SingleSubmissionCommodity(BigDecimal(10), BigDecimal(9)),
+                packaging = None
               )
             )
           )
@@ -80,32 +71,47 @@ class AmendmentAnswersMapperSpec extends SpecBase with Matchers {
       val result = mapper.toUserAnswers(sessionId, submission).success.value
 
       result.id shouldBe sessionId
-      result.get(AmendEnterMrnPage(submissionId)) shouldBe Some("24GB12345678901234")
+
+      result.get(AmendEnterMrnPage(submissionId)) shouldBe
+        Some("24GB12345678901234")
+
       result.get(AmendIsSplitExitPage(submissionId)) shouldBe Some(true)
+
       result.get(AmendAnyDiscrepanciesPage(submissionId)) shouldBe Some(true)
-      result.get(AmendOfficeOfExitPage(submissionId)) shouldBe Some(OfficeOfExit.fromCode("XI000142"))
-      result.get(AmendEnterDucrPage(submissionId)) shouldBe Some("DUCR123456")
-      result.get(AmendLocationTypePage(submissionId)) shouldBe Some(LocationType.DesignatedLocation)
-      result.get(AmendLocationIdPage(submissionId)) shouldBe Some(
-        LocationDetails(
-          locationType = LocationQualifier.UnLocode,
-          unlocode = Some("GBABC"),
-          locationAdditionalIdentifier = Some("Additional ID"),
-          authorisationReferenceNumber = None
-        )
-      )
-      result.get(AmendPartOfConsolidationPage(submissionId)) shouldBe Some(PartOfConsolidationAnswer(boolean = true, mucr = Some("MUCR123")))
-      result.get(AmendDiscrepancyConsignmentPage(submissionId)) shouldBe Some("3")
+
+      result.get(AmendEnterDucrPage(submissionId)) shouldBe
+        Some("DUCR123456")
+
+      result.get(AmendGoodsLocationCodePage(submissionId)) shouldBe
+        Some("GBAUBELBELGVM")
+
+      result.get(AmendEnterMucrPage(submissionId)) shouldBe Some("MUCR123")
+
+      result.get(AmendDiscrepancyConsignmentPage(submissionId)) shouldBe
+        Some("3")
+
+      result.get(AmendDiscrepancyTransportMeansPage(submissionId)) shouldBe
+        Some(TransportAcrossBorderDetails(transportType = Some("11"), transportIdNumber = Some("ID123"), countryOfRegistration = Some("GB")))
     }
 
-    "populate only the header answers when there is no consignment" in {
+    "populate the required location answers when there are no discrepancies" in {
       val submission = SingleSubmissionResponse(
         submissionId = submissionId,
         status = 1,
         exportOperation =
           SingleSubmissionExportOperation(exportOperationType = "1", mrn = "24GB12345678901234", discrepanciesExist = 0, splitIndicator = 0),
-        customsOfficeOfExitActual = SingleSubmissionCustomsOfficeOfExitActual("XI000142"),
-        goodsShipment = None,
+        goodsShipment = SingleSubmissionGoodsShipment(
+          consignment = SingleSubmissionConsignment(
+            modeOfTransportAtTheBorder = None,
+            referenceNumberUCR = "DUCR123456",
+            parentUCRID = None,
+            transportEquipment = None,
+            locationOfGoods = SingleSubmissionLocationOfGoods(goodsLocationCode = "GBAUBELBELGVM"),
+            activeBorderTransportMeans = None,
+            transportDocument = None
+          ),
+          goodsItems = None
+        ),
         updatedAt = LocalDateTime.now(),
         metadata = None
       )
@@ -113,16 +119,29 @@ class AmendmentAnswersMapperSpec extends SpecBase with Matchers {
       val result = mapper.toUserAnswers(sessionId, submission).success.value
 
       result.id shouldBe sessionId
-      result.get(AmendEnterMrnPage(submissionId)) shouldBe Some("24GB12345678901234")
-      result.get(AmendIsSplitExitPage(submissionId)) shouldBe Some(false)
-      result.get(AmendAnyDiscrepanciesPage(submissionId)) shouldBe Some(false)
-      result.get(AmendOfficeOfExitPage(submissionId)) shouldBe Some(OfficeOfExit.fromCode("XI000142"))
 
-      result.get(AmendEnterDucrPage(submissionId)) shouldBe None
-      result.get(AmendLocationTypePage(submissionId)) shouldBe None
-      result.get(AmendLocationIdPage(submissionId)) shouldBe None
-      result.get(AmendPartOfConsolidationPage(submissionId)) shouldBe None
+      result.get(AmendEnterMrnPage(submissionId)) shouldBe
+        Some("24GB12345678901234")
+
+      result.get(AmendIsSplitExitPage(submissionId)) shouldBe Some(false)
+
+      result.get(AmendAnyDiscrepanciesPage(submissionId)) shouldBe Some(false)
+
+      result.get(AmendEnterDucrPage(submissionId)) shouldBe
+        Some("DUCR123456")
+
+      result.get(AmendGoodsLocationCodePage(submissionId)) shouldBe
+        Some("GBAUBELBELGVM")
+
+      result.get(AmendEnterMucrPage(submissionId)) shouldBe None
+
       result.get(AmendDiscrepancyConsignmentPage(submissionId)) shouldBe None
+
+      result.get(AmendDiscrepancyTransportMeansPage(submissionId)) shouldBe None
+
+      result.get(AmendDiscrepancyTransportDocPage(submissionId)) shouldBe None
+
+      result.get(AmendDiscrepancyGoodsPage(submissionId)) shouldBe None
     }
   }
 }

@@ -27,8 +27,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.checkAnswers.Amend.{
   AmendDiscrepancyTransportDocSummary,
   AmendDiscrepancyTransportMeansSummary,
   AmendDiscrepancyTransportSummary,
-  AmendLocationIdSummary,
-  AmendLocationTypeSummary,
+  AmendEnterMucrSummary,
   AmendPartOfConsolidationSummary
 }
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
@@ -44,8 +43,8 @@ class SingleSubmissionHelper {
     implicit messages: Messages
   ): Option[SummaryListRow] =
     referenceNumber match {
-      case Some(mucr) => AmendPartOfConsolidationSummary.row(Some(mucr), submissionId, withChangeLink)
-      case _          => AmendPartOfConsolidationSummary.row(None, submissionId, withChangeLink)
+      case Some(mucr) => AmendEnterMucrSummary.row(mucr, submissionId, withChangeLink)
+      case _          => None
     }
 
   def containerIdHandler(containerId: Option[String], submissionId: String, withChangeLink: Boolean)(
@@ -89,34 +88,14 @@ class SingleSubmissionHelper {
       })
     }
 
-  def authorisationNumberHandler(authorisationNumber: Option[String], submissionId: String, withChangeLink: Boolean)(
-    implicit messages: Messages
-  ): Option[SummaryListRow] =
-    authorisationNumber match {
-      case Some(number) => AmendLocationIdSummary.authNumberRow(number, submissionId, withChangeLink)
-      case _            => None
-    }
-
-  def additionalIdHandler(additionalId: Option[String], submissionId: String, withChangeLink: Boolean)(
-    implicit messages: Messages
-  ): Option[SummaryListRow] =
-    additionalId match {
-      case Some(number) => AmendLocationIdSummary.additionalIdRow(number, submissionId, withChangeLink)
-      case _            => None
-    }
-
-  def unloHandler(unlo: Option[String], submissionId: String, withChangeLink: Boolean)(implicit messages: Messages): Option[SummaryListRow] =
-    unlo match {
-      case Some(code) => AmendLocationIdSummary.unloRow(code, submissionId, withChangeLink)
-      case _          => None
-    }
-
-  def transportTypeHandler(borderType: Option[String], submissionId: String, withChangeLink: Boolean)(
+  def transportTypeHandler(borderType: Option[String], submissionId: String, withChangeLink: Boolean, transportTypeDescription: Option[String])(
     implicit messages: Messages
   ): Option[SummaryListRow] =
     borderType match {
-      case Some(value) => AmendDiscrepancyTransportMeansSummary.transportTypeRow(value, submissionId, withChangeLink)
-      case _           => None
+      case Some(value) =>
+        AmendDiscrepancyTransportMeansSummary.transportTypeRow(value, submissionId, withChangeLink, transportTypeDescription)
+      case None =>
+        None
     }
 
   def transportIdHandler(id: Option[String], submissionId: String, withChangeLink: Boolean)(implicit messages: Messages): Option[SummaryListRow] =
@@ -125,12 +104,14 @@ class SingleSubmissionHelper {
       case _           => None
     }
 
-  def countryOfRegistrationHandler(id: Option[String], submissionId: String, withChangeLink: Boolean)(
+  def countryOfRegistrationHandler(id: Option[String], submissionId: String, withChangeLink: Boolean, nationalityDescription: Option[String])(
     implicit messages: Messages
   ): Option[SummaryListRow] =
     id match {
-      case Some(value) => AmendDiscrepancyTransportMeansSummary.countryOfRegistrationRow(value, submissionId, withChangeLink)
-      case _           => None
+      case Some(value) =>
+        AmendDiscrepancyTransportMeansSummary.countryOfRegistrationRow(value, submissionId, withChangeLink, nationalityDescription)
+      case None =>
+        None
     }
 
   def docTypeHandler(docType: Option[String], submissionId: String, withChangeLink: Boolean)(implicit messages: Messages): Option[SummaryListRow] =

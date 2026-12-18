@@ -18,7 +18,7 @@ package uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission
 
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRetrievalAction}
 import uk.gov.hmrc.automatedexportsystemfrontend.views.html.submission.StandardSubmissionConfirmationView
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 
@@ -28,12 +28,13 @@ class StandardSubmissionConfirmationController @Inject() (
   override val messagesApi: MessagesApi,
   val actionBuilder: AesAuthRequestActionBuilder,
   getData: AesDataRetrievalAction,
-  requireData: AesDataRequiredAction,
   val controllerComponents: MessagesControllerComponents,
   view: StandardSubmissionConfirmationView
 ) extends FrontendBaseController with I18nSupport {
 
   def onPageLoad: Action[AnyContent] = (actionBuilder andThen getData) { implicit request =>
-    Ok(view())
+    val mrn = request.flash.get("mrn")
+    val ducr = request.flash.get("ducr")
+    Ok(view(mrn, ducr))
   }
 }

@@ -45,23 +45,18 @@ class AmendPartOfConsolidationController @Inject() (
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
-  val form: Form[PartOfConsolidationAnswer] = formProvider()
+  val form: Form[Boolean] = formProvider()
 
-//  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] = (identify andThen getData andThen requireData) {
-  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData).async { implicit request =>
-
-    val answers = request.userAnswers.getOrElse(UserAnswers(request.sessionId)) // TO BE REMOVED
-
-//      val preparedForm = request.userAnswers.get(AmendPartOfConsolidationPage(submissionId)) match {
-    val preparedForm = answers.get(AmendPartOfConsolidationPage(submissionId)).fold(form)(form.fill)
-
-    val preparedView: HtmlFormat.Appendable = view(preparedForm, mode, submissionId)
-    Future.successful(Ok(preparedView))
+  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData).async {
+    implicit request =>
+      val preparedForm = request.userAnswers.get(AmendPartOfConsolidationPage(submissionId)) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
+      Future.successful(Ok(view(preparedForm, mode, submissionId)))
   }
 
-//  def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] = (identify andThen getData andThen requireData).async {
-  def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData).async { implicit request =>
-    val answers = request.userAnswers.getOrElse(UserAnswers(request.sessionId)) // TO BE REMOVED
+  def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData).async { implicit request =>
     form
       .bindFromRequest()
       .fold(
@@ -69,19 +64,11 @@ class AmendPartOfConsolidationController @Inject() (
           val errorPage: play.twirl.api.HtmlFormat.Appendable = view(formWithErrors, mode, submissionId)
           Future.successful(BadRequest(errorPage))
         },
-        value => {
-          val validatedForm = formProvider.validateAnswer(value)
-          if (validatedForm.hasErrors) {
-            val errorPage: play.twirl.api.HtmlFormat.Appendable = view(validatedForm, mode, submissionId)
-            Future.successful(BadRequest(errorPage))
-          } else {
-            val cleanedValue = if (!value.boolean) value.copy(mucr = None) else value
-            for {
-              updatedAnswers <- Future.fromTry(answers.set(AmendPartOfConsolidationPage(submissionId), cleanedValue))
-              _ <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(amendNavigator.nextPage(AmendPartOfConsolidationPage(submissionId), mode, updatedAnswers))
-          }
-        }
+        value =>
+          for {
+            updatedAnswers <- Future.fromTry(request.userAnswers.set(AmendPartOfConsolidationPage(submissionId), value))
+            _ <- sessionRepository.set(updatedAnswers)
+          } yield Redirect(amendNavigator.nextPage(AmendPartOfConsolidationPage(submissionId), mode, updatedAnswers))
       )
   }
 }

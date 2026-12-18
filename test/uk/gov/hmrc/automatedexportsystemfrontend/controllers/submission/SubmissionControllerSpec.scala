@@ -30,9 +30,10 @@ import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CreateSubmissionDataService
 import play.api.test.Helpers.*
 import uk.gov.hmrc.automatedexportsystemfrontend.models.UserAnswers
-import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.IsSplitExitPage
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.{EnterDucrPage, EnterMrnPage, IsSplitExitPage}
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
 import uk.gov.hmrc.http.UpstreamErrorResponse
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 
 import scala.concurrent.Future
 
@@ -43,7 +44,11 @@ class SubmissionControllerSpec extends SpecBase with MockitoSugar {
   private val mockSessionRepository = mock[SessionRepository]
   private val userAnswersCaptor = ArgumentCaptor.forClass(classOf[UserAnswers])
 
-  val answers = emptyUserAnswers.set(IsSplitExitPage, false).get
+  val answers = emptyUserAnswers
+    .set(IsSplitExitPage, false)
+    .flatMap(_.set(EnterMrnPage, "mrnReference"))
+    .flatMap(_.set(EnterDucrPage, "ducrReference"))
+    .get
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -84,6 +89,8 @@ class SubmissionControllerSpec extends SpecBase with MockitoSugar {
         capturedAnswers.get(IsSplitExitPage) shouldBe None
         redirectLocation(result).value shouldBe
           routes.StandardSubmissionConfirmationController.onPageLoad().url
+        flash(result).get("mrn") shouldBe Some("mrnReference")
+        flash(result).get("ducr") shouldBe Some("ducrReference")
       }
     }
 
@@ -121,7 +128,7 @@ class SubmissionControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    "redirect to journey recovery when connector submission fails and should clean up user answers" in {
+    "redirect to the synchronous technical error page when connector submission fails and should clean up user answers" in {
 
       when(mockSubmissionDataService.buildStandardSubmission(any()))
         .thenReturn(Some("<xml/>"))
@@ -148,7 +155,7 @@ class SubmissionControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) shouldBe SEE_OTHER
         redirectLocation(result).value shouldBe
-          uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes.JourneyRecoveryController.onPageLoad().url
+          uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes.SyncTechnicalErrorController.onPageLoad().url
 
         verify(mockSessionRepository).set(any())
       }

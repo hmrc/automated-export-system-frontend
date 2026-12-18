@@ -33,12 +33,10 @@ class AmendNavigator @Inject() () extends Navigator {
     case AmendEnterMrnPage(submissionId)               => _ => amendRoute.AmendEnterDucrController.onPageLoad(NormalMode, submissionId)
     case AmendEnterDucrPage(submissionId)              => _ => amendRoute.AmendPartOfConsolidationController.onPageLoad(NormalMode, submissionId)
     case AmendPartOfConsolidationPage(submissionId)    => amendPartOfConsolidationRoute(submissionId)
-    case AmendOfficeOfExitPage(submissionId)           => _ => amendRoute.AmendIsSplitExitController.onPageLoad(NormalMode, submissionId)
+    case AmendGoodsLocationCodePage(submissionId)      => _ => amendRoute.AmendIsSplitExitController.onPageLoad(NormalMode, submissionId)
     case AmendIsSplitExitPage(submissionId)            => amendIsSplitExitRoute(submissionId)
     case AmendAnyDiscrepanciesPage(submissionId)       => amendAnyDiscrepanciesRoute(submissionId)
     case AmendDiscrepancyGoodsPage(submissionId)       => amendDiscrepancyGoodsRoute(submissionId)
-    case AmendLocationTypePage(submissionId)           => _ => amendRoute.AmendLocationTypeController.onPageLoad(NormalMode, submissionId)
-    case AmendLocationIdPage(submissionId)             => _ => amendRoute.AmendLocationIdController.onPageLoad(NormalMode, submissionId)
     case AmendDiscrepancyConsignmentPage(submissionId) => _ => amendRoute.AmendDiscrepancyConsignmentController.onPageLoad(NormalMode, submissionId)
     case AmendDiscrepancyTransportPage(submissionId)   => _ => amendRoute.AmendDiscrepancyTransportController.onPageLoad(NormalMode, submissionId)
     case AmendDiscrepancyReferencePage(submissionId)   => _ => amendRoute.AmendDiscrepancyReferenceController.onPageLoad(NormalMode, submissionId)
@@ -63,7 +61,10 @@ class AmendNavigator @Inject() () extends Navigator {
     case AmendPartOfConsolidationPage(submissionId) =>
       _ => amendRoute.AmendCYASubmissionController.onPageLoad(CheckMode, submissionId)
 
-    case AmendOfficeOfExitPage(submissionId) =>
+    case AmendGoodsLocationCodePage(submissionId) =>
+      _ => amendRoute.AmendCYASubmissionController.onPageLoad(CheckMode, submissionId)
+
+    case AmendLocationIdPage(submissionId) =>
       _ => amendRoute.AmendCYASubmissionController.onPageLoad(CheckMode, submissionId)
 
     case AmendIsSplitExitPage(submissionId) =>
@@ -78,20 +79,16 @@ class AmendNavigator @Inject() () extends Navigator {
     case AmendCYASubmissionPage(submissionId) =>
       _ => submissionRoute.ViewSubmissionsController.onPageLoad()
 
-    case AmendLocationTypePage(submissionId) =>
-      _ => amendRoute.AmendCYASubmissionController.onPageLoad(CheckMode, submissionId)
-
-    case AmendLocationIdPage(submissionId) =>
-      _ => amendRoute.AmendCYASubmissionController.onPageLoad(CheckMode, submissionId)
-
     case _ =>
       _ => problemRoute.JourneyRecoveryController.onPageLoad()
   }
 
   private def amendPartOfConsolidationRoute(submissionId: String)(answers: UserAnswers): Call =
     answers.get(AmendPartOfConsolidationPage(submissionId)) match {
-      case Some(_) => amendRoute.AmendOfficeOfExitController.onPageLoad(NormalMode, submissionId)
-      case None    => problemRoute.JourneyRecoveryController.onPageLoad()
+      case Some(_) =>
+        amendRoute.AmendGoodsLocationCodeController.onPageLoad(NormalMode, submissionId)
+      case None =>
+        problemRoute.JourneyRecoveryController.onPageLoad()
     }
 
   private def amendDiscrepancyGoodsRoute(submissionId: String)(answers: UserAnswers): Call =

@@ -19,7 +19,12 @@ package uk.gov.hmrc.automatedexportsystemfrontend.controllers.create
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, Call, MessagesControllerComponents}
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{
+  AesAuthRequestActionBuilder,
+  AesDataRequiredAction,
+  AesDataRetrievalAction,
+  LoopingFilter
+}
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import play.api.Logger
@@ -44,7 +49,8 @@ class DiscrepancyTransportDocController @Inject() (
   requireData: AesDataRequiredAction,
   formProvider: DiscrepancyTransportDocFormProvider,
   val controllerComponents: MessagesControllerComponents,
-  view: DiscrepancyTransportDocView
+  view: DiscrepancyTransportDocView,
+  loopingFilter: LoopingFilter
 )(implicit ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
@@ -52,62 +58,64 @@ class DiscrepancyTransportDocController @Inject() (
 
   val form: Form[DocumentDetails] = formProvider()
 
-  def onPageLoad(docIndex: Int, mode: Mode): Action[AnyContent] = (actionBuilder andThen getData andThen requireData) { implicit request =>
+  def onPageLoad(docIndex: Int, mode: Mode): Action[AnyContent] = (actionBuilder andThen getData andThen requireData andThen loopingFilter) {
+    implicit request =>
 
-    val userAnswers: UserAnswers = request.userAnswers
-    val nextIndex: Int = DiscrepancyTransportDoc.nextIndex(userAnswers)
+      val userAnswers: UserAnswers = request.userAnswers
+      val nextIndex: Int = DiscrepancyTransportDoc.nextIndex(userAnswers)
 
-    if (
-      DiscrepancyTransportDoc
-        .exists(userAnswers, docIndex) || docIndex == nextIndex
-    ) {
-      val preparedForm = userAnswers.get(DiscrepancyTransportDocPage(docIndex)) match {
-        case None        => form
-        case Some(value) => form.fill(value)
+      if (
+        DiscrepancyTransportDoc
+          .exists(userAnswers, docIndex) || docIndex == nextIndex
+      ) {
+        val preparedForm = userAnswers.get(DiscrepancyTransportDocPage(docIndex)) match {
+          case None        => form
+          case Some(value) => form.fill(value)
+        }
+
+        Ok(view(preparedForm, docIndex, mode))
+      } else {
+        logger.warn(s"[DiscrepancyTransportDocController] Invalid transport document index on page load. docIndex=$docIndex, nextIndex=$nextIndex")
+        Redirect(problemRoute.JourneyRecoveryController.onPageLoad())
       }
-
-      Ok(view(preparedForm, docIndex, mode))
-    } else {
-      logger.warn(s"[DiscrepancyTransportDocController] Invalid transport document index on page load. docIndex=$docIndex, nextIndex=$nextIndex")
-      Redirect(problemRoute.JourneyRecoveryController.onPageLoad())
-    }
   }
 
-  def onSubmit(docIndex: Int, mode: Mode): Action[AnyContent] = (actionBuilder andThen getData andThen requireData).async { implicit request =>
-    val userAnswers: UserAnswers = request.userAnswers
-    val nextIndex: Int = DiscrepancyTransportDoc.nextIndex(userAnswers)
+  def onSubmit(docIndex: Int, mode: Mode): Action[AnyContent] = (actionBuilder andThen getData andThen requireData andThen loopingFilter).async {
+    implicit request =>
+      val userAnswers: UserAnswers = request.userAnswers
+      val nextIndex: Int = DiscrepancyTransportDoc.nextIndex(userAnswers)
 
-    if (
-      DiscrepancyTransportDoc
-        .exists(userAnswers, docIndex) || docIndex == nextIndex
-    ) {
-      form
-        .bindFromRequest()
-        .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, docIndex, mode))),
-          value =>
-            for {
-              updatedAnswers <- value match {
+      if (
+        DiscrepancyTransportDoc
+          .exists(userAnswers, docIndex) || docIndex == nextIndex
+      ) {
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, docIndex, mode))),
+            value =>
+              for {
+                updatedAnswers <- value match {
+                  case document if document.documentType.isDefined || document.referenceNumber.isDefined =>
+                    Future
+                      .fromTry(request.userAnswers.set(DiscrepancyTransportDocPage(docIndex), value))
+                  // TODO, see PR note about removal when time to add removal functionality
+                  case _ =>
+                    Future.fromTry(request.userAnswers.remove(DiscrepancyTransportDocPage(docIndex)))
+                }
+                _ <- sessionRepository.set(updatedAnswers)
+              } yield Redirect(value match {
                 case document if document.documentType.isDefined || document.referenceNumber.isDefined =>
-                  Future
-                    .fromTry(request.userAnswers.set(DiscrepancyTransportDocPage(docIndex), value))
-                // TODO, see PR note about removal when time to add removal functionality
+                  createNavigator.nextPage(DiscrepancyTransportDocPage(docIndex), mode, updatedAnswers)
                 case _ =>
-                  Future.fromTry(request.userAnswers.remove(DiscrepancyTransportDocPage(docIndex)))
-              }
-              _ <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(value match {
-              case document if document.documentType.isDefined || document.referenceNumber.isDefined =>
-                createNavigator.nextPage(DiscrepancyTransportDocPage(docIndex), mode, updatedAnswers)
-              case _ =>
-                nextPageAfterBlank(updatedAnswers, mode)
-            })
-        )
+                  nextPageAfterBlank(updatedAnswers, mode)
+              })
+          )
 
-    } else {
-      logger.warn(s"[DiscrepancyTransportDocController] Invalid transport document index on submit. docIndex=$docIndex, nextIndex=$nextIndex")
-      Future.successful(Redirect(problemRoute.JourneyRecoveryController.onPageLoad()))
-    }
+      } else {
+        logger.warn(s"[DiscrepancyTransportDocController] Invalid transport document index on submit. docIndex=$docIndex, nextIndex=$nextIndex")
+        Future.successful(Redirect(problemRoute.JourneyRecoveryController.onPageLoad()))
+      }
   }
 
   private def nextPageAfterBlank(answers: UserAnswers, mode: Mode): Call =

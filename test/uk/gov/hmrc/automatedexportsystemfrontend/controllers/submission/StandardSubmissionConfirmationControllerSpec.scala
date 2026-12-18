@@ -19,14 +19,14 @@ package uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import play.api.inject.bind
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.auth.core.Enrolments
 import uk.gov.hmrc.auth.core.retrieve.{~, Credentials}
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.routes as mainRoute
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes as submissionRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.TestFixture.{testAuthorityId, testGroupId}
-import uk.gov.hmrc.automatedexportsystemfrontend.views.html.submission.StandardSubmissionConfirmationView
 import uk.gov.hmrc.http.SessionKeys
 
 import scala.concurrent.Future
@@ -50,13 +50,33 @@ class StandardSubmissionConfirmationControllerSpec extends SpecBase {
       running(application) {
         val request = FakeRequest(GET, routes.StandardSubmissionConfirmationController.onPageLoad().url)
           .withSession(SessionKeys.sessionId -> "some-session-id")
+          .withFlash("mrn" -> "mrnReference")
+          .withFlash("ducr" -> "ducrReference")
 
         val result = route(application, request).value
 
-        val view = application.injector.instanceOf[StandardSubmissionConfirmationView]
-
         status(result) shouldBe OK
         val body = contentAsString(result)
+
+        body should include("IE507(a) notification received")
+        body should include("Movement Reference Number (MRN):")
+        body should include("""<strong>mrnReference</strong>""")
+        body should include("What happens next")
+        body should include(
+          "We have sent your IE507(a) notification to the Customs Declaration Service for validation. This can take up to 15 minutes."
+        )
+        body should include("""Your Declaration Unique Consignment Reference (DUCR) is <strong>ducrReference</strong>.""")
+        body should include(
+          "Keep a note of this reference number. You’ll need to enter it in the Goods Vehicle Movement Services (GVMS) before your goods arrive at the port."
+        )
+        body should include("Check your submission status and reference numbers")
+        body should include(s"""href="${submissionRoute.ViewSubmissionsController.onPageLoad().url}"""")
+        body should include("Making any changes")
+        body should include(
+          "You cannot make changes to an existing submission. To make a change, cancel the IE507(a) and submit a new one within 28 days."
+        )
+        body should include("Submit another IE507(a) notification")
+        body should include(s"""href="${mainRoute.IndexController.onPageLoad().url}"""")
       }
     }
   }

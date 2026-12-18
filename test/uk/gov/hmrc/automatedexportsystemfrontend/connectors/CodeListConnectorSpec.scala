@@ -140,5 +140,110 @@ class CodeListConnectorSpec extends SpecBase with WireMockHelper {
         connector.getTransportModes().failed.futureValue
       }
     }
+
+    "getTransportMeans" - {
+
+      val transportMeansEndpoint =
+        "/automated-export-system/codelist/transport-means"
+
+      "must return transport means from the backend JSON response" in {
+        val app = application
+
+        running(app) {
+          server.stubFor(
+            get(urlEqualTo(transportMeansEndpoint))
+              .willReturn(
+                aResponse()
+                  .withStatus(OK)
+                  .withHeader("Content-Type", "application/json")
+                  .withBody("""[
+                      |  {
+                      |    "key": "10",
+                      |    "value": "IMO Ship Identification Number",
+                      |    "properties": {}
+                      |  },
+                      |  {
+                      |    "key": "21",
+                      |    "value": "Train Number",
+                      |    "properties": {}
+                      |  }
+                      |]""".stripMargin)
+              )
+          )
+
+          val connector = app.injector.instanceOf[CodeListConnector]
+
+          connector.getTransportMeans().futureValue shouldBe Seq(
+            CodeListEntry("10", "IMO Ship Identification Number", Json.obj()),
+            CodeListEntry("21", "Train Number", Json.obj())
+          )
+
+          server.verify(getRequestedFor(urlEqualTo(transportMeansEndpoint)))
+        }
+      }
+
+      "must return an empty sequence when the backend returns no entries" in {
+        val app = application
+
+        running(app) {
+          server.stubFor(
+            get(urlEqualTo(transportMeansEndpoint))
+              .willReturn(
+                aResponse()
+                  .withStatus(OK)
+                  .withHeader("Content-Type", "application/json")
+                  .withBody("[]")
+              )
+          )
+
+          val connector = app.injector.instanceOf[CodeListConnector]
+
+          connector.getTransportMeans().futureValue shouldBe empty
+        }
+      }
+
+      "must fail when the backend returns a server error" in {
+        val app = application
+
+        running(app) {
+          server.stubFor(
+            get(urlEqualTo(transportMeansEndpoint))
+              .willReturn(
+                aResponse()
+                  .withStatus(INTERNAL_SERVER_ERROR)
+                  .withBody("Backend unavailable")
+              )
+          )
+
+          val connector = app.injector.instanceOf[CodeListConnector]
+          val error = connector.getTransportMeans().failed.futureValue
+
+          error shouldBe a[UpstreamErrorResponse]
+          error
+            .asInstanceOf[UpstreamErrorResponse]
+            .statusCode shouldBe INTERNAL_SERVER_ERROR
+        }
+      }
+
+      "must fail when the JSON does not match the expected entry structure" in {
+        val app = application
+
+        running(app) {
+          server.stubFor(
+            get(urlEqualTo(transportMeansEndpoint))
+              .willReturn(
+                aResponse()
+                  .withStatus(OK)
+                  .withHeader("Content-Type", "application/json")
+                  .withBody("""[{"key":"10"}]""")
+              )
+          )
+
+          val connector = app.injector.instanceOf[CodeListConnector]
+
+          connector.getTransportMeans().failed.futureValue
+        }
+      }
+    }
   }
 }

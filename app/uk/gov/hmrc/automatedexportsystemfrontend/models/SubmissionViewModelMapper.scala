@@ -16,18 +16,22 @@
 
 package uk.gov.hmrc.automatedexportsystemfrontend.models
 
-import uk.gov.hmrc.automatedexportsystemfrontend.utils.DateTimeFormats
+import play.api.i18n.Messages
+import uk.gov.hmrc.automatedexportsystemfrontend.utils.{DateTimeFormats, PaginationBuilder}
 import uk.gov.hmrc.automatedexportsystemfrontend.views.submission.lookups.SubmissionLookups
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes
 
 object SubmissionViewModelMapper {
 
-  def toViewModel(response: SubmissionSummaryResponseList): ViewSubmissionsViewModel =
-    ViewSubmissionsViewModel(response.submissions.map { submission =>
+  def toViewModel(response: SubmissionSummaryResponseList, page: Option[Int])(implicit messages: Messages): ViewSubmissionsViewModel = {
+
+    val currentPage: Int = page.getOrElse(1)
+    val totalPages = PaginationBuilder.totalPages(response.submissions.size)
+    val summaries = PaginationBuilder.slice(response.submissions, currentPage).map { submission =>
       SubmissionSummary(
         reference = submission.submissionId.toString,
         mrn = submission.mrn,
         ducr = submission.ducr.getOrElse(""),
-        officeOfExit = SubmissionLookups.mapOfficeOfExit(submission.officeOfExitCode),
         submittedDate = submission.updatedAt.format(DateTimeFormats.shortDateFormat),
         submissionStatus = SubmissionLookups.mapStatus(submission.status),
         errors = SubmissionErrorMapper.toMessageKeys(
@@ -36,15 +40,13 @@ object SubmissionViewModelMapper {
             .getOrElse(Seq.empty)
         )
       )
-    })
-
-  private def mapOfficeOfExit(code: String): OfficeOfExit =
-    code match {
-      case "XI000142" => OfficeOfExit.Belfast
-      case "XI005220" => OfficeOfExit.Larne
-      case "XI005160" => OfficeOfExit.Warrenpoint
-      case _          => throw new IllegalArgumentException(s"Unknown office of exit code: $code")
     }
+
+    ViewSubmissionsViewModel(
+      summaries = summaries,
+      pagination = PaginationBuilder.pagination(currentPage, totalPages, page => routes.ViewSubmissionsController.onPageLoad(Some(page)).url)
+    )
+  }
 
   private def mapStatus(status: Int): SubmissionStatus =
     status match {

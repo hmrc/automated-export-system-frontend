@@ -26,28 +26,7 @@ import javax.inject.Inject
 
 class AmendPartOfConsolidationFormProvider @Inject() extends Mappings {
 
-  def apply(): Form[PartOfConsolidationAnswer] =
-    Form(
-      mapping("boolean" -> boolean("mucr.error.required"), "mucr" -> optional(text()))(PartOfConsolidationAnswer.apply)(answer =>
-        Some((answer.boolean, answer.mucr))
-      )
-    )
-
-  def validateAnswer(answer: PartOfConsolidationAnswer): Form[PartOfConsolidationAnswer] = {
-    val form: Form[PartOfConsolidationAnswer] = apply().fill(answer)
-    val mucr: String = answer.mucr.getOrElse("")
-
-    if (!answer.boolean) {
-      form.fill(answer.copy(mucr = None))
-    } else if (mucr.trim.isEmpty) {
-      form.withError("mucr", "partOfConsolidation.mucr.required")
-    } else if (mucr.length > mucrMaxLength) {
-      form.withError("mucr", "partOfConsolidation.mucr.length")
-    } else if (!mucr.matches(mucrRegex)) {
-      form.withError("mucr", "partOfConsolidation.mucr.invalid")
-    } else {
-      form
-    }
-  }
+  def apply(): Form[Boolean] =
+    Form("value" -> boolean("partOfConsolidation.error.required"))
 
 }

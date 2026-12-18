@@ -21,7 +21,7 @@ import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, Result}
 import uk.gov.hmrc.automatedexportsystemfrontend.connectors.AutomatedExportSystemConnector
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.AesAuthRequestActionBuilder
-import uk.gov.hmrc.automatedexportsystemfrontend.models.ViewSubmissionViewModelMapper
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{SubmissionStatus, ViewSubmissionViewModelMapper}
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
 import uk.gov.hmrc.automatedexportsystemfrontend.utils.AmendmentAnswersMapper
 import uk.gov.hmrc.automatedexportsystemfrontend.views.html.submission.ViewSubmissionView
@@ -49,17 +49,30 @@ class ViewSubmissionController @Inject() (
       (for {
         response <- automatedExportSystemConnector.getSingleSubmission(submissionId)
         answers <- Future.fromTry(answerMapper.toUserAnswers(submissionId, response))
-        transportCode = response.goodsShipment
-          .flatMap(_.consignment.modeOfTransportAtTheBorder)
+
+        transportCode = response.goodsShipment.consignment.modeOfTransportAtTheBorder
           .map(_.toString)
+
         transportDescription <- codeListService.getTransportModeDescription(transportCode)
+
+        locationDescription <- codeListService.getGoodsLocationDescription(Some(response.goodsShipment.consignment.locationOfGoods.goodsLocationCode))
+
         viewModel = ViewSubmissionViewModelMapper
           .toViewModel(response)
-          .copy(discrepancyConsignment = transportCode.map { _ =>
-            transportDescription.getOrElse(messagesApi.preferred(request).apply("discrepancyConsignment.descriptionUnavailable"))
-          })
+          .copy(
+            discrepancyConsignment = transportCode.map { _ =>
+              transportDescription.getOrElse(messagesApi.preferred(request).apply("discrepancyConsignment.descriptionUnavailable"))
+            },
+            goodsLocationDescription = locationDescription
+          )
+
         _ <- sessionRepository.set(answers)
-      } yield Ok(view(viewModel))).recover { case UpstreamErrorResponse(_, NOT_FOUND, _, _) =>
+      } yield
+        if (response.status == 4) {
+          Redirect(routes.RejectedSubmissionController.onPageLoad(submissionId).url)
+        } else {
+          Ok(view(viewModel))
+        }).recover { case UpstreamErrorResponse(_, NOT_FOUND, _, _) =>
         logger.warn(s"No submission found for submission Id $submissionId")
         NotFound("Not Found")
       }

@@ -57,7 +57,6 @@ class ViewSubmissionsControllerSpec extends SpecBase {
         submissionId = UUID.randomUUID(),
         mrn = "24GB12345678901234",
         ducr = Some("8GB1234567890123456"),
-        officeOfExitCode = "XI000142",
         updatedAt = LocalDateTime.of(2026, 8, 17, 10, 30),
         status = 1
       )
@@ -109,7 +108,6 @@ class ViewSubmissionsControllerSpec extends SpecBase {
         submissionId = UUID.randomUUID(),
         mrn = "MRN1234567890ABCDEF",
         ducr = Some("DUCR1234567890XYZ"),
-        officeOfExitCode = "XI000142",
         updatedAt = LocalDateTime.of(2026, 8, 17, 10, 30),
         status = 1
       )
@@ -118,7 +116,6 @@ class ViewSubmissionsControllerSpec extends SpecBase {
         submissionId = UUID.randomUUID(),
         mrn = "A1B2C3D4E5F6G7H8I9J0",
         ducr = Some("DUCR-SECOND-0001"),
-        officeOfExitCode = "XI005220",
         updatedAt = LocalDateTime.of(2026, 8, 16, 14, 45),
         status = 2
       )
@@ -169,7 +166,6 @@ class ViewSubmissionsControllerSpec extends SpecBase {
         submissionId = UUID.randomUUID(),
         mrn = "MRN1234567890ABCPDF",
         ducr = None,
-        officeOfExitCode = "XI000142",
         updatedAt = LocalDateTime.of(2026, 8, 17, 10, 30),
         status = 1
       )
@@ -237,6 +233,49 @@ class ViewSubmissionsControllerSpec extends SpecBase {
         val body = contentAsString(result)
 
         body should include("You have no IE507(a) submissions")
+      }
+    }
+
+    "must return OK and the correct view for a GET with paginated submissions" in {
+
+      val mockAutomatedExportSystemConnector = mock[AutomatedExportSystemConnector]
+
+      val response: SubmissionSummaryResponseList =
+        SubmissionSummaryResponseList(
+          (1 to 30).map(i =>
+            SubmissionSummaryResponse(
+              submissionId = UUID.randomUUID(),
+              ducr = Some(s"GB1234567890$i"),
+              mrn = s"26GB0000X12345A$i",
+              updatedAt = LocalDateTime.parse("2026-08-03T00:00:00"),
+              status = 1
+            )
+          )
+        )
+
+      when(mockAutomatedExportSystemConnector.getSubmissionSummaryResponses()(any()))
+        .thenReturn(Future.successful(response))
+
+      val application = applicationBuilder(userAnswers = None)
+        .overrides(
+          bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector),
+          bind[AutomatedExportSystemConnector].toInstance(mockAutomatedExportSystemConnector)
+        )
+        .build()
+
+      running(application) {
+        val request =
+          FakeRequest(GET, routes.ViewSubmissionsController.onPageLoad(Some(2)).url)
+            .withSession(SessionKeys.sessionId -> "some-session-id")
+
+        val result = route(application, request).value
+
+        status(result) shouldBe OK
+
+        val body = contentAsString(result)
+
+        body should include("26GB0000X12345A26")
+        body should include("GB123456789026")
       }
     }
 

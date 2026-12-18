@@ -16,7 +16,6 @@
 
 package uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission
 
-import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatest.matchers.must.Matchers.mustEqual
 import play.api.inject.bind
@@ -64,9 +63,6 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
                                          |              <discrepanciesExist>1</discrepanciesExist>
                                          |              <splitIndicator>1</splitIndicator>
                                          |            </ExportOperation>
-                                         |            <CustomsOfficeOfExitActual>
-                                         |              <referenceNumber>XI000142</referenceNumber>
-                                         |            </CustomsOfficeOfExitActual>
                                          |            <GoodsShipment>
                                          |              <Consignment>
                                          |                <modeOfTransportAtTheBorder>1</modeOfTransportAtTheBorder>
@@ -99,15 +95,12 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
                                          |                  </GoodsReference>
                                          |                </TransportEquipment>
                                          |                <LocationOfGoods>
-                                         |                  <qualifierOfIdentification>qualifierOfIdentification</qualifierOfIdentification>
-                                         |                  <authorisationNumber>authorisationNumber</authorisationNumber>
-                                         |                  <additionalIdentifier>additionalIdentifier</additionalIdentifier>
-                                         |                  <UNLocode>unLocode</UNLocode>
+                                         |                  <goodsLocationCode>GBAUBELBELGVM</goodsLocationCode>
                                          |                </LocationOfGoods>
                                          |                <ActiveBorderTransportMeans>
-                                         |                  <typeOfIdentification>typeOfIdentification</typeOfIdentification>
+                                         |                  <typeOfIdentification>10</typeOfIdentification>
                                          |                  <identificationNumber>identificationNumber</identificationNumber>
-                                         |                  <nationality>nationality</nationality>
+                                         |                  <nationality>GB</nationality>
                                          |                </ActiveBorderTransportMeans>
                                          |                <TransportDocument>
                                          |                  <sequenceNumber>1</sequenceNumber>
@@ -168,11 +161,23 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
                                          |            <updatedAt>2026-08-11T00:00:00</updatedAt>
                                          |          </Submission>""".stripMargin
 
+      val submission =
+        SingleSubmissionResponseParser.parse(XML.loadString(mockResponseBody))
+
       when(mockAutomatedExportSystemConnector.getSingleSubmission(any[String])(any()))
-        .thenReturn(Future.successful(SingleSubmissionResponseParser.parse(XML.loadString(mockResponseBody))))
+        .thenReturn(Future.successful(submission))
 
       when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](Some("1")))(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(Some("Sea transport")))
+
+      when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](Some("10")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("IMO Ship Identification Number")))
+
+      when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](Some("GB")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("United Kingdom")))
+
+      when(mockCodeListService.getGoodsLocationDescription(eqTo[Option[String]](Some("GBAUBELBELGVM")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("Belfast GVMS Port")))
 
       val application = applicationBuilder(userAnswers = None)
         .overrides(
@@ -213,10 +218,6 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
         body should include("MUCR")
         body should include("parentUcrId")
 
-        body should include("Customs office of exit")
-        body should include("Office of exit")
-        body should include("Belfast (XI000142)")
-
         body should include("Exit carrier")
 
         body should include("Transport equipment")
@@ -231,24 +232,16 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
         //  body should include("sealIdentifier2")
 
         body should include("Location of goods")
-        body should include("Type of location")
-        body should include("locationType.")
-        body should include("Identified by")
-        body should include("qualifierOfIdentification")
-        body should include("Authorisation reference number")
-        body should include("authorisationNumber")
-        body should include("Location additional identifier")
-        body should include("additionalIdentifier")
-        body should include("UN/LOCODE")
-        body should include("unLocode")
+        body should include("Goods exit location")
+        body should include("Belfast GVMS Port (GBAUBELBELGVM)")
 
         body should include("Transport across the border")
         body should include("Transport means type")
-        body should include("typeOfIdentification")
+        body should include("IMO Ship Identification Number")
         body should include("Transport means ID")
         body should include("identificationNumber")
         body should include("Transport means nationality")
-        body should include("nationality")
+        body should include("United Kingdom")
 
         body should include("Document Details")
         body should include("Transport document type")

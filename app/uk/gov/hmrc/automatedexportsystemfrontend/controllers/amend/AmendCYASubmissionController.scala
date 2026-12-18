@@ -26,7 +26,13 @@ import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as p
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes as submissionRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.models.Mode
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.AmendNavigator
-import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.{AmendDiscrepancyConsignmentPage, AmendEnterDucrPage, AmendEnterMrnPage}
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.{
+  AmendDiscrepancyConsignmentPage,
+  AmendDiscrepancyTransportMeansPage,
+  AmendEnterDucrPage,
+  AmendEnterMrnPage,
+  AmendGoodsLocationCodePage
+}
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
 import uk.gov.hmrc.automatedexportsystemfrontend.services.AmendSubmissionDataService
 import uk.gov.hmrc.automatedexportsystemfrontend.utils.UserAnswerHelper
@@ -64,9 +70,31 @@ class AmendCYASubmissionController @Inject() (
     (actionBuilder andThen getData andThen requireData).async { implicit request =>
       val answers = request.userAnswers
 
-      codeListService
-        .getTransportModeDescription(answers.get(AmendDiscrepancyConsignmentPage(submissionId)))
-        .map { transportDescription =>
+      val transportModeDescription =
+        codeListService.getTransportModeDescription(answers.get(AmendDiscrepancyConsignmentPage(submissionId)))
+
+      val transportTypeDescription =
+        codeListService.getTransportMeansDescription(
+          answers
+            .get(AmendDiscrepancyTransportMeansPage(submissionId))
+            .flatMap(_.transportType)
+        )
+
+      val nationalityDescription =
+        codeListService.getNationalityDescription(
+          answers
+            .get(AmendDiscrepancyTransportMeansPage(submissionId))
+            .flatMap(_.countryOfRegistration)
+        )
+
+      val goodsLocationDescription =
+        codeListService.getGoodsLocationDescription(answers.get(AmendGoodsLocationCodePage(submissionId)))
+
+      transportModeDescription
+        .zip(transportTypeDescription)
+        .zip(nationalityDescription)
+        .zip(goodsLocationDescription)
+        .map { case (((transportDescription, typeDescription), countryDescription), locationDescription) =>
           val eori = request.eori
           val exportOperationList =
             SummaryListViewModel(
@@ -85,50 +113,30 @@ class AmendCYASubmissionController @Inject() (
                 answers.get(AmendEnterDucrPage(submissionId)).flatMap { answer =>
                   AmendEnterDucrSummary.lockedRow(answer, submissionId)
                 },
-                AmendPartOfConsolidationSummary.row(answers)(submissionId)
+                AmendPartOfConsolidationSummary.row(answers)(submissionId),
+                AmendEnterMucrSummary.row(answers)(submissionId)
               ).flatten
             )
 
-          val customsOfficeExitList =
-            SummaryListViewModel(Seq(AmendOfficeOfExitSummary.row(answers)(submissionId)).flatten)
-
-          val locationTypeRows =
-            AmendLocationTypeSummary.row(answers)(submissionId).toSeq
-
-          val locationIdRows =
-            AmendLocationIdSummary.row(answers)(submissionId).toSeq.flatten
-
           val locationOfGoodsList =
-            SummaryListViewModel(locationTypeRows ++ locationIdRows)
+            SummaryListViewModel(
+              AmendGoodsLocationCodeSummary
+                .row(answers, submissionId, locationDescription)
+                .toSeq
+            )
 
           val discrepancyRows: Seq[SummaryListRow] =
             Seq(AmendDiscrepancyConsignmentSummary.row(answers)(submissionId, transportDescription)).flatten ++
               AmendDiscrepancyTransportSummary.rows(answers)(submissionId).flatten ++
               Seq(AmendDiscrepancySealsSummary.row(answers)(submissionId), AmendDiscrepancyReferenceSummary.row(answers)(submissionId)).flatten ++
-              AmendDiscrepancyTransportMeansSummary.rows(answers)(submissionId).flatten ++
+              AmendDiscrepancyTransportMeansSummary.rows(answers)(submissionId, typeDescription, countryDescription).flatten ++
               AmendDiscrepancyTransportDocSummary.rows(answers)(submissionId).flatten ++
               AmendDiscrepancyGoodsSummary.rows(answers)(submissionId).flatten
 
           val discrepancyList =
             SummaryListViewModel(discrepancyRows)
 
-          val authorisationList = SummaryListViewModel(
-            Seq(AmendLocationIdSummary.authorisationTypeRow, AmendLocationIdSummary.referenceNumberRow(answers)(submissionId)).flatten
-          )
-
-          Ok(
-            view(
-              mode,
-              submissionId,
-              eori,
-              exportOperationList,
-              consignmentList,
-              customsOfficeExitList,
-              discrepancyList,
-              locationOfGoodsList,
-              authorisationList
-            )
-          )
+          Ok(view(mode, submissionId, eori, exportOperationList, consignmentList, discrepancyList, locationOfGoodsList))
         }
     }
 
@@ -146,7 +154,7 @@ class AmendCYASubmissionController @Inject() (
             .recoverWith { case NonFatal(ex) =>
               logger.warn("Unexpected error from amend submission", ex)
               sessionRepository.set(userAnswerHelper.removeAmendSubmissionAnswers(submissionId, request.userAnswers)).map { _ =>
-                Redirect(problemRoute.JourneyRecoveryController.onPageLoad().url)
+                Redirect(problemRoute.SyncTechnicalErrorController.onPageLoad().url)
               }
             }
 

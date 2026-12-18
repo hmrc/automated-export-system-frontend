@@ -33,16 +33,16 @@ class DiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matchers wit
 
   "rows" - {
     "when answered, return the summary rows" in {
-      val transportAcrossBorderDetails = TransportAcrossBorderDetails(Some("transportType"), Some("transportIdNumber"), Some("countryOfRegistration"))
+      val transportAcrossBorderDetails = TransportAcrossBorderDetails(Some("10"), Some("transportIdNumber"), Some("countryOfRegistration"))
       val userAnswers = UserAnswers("id")
         .set(DiscrepancyTransportMeansPage, transportAcrossBorderDetails)
         .get
 
-      DiscrepancyTransportMeansSummary.rows(userAnswers) shouldBe Some(
+      DiscrepancyTransportMeansSummary.rows(userAnswers, Some("IMO Ship Identification Number"), None) shouldBe Some(
         Seq(
           SummaryListRowViewModel(
             key = "discrepancyTransportMeans.transportType.checkYourAnswersLabel",
-            value = ValueViewModel(HtmlContent("transportType")),
+            value = ValueViewModel(HtmlContent("IMO Ship Identification Number")),
             actions = Seq(
               ActionItemViewModel(
                 "site.change",
@@ -79,7 +79,7 @@ class DiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matchers wit
 
     "when answer unavailable, return empty" in {
       val userAnswers = UserAnswers("id")
-      DiscrepancyTransportMeansSummary.rows(userAnswers) shouldBe None
+      DiscrepancyTransportMeansSummary.rows(userAnswers, None, None) shouldBe None
     }
 
     "when all fields are blank, return no summary rows" in {
@@ -87,7 +87,7 @@ class DiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matchers wit
         .set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(None, None, None))
         .get
 
-      DiscrepancyTransportMeansSummary.rows(userAnswers) shouldBe Some(Seq.empty)
+      DiscrepancyTransportMeansSummary.rows(userAnswers, None, None) shouldBe Some(Seq.empty)
     }
 
     "when only one field is entered, return only its summary row" in {
@@ -95,10 +95,23 @@ class DiscrepancyTransportMeansSummarySpec extends AnyFreeSpec with Matchers wit
         .set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(None, None, Some("GB")))
         .get
 
-      val rows = DiscrepancyTransportMeansSummary.rows(userAnswers).get
+      val rows =
+        DiscrepancyTransportMeansSummary.rows(userAnswers, None, None).get
 
       rows.size shouldBe 1
       rows.head.value.content shouldBe HtmlContent("GB")
+    }
+
+    "when the description is unavailable, display the saved code" in {
+      val userAnswers = UserAnswers("id")
+        .set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("99"), None, None))
+        .get
+
+      val rows =
+        DiscrepancyTransportMeansSummary.rows(userAnswers, None, None).get
+
+      rows should have size 1
+      rows.head.value.content shouldBe HtmlContent("99")
     }
   }
 }

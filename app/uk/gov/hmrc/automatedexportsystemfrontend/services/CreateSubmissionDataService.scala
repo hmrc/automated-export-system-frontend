@@ -20,7 +20,7 @@ import com.google.inject.Inject
 import play.api.Logging
 import uk.gov.hmrc.automatedexportsystemfrontend.models.IE507a.*
 import uk.gov.hmrc.automatedexportsystemfrontend.models.IE507a.ExportOperationType.Standard
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{LocationQualifier, UserAnswers}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.UserAnswers
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.*
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.*
@@ -83,24 +83,9 @@ class CreateSubmissionDataService @Inject() extends Logging {
     }
 
   private def collectGoodsLocation(userAnswers: UserAnswers): Option[LocationOfGoods] =
-    for {
-      locationType <- userAnswers.get(LocationTypePage)
-      typeOfLocation = TypeOfLocation.fromUserAnswers(locationType)
-      locationDetails <- userAnswers.get(LocationIdPage)
-
-      qualifier = locationDetails.locationType match {
-        case LocationQualifier.UnLocode =>
-          QualifierOfTheIdentification.UnLocode
-        case LocationQualifier.AuthorisationNumber =>
-          QualifierOfTheIdentification.AuthorisationNumber
-      }
-    } yield LocationOfGoods(
-      typeOfLocation,
-      qualifier,
-      locationDetails.authorisationReferenceNumber,
-      locationDetails.locationAdditionalIdentifier,
-      locationDetails.unlocode
-    )
+    userAnswers
+      .get(GoodsLocationCodePage)
+      .map(LocationOfGoods.apply)
 
   private def collectActiveBorderTransportMeans(userAnswers: UserAnswers): Option[ActiveBorderTransportMeans] =
     userAnswers
@@ -143,7 +128,8 @@ class CreateSubmissionDataService @Inject() extends Logging {
         userAnswers.get(DiscrepancyConsignmentPage).map(TransportMode.apply)
 
       val mucr =
-        userAnswers.get(PartOfConsolidationPage).flatMap(_.mucr)
+        userAnswers.get(EnterMucrPage)
+
       val transportEquipment =
         collectTransportEquipment(userAnswers)
 
@@ -159,14 +145,8 @@ class CreateSubmissionDataService @Inject() extends Logging {
       mrn <- userAnswers.get(EnterMrnPage)
       discrepanciesExist <- collectDiscrepanciesExist(userAnswers)
       splitIndicator <- userAnswers.get(IsSplitExitPage)
-      referenceNumber <- userAnswers.get(OfficeOfExitPage)
       goodsShipment <- collectGoodsShipment(userAnswers)
-    } yield Submission(
-      None,
-      ExportOperation(Standard, mrn, discrepanciesExist, splitIndicator),
-      CustomsOfficeOfExitActual(referenceNumber.toString),
-      Some(goodsShipment)
-    )
+    } yield Submission(None, ExportOperation(Standard, mrn, discrepanciesExist, splitIndicator), goodsShipment)
 
   private def buildXmlWithDeclaration(submission: Submission): String =
     s"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>${submission.toXml}"""

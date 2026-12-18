@@ -21,6 +21,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as cr
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.Constants.pageSize
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{Mode, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyReference
+import uk.gov.hmrc.automatedexportsystemfrontend.utils.PaginationBuilder
 import uk.gov.hmrc.govukfrontend.views.Aliases.{Actions, Empty}
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.pagination.{Pagination, PaginationItem, PaginationLink}
