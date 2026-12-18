@@ -33,6 +33,72 @@ class CreateNavigatorSpec extends SpecBase {
   "CreateNavigator" - {
 
     "in Normal mode" - {
+      "navigate from EnterMrnPage" - {
+        "to DucrYesNoPage" in {
+          navigator.nextPage(EnterMrnPage, NormalMode, emptyUserAnswers) shouldBe
+            createRoute.DucrYesNoController.onPageLoad(NormalMode)
+        }
+      }
+
+      "navigate from DucrYesNoPage" - {
+        "to EnterDucrPage when DucrYesNoPage is true" in {
+          val userAnswers = emptyUserAnswers.set(DucrYesNoPage, true).success.value
+          navigator.nextPage(DucrYesNoPage, NormalMode, userAnswers) shouldBe
+            createRoute.EnterDucrController.onPageLoad(NormalMode)
+        }
+
+        "to EoriConfirmationYesNoPage when DucrYesNoPage is false" in {
+          val userAnswers = emptyUserAnswers.set(DucrYesNoPage, false).success.value
+          navigator.nextPage(DucrYesNoPage, NormalMode, userAnswers) shouldBe
+            createRoute.EoriConfirmationYesNoController.onPageLoad(NormalMode)
+        }
+
+        "to JourneyRecovery if DucrYesNoPage is unanswered" in {
+          navigator.nextPage(DucrYesNoPage, NormalMode, emptyUserAnswers) shouldBe
+            problemRoute.JourneyRecoveryController.onPageLoad()
+        }
+      }
+
+      "navigate from EnterDucrPage" - {
+        "to PartOfConsolidationPage" in {
+          navigator.nextPage(EnterDucrPage, NormalMode, emptyUserAnswers) shouldBe
+            createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
+        }
+      }
+
+      "navigate from EoriConfirmationYesNoPage" - {
+        "to UniqueTraderReferencePage when EoriConfirmationYesNoPage is true" in {
+          val userAnswers = emptyUserAnswers.set(EoriConfirmationYesNoPage, true).success.value
+          navigator.nextPage(EoriConfirmationYesNoPage, NormalMode, userAnswers) shouldBe
+            createRoute.UniqueTraderReferenceController.onPageLoad(NormalMode)
+        }
+
+        "to EoriConfirmationYesNoPage when EoriConfirmationYesNoPage is false" in {
+          val userAnswers = emptyUserAnswers.set(EoriConfirmationYesNoPage, false).success.value
+          navigator.nextPage(EoriConfirmationYesNoPage, NormalMode, userAnswers) shouldBe
+            createRoute.EnterEoriController.onPageLoad(NormalMode)
+        }
+
+        "to JourneyRecovery if EoriConfirmationYesNoPage is unanswered" in {
+          navigator.nextPage(EoriConfirmationYesNoPage, NormalMode, emptyUserAnswers) shouldBe
+            problemRoute.JourneyRecoveryController.onPageLoad()
+        }
+      }
+
+      "navigate from EnterEoriPage" - {
+        "to UniqueTraderReferencePage" in {
+          navigator.nextPage(EnterEoriPage, NormalMode, emptyUserAnswers) shouldBe
+            createRoute.UniqueTraderReferenceController.onPageLoad(NormalMode)
+        }
+      }
+
+      "navigate from UniqueTraderReferencePage" - {
+        "to PartOfConsolidationPage" in {
+          navigator.nextPage(UniqueTraderReferencePage, NormalMode, emptyUserAnswers) shouldBe
+            createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
+        }
+      }
+
       "navigate from IsSplitExitPage" - {
         "to AnyDiscrepanciesPage when false" in {
           val userAnswers = emptyUserAnswers.set(IsSplitExitPage, false).success.value
@@ -240,44 +306,104 @@ class CreateNavigatorSpec extends SpecBase {
     }
 
     "in Check mode" - {
-      "navigate from EnterMrnPage" - {
-        "to CYASubmissionPage" in {
-          navigator.nextPage(EnterMrnPage, CheckMode, emptyUserAnswers) shouldBe
+      "navigate from DucrYesNoPage" - {
+        "to EnterDucrPage when DucrYesNoPage is true and EnterDucrPage is unanswered" in {
+          val userAnswers = emptyUserAnswers.set(DucrYesNoPage, true).success.value
+          navigator.nextPage(DucrYesNoPage, CheckMode, userAnswers) shouldBe
+            createRoute.EnterDucrController.onPageLoad(CheckMode)
+        }
+
+        "to CYASubmission when DucrYesNoPage is true and EnterDucrPage is answered" in {
+          val userAnswers = emptyUserAnswers
+            .set(DucrYesNoPage, true)
+            .success
+            .value
+            .set(EnterDucrPage, "ducr")
+            .success
+            .value
+          navigator.nextPage(DucrYesNoPage, CheckMode, userAnswers) shouldBe
             createRoute.CYASubmissionController.onPageLoad()
+        }
+
+        "to EoriConfirmationYesNoPage when DucrYesNoPage is false and EoriConfirmationYesNoPage is unanswered" in {
+          val userAnswers = emptyUserAnswers.set(DucrYesNoPage, false).success.value
+          navigator.nextPage(DucrYesNoPage, CheckMode, userAnswers) shouldBe
+            createRoute.EoriConfirmationYesNoController.onPageLoad(CheckMode)
+        }
+
+        "to CYASubmission when DucrYesNoPage is false and EoriConfirmationYesNoPage is answered" in {
+          val userAnswers = emptyUserAnswers
+            .set(DucrYesNoPage, false)
+            .success
+            .value
+            .set(EoriConfirmationYesNoPage, true)
+            .success
+            .value
+          navigator.nextPage(DucrYesNoPage, CheckMode, userAnswers) shouldBe
+            createRoute.CYASubmissionController.onPageLoad()
+        }
+
+        "to JourneyRecovery if DucrYesNoPage is unanswered" in {
+          navigator.nextPage(DucrYesNoPage, CheckMode, emptyUserAnswers) shouldBe
+            problemRoute.JourneyRecoveryController.onPageLoad()
         }
       }
 
-      "navigate from EnterDucrPage" - {
-        "to CYASubmissionPage" in {
-          navigator.nextPage(EnterDucrPage, CheckMode, emptyUserAnswers) shouldBe
+      "navigate from EoriConfirmationYesNoPage" - {
+        "to UniqueTraderReferencePage when EoriConfirmationYesNoPage is true and UniqueTraderReferencePage is unanswered" in {
+          val userAnswers = emptyUserAnswers.set(EoriConfirmationYesNoPage, true).success.value
+          navigator.nextPage(EoriConfirmationYesNoPage, CheckMode, userAnswers) shouldBe
+            createRoute.UniqueTraderReferenceController.onPageLoad(CheckMode)
+        }
+
+        "to CYASubmission when EoriConfirmationYesNoPage is true and UniqueTraderReferencePage is answered" in {
+          val userAnswers = emptyUserAnswers
+            .set(EoriConfirmationYesNoPage, true)
+            .success
+            .value
+            .set(UniqueTraderReferencePage, "utr")
+            .success
+            .value
+          navigator.nextPage(EoriConfirmationYesNoPage, CheckMode, userAnswers) shouldBe
             createRoute.CYASubmissionController.onPageLoad()
+        }
+
+        "to EnterEoriPage when EoriConfirmationYesNoPage is false and EnterEoriPage is unanswered" in {
+          val userAnswers = emptyUserAnswers.set(EoriConfirmationYesNoPage, false).success.value
+          navigator.nextPage(EoriConfirmationYesNoPage, CheckMode, userAnswers) shouldBe
+            createRoute.EnterEoriController.onPageLoad(CheckMode)
+        }
+
+        "to CYASubmission when EoriConfirmationYesNoPage is false and EnterEoriPage is answered" in {
+          val userAnswers = emptyUserAnswers
+            .set(EoriConfirmationYesNoPage, false)
+            .success
+            .value
+            .set(EnterEoriPage, "eori")
+            .success
+            .value
+          navigator.nextPage(EoriConfirmationYesNoPage, CheckMode, userAnswers) shouldBe
+            createRoute.CYASubmissionController.onPageLoad()
+        }
+
+        "to JourneyRecovery if EoriConfirmationYesNoPage is unanswered" in {
+          navigator.nextPage(EoriConfirmationYesNoPage, CheckMode, emptyUserAnswers) shouldBe
+            problemRoute.JourneyRecoveryController.onPageLoad()
         }
       }
 
-      "navigate from PartOfConsolidationPage" - {
-        "to CYASubmissionPage" in {
-          navigator.nextPage(PartOfConsolidationPage, CheckMode, emptyUserAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
+      "navigate from EnterEoriPage" - {
+        "to UniqueTraderReferencePage when UniqueTraderReferencePage is unanswered" in {
+          navigator.nextPage(EnterEoriPage, CheckMode, emptyUserAnswers) shouldBe
+            createRoute.UniqueTraderReferenceController.onPageLoad(CheckMode)
         }
-      }
 
-      "navigate from LocationTypePage" - {
-        "to CYASubmissionPage" in {
-          navigator.nextPage(LocationTypePage, CheckMode, emptyUserAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      "navigate from LocationIdPage" - {
-        "to CYASubmissionPage" in {
-          navigator.nextPage(LocationIdPage, CheckMode, emptyUserAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      "navigate from OfficeOfExitPage" - {
-        "to CYASubmissionPage" in {
-          navigator.nextPage(OfficeOfExitPage, CheckMode, emptyUserAnswers) shouldBe
+        "to CYASubmission when UniqueTraderReferencePage is answered" in {
+          val userAnswers = emptyUserAnswers
+            .set(UniqueTraderReferencePage, "utr")
+            .success
+            .value
+          navigator.nextPage(EnterEoriPage, CheckMode, userAnswers) shouldBe
             createRoute.CYASubmissionController.onPageLoad()
         }
       }
@@ -498,7 +624,15 @@ class CreateNavigatorSpec extends SpecBase {
         }
       }
 
-      Seq(EnterMrnPage, EnterDucrPage, PartOfConsolidationPage, LocationTypePage, LocationIdPage, OfficeOfExitPage).foreach { page =>
+      Seq(
+        EnterMrnPage,
+        EnterDucrPage,
+        UniqueTraderReferencePage,
+        PartOfConsolidationPage,
+        LocationTypePage,
+        LocationIdPage,
+        OfficeOfExitPage
+      ).foreach { page =>
         s"navigate from $page" - {
           "to CYASubmissionPage" in {
             navigator.nextPage(page, CheckMode, emptyUserAnswers) shouldBe

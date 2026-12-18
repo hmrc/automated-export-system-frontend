@@ -15,7 +15,7 @@
  *@
 
 @import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.InputWidth._
-@import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.{routes => happyRoute}
+@import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.{routes => createRoute}
 
 @this(
     layout: Layout,
@@ -31,22 +31,11 @@
     <div id="ducr-hint" class = "govuk-hint">
         @messages("enterDucr.hint")
     </div>
-
-    <details class="govuk-details">
-        <summary class="govuk-details__summary">
-            <span class="govuk-details__summary-text">
-                @messages("enterDucr.summary.title")
-            </span>
-        </summary>
-        <div class="govuk-details__text">
-        @messages("enterDucr.summary.message")
-        </div>
-    </details>
 }
 
 @layout(pageTitle = title(form, messages("enterDucr.title"))) {
 
-    @formHelper(action = happyRoute.EnterDucrController.onSubmit(mode)) {
+    @formHelper(action = createRoute.EnterDucrController.onSubmit(mode)) {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))
@@ -57,11 +46,10 @@
                 field = form("value"),
                 label = HmrcPageHeadingLabel(
                     content = messages("enterDucr.heading"),
-                    classes = "govuk-label--l",
-                    caption = messages("enterDucr.caption")
+                    classes = "govuk-label--l"
                 )
             )
-            .withWidth(Full)
+            .withWidth(Fixed20)
             .withHint(HintViewModel(HtmlContent(content)))
         )
 

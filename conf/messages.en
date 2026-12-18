@@ -105,15 +105,12 @@ enterMrn.change.hidden = MRN
 
 enterDucr.title = What is the Declaration Unique Consignment Reference (DUCR)?
 enterDucr.heading = What is the Declaration Unique Consignment Reference (DUCR)?
-enterDucr.hint = This links the movement to the underlying export declaration in CDS. It must match the DUCR used on the original declaration. The DUCR must be valid and not already linked to another MRN - if it is, your submission will be rejected.
-enterDucr.summary.title = Where to find the DUCR
-enterDucr.summary.message = The DUCR was assigned when the export declaration was submitted to CDS. You can find it on the declaration confirmation or by checking with the declarant.
-enterDucr.checkYourAnswersLabel = DUCR
-enterDucr.error.required = Enter enterDucr
-enterDucr.error.length = EnterDucr must be 35 characters or less
-enterDucr.error.invalid = EnterDucr must only include letters and numbers
-enterDucr.change.hidden = EnterDucr
-enterDucr.caption = Consignment details
+enterDucr.hint = For example, 6GB123456781000ABC12345
+enterDucr.checkYourAnswersLabel = Declaration Unique Consignment Reference (DUCR)
+enterDucr.error.required = Enter the DUCR
+enterDucr.error.length = The DUCR must be between 17 to 35 characters
+enterDucr.error.invalid = Enter the DUCR in the correct format
+enterDucr.change.hidden = DUCR
 
 partOfConsolidation.title = Is this part of a consolidation?
 partOfConsolidation.heading = Is this part of a consolidation?
@@ -618,3 +615,36 @@ whatDoYouWantToDo.viewOrCancel = View or cancel an existing notification
 whatDoYouWantToDo.checkYourAnswersLabel = What do you want to do?
 whatDoYouWantToDo.error.required = Select whatDoYouWantToDo
 whatDoYouWantToDo.change.hidden = WhatDoYouWantToDo
+
+ducrYesNo.title = Do the goods have a Declaration Unique Consignment Reference (DUCR)?
+ducrYesNo.heading = Do the goods have a Declaration Unique Consignment Reference (DUCR)?
+ducrYesNo.hint = You can find the DUCR in the inventory record
+ducrYesNo.checkYourAnswersLabel = Do the goods have a Declaration Unique Consignment Reference (DUCR)?
+ducrYesNo.error.required = Select ’Yes’ if the goods have a DUCR
+ducrYesNo.change.hidden = DUCR answer
+
+eoriConfirmationYesNo.title = Economic Operations Registration and Identification (EORI) number
+eoriConfirmationYesNo.heading = Economic Operations Registration and Identification (EORI) number
+eoriConfirmationYesNo.paragraph = Your Economic Operations Registration and Identification (EORI) number is {0}.
+eoriConfirmationYesNo.legend = Is the EORI number correct?
+eoriConfirmationYesNo.checkYourAnswersLabel = Is the Economic Operations Registration and Identification (EORI) number correct?
+eoriConfirmationYesNo.error.required = Select ’Yes’ if the EORI is correct
+eoriConfirmationYesNo.change.hidden = EORI confirmation
+
+enterEori.title = What is the Economic Operations Registration and Identification (EORI) number?
+enterEori.heading = What is the Economic Operations Registration and Identification (EORI) number?
+enterEori.hint = For example, GB123456789012 or XI123456789012
+enterEori.checkYourAnswersLabel = EORI number
+enterEori.error.required = Enter the EORI
+enterEori.error.length = The EORI must be 17 characters or less
+enterEori.error.invalid = The EORI must be 2 letters followed by up to 15 characters
+enterEori.change.hidden = EORI number
+
+uniqueTraderReference.title = Create a unique trader reference number
+uniqueTraderReference.heading = Create a unique trader reference number
+uniqueTraderReference.hint = Create a trader reference number you have not used before. We’ll use this to make your Declaration Unique Consignment Number (DUCR) unique. You can use up to 17 numbers and letters
+uniqueTraderReference.checkYourAnswersLabel = Unique trader reference number
+uniqueTraderReference.error.required = Enter the unique trader reference number
+uniqueTraderReference.error.length = The unique trader reference number must be 17 characters or less
+uniqueTraderReference.error.invalid = Enter the unique trader reference number in the correct format
+uniqueTraderReference.change.hidden = unique trader reference number
