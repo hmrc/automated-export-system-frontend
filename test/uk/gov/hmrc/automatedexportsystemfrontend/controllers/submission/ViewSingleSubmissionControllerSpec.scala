@@ -205,7 +205,7 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
         body should include("Export operation")
         body should include("MRN")
         body should include("mrn12345")
-        body should include("Discrepancies")
+        body should include("Changes declared?")
         body should include("Yes")
         body should include("Will any part of these goods exit from anywhere other than Northern Ireland?")
         body should include("Yes")

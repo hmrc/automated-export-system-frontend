@@ -125,7 +125,7 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
           "DUCR Cannot be amended"
         summaryRow("DUCR").select("a").isEmpty shouldBe true
 
-        summaryRow("Discrepancies").select(".govuk-summary-list__value").text() shouldBe "No"
+        summaryRow("Changes declared?").select(".govuk-summary-list__value").text() shouldBe "No"
         summaryRow("Will any part of these goods exit from anywhere other than Northern Ireland?")
           .select(".govuk-summary-list__value")
           .text() shouldBe "No"
@@ -136,7 +136,7 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
           .select(".govuk-summary-list__value")
           .text() shouldBe "Belfast GVMS Port (GBAUBELBELGVM)"
 
-        assertChangeLink("Discrepancies", amendRoute.AmendAnyDiscrepanciesController.onPageLoad(CheckMode, submissionId).url)
+        assertChangeLink("Changes declared?", amendRoute.AmendAnyDiscrepanciesController.onPageLoad(CheckMode, submissionId).url)
         assertChangeLink(
           "Will any part of these goods exit from anywhere other than Northern Ireland?",
           amendRoute.AmendIsSplitExitController.onPageLoad(CheckMode, submissionId).url
