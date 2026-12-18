@@ -27,14 +27,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as ha
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.TestFixture.{testAuthorityId, testGroupId}
-import uk.gov.hmrc.automatedexportsystemfrontend.models.LocationQualifier.AuthorisationNumber
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{
-  ContainerDetails,
-  LocationDetails,
-  PartOfConsolidationAnswer,
-  TransportAcrossBorderDetails,
-  WhatHasChangedDetails
-}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{ContainerDetails, TransportAcrossBorderDetails, WhatHasChangedDetails}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
 import uk.gov.hmrc.http.{HeaderCarrier, SessionKeys}
@@ -68,8 +61,6 @@ class CYASubmissionControllerSpec extends SpecBase {
 
       val userAnswers = emptyUserAnswers
         .set(EnterMrnPage, "MRN")
-        .get
-        .set(IsSplitExitPage, false)
         .get
         .set(EnterDucrPage, "DUCR")
         .get
@@ -164,7 +155,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         val body = contentAsString(result)
         body should include("Export operation")
         body should include("MRN")
-        body should include("Split exit")
+        body should include("Will any part of these goods exit from anywhere other than Northern Ireland?")
         body should include("DUCR")
         body should include("123")
         body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
