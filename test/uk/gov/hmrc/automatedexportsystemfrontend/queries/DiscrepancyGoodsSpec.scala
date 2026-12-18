@@ -18,19 +18,19 @@ package uk.gov.hmrc.automatedexportsystemfrontend.queries
 
 import org.scalatest.matchers.must.Matchers.{mustBe, mustNot}
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{GoodsDetails, GoodsItemEntry, GoodsMeasure, UserAnswers, WhatHasChangedDetails}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{GoodsDetails, GoodsItemEntry, GoodsMeasure, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
 
 class DiscrepancyGoodsSpec extends SpecBase {
-
-  private def goodsItemsList(n: Int) = (1 to n).map { number =>
-    GoodsItemEntry(GoodsDetails(number, Some(s"5GB000000000000-12345$number")), GoodsMeasure("20", "10"))
-  }.toList
 
   val userAnswers: UserAnswers = emptyUserAnswers
     .set(DiscrepancyGoods, goodsItemsList(3))
     .success
     .value
+
+  private def goodsItemsList(n: Int) = (1 to n).map { number =>
+    GoodsItemEntry(GoodsDetails(number, Some(s"5GB000000000000-12345$number")), GoodsMeasure("20", "10"))
+  }.toList
 
   "DiscrepancyGoods" - {
     ".getAll" - {
@@ -89,6 +89,11 @@ class DiscrepancyGoodsSpec extends SpecBase {
         )
 
         DiscrepancyGoods.getAll(updatedUserAnswers) mustBe expected
+      }
+
+      "should return nothing for exists after removing the only item" in {
+        val single = emptyUserAnswers.set(DiscrepancyGoodsPage(1), GoodsDetails(1, None)).success.value
+        DiscrepancyGoods.exists(DiscrepancyGoods.removeOne(single, 1).success.value, 1) shouldBe false
       }
     }
 

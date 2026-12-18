@@ -24,5 +24,4 @@ final case class DiscrepancyGoodsEntryPage(goodsItemIndex: Int) extends Question
 
   override def path: JsPath = JsPath \ "standard" \ "discrepancyGoods" \ (goodsItemIndex - 1)
 
-  override def toString: String = "discrepancyGoods"
 }
