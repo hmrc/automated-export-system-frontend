@@ -121,6 +121,16 @@ partOfConsolidation.checkYourAnswersLabel = Do the goods have a Master Unique Co
 partOfConsolidation.error.required = Select 'Yes' if the goods have a Master Unique Consignment Reference Number. If they do not, select 'No'
 partOfConsolidation.change.hidden = do the goods have a Master Unique Consignment Reference (MUCR)?
 
+goodsLocationCode.title = Where will the goods exit Northern Ireland?
+goodsLocationCode.heading = Where will the goods exit Northern Ireland?
+goodsLocationCode.hint = Start typing to see matching suggestions. For example, Belfast GVMS Port or GBAUBELBELGVM
+goodsLocationCode.defaultOption = Select a location
+goodsLocationCode.error.required = Select where the goods will exit Northern Ireland
+goodsLocationCode.error.invalid = Select where the goods will exit Northern Ireland
+goodsLocationCode.continue = Save and continue
+goodsLocationCode.checkYourAnswersLabel = Goods exit location
+goodsLocationCode.change.hidden = where the goods will exit Northern Ireland
+
 isSplitExit.title = Is this a split exit?
 isSplitExit.heading = Is this a split exit?
 isSplitExit.hint = A split exit is when parts of the same consignment leave the UK at different times or from different locations.

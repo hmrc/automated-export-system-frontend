@@ -30,7 +30,8 @@ import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.{
   AmendDiscrepancyConsignmentPage,
   AmendDiscrepancyTransportMeansPage,
   AmendEnterDucrPage,
-  AmendEnterMrnPage
+  AmendEnterMrnPage,
+  AmendGoodsLocationCodePage
 }
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
 import uk.gov.hmrc.automatedexportsystemfrontend.services.AmendSubmissionDataService
@@ -86,10 +87,14 @@ class AmendCYASubmissionController @Inject() (
             .flatMap(_.countryOfRegistration)
         )
 
+      val goodsLocationDescription =
+        codeListService.getGoodsLocationDescription(answers.get(AmendGoodsLocationCodePage(submissionId)))
+
       transportModeDescription
         .zip(transportTypeDescription)
         .zip(nationalityDescription)
-        .map { case ((transportDescription, typeDescription), countryDescription) =>
+        .zip(goodsLocationDescription)
+        .map { case (((transportDescription, typeDescription), countryDescription), locationDescription) =>
           val eori = request.eori
           val exportOperationList =
             SummaryListViewModel(
@@ -113,17 +118,12 @@ class AmendCYASubmissionController @Inject() (
               ).flatten
             )
 
-          val customsOfficeExitList =
-            SummaryListViewModel(Seq(AmendOfficeOfExitSummary.row(answers)(submissionId)).flatten)
-
-          val locationTypeRows =
-            AmendLocationTypeSummary.row(answers)(submissionId).toSeq
-
-          val locationIdRows =
-            AmendLocationIdSummary.row(answers)(submissionId).toSeq.flatten
-
           val locationOfGoodsList =
-            SummaryListViewModel(locationTypeRows ++ locationIdRows)
+            SummaryListViewModel(
+              AmendGoodsLocationCodeSummary
+                .row(answers, submissionId, locationDescription)
+                .toSeq
+            )
 
           val discrepancyRows: Seq[SummaryListRow] =
             Seq(AmendDiscrepancyConsignmentSummary.row(answers)(submissionId, transportDescription)).flatten ++
@@ -136,23 +136,7 @@ class AmendCYASubmissionController @Inject() (
           val discrepancyList =
             SummaryListViewModel(discrepancyRows)
 
-          val authorisationList = SummaryListViewModel(
-            Seq(AmendLocationIdSummary.authorisationTypeRow, AmendLocationIdSummary.referenceNumberRow(answers)(submissionId)).flatten
-          )
-
-          Ok(
-            view(
-              mode,
-              submissionId,
-              eori,
-              exportOperationList,
-              consignmentList,
-              customsOfficeExitList,
-              discrepancyList,
-              locationOfGoodsList,
-              authorisationList
-            )
-          )
+          Ok(view(mode, submissionId, eori, exportOperationList, consignmentList, discrepancyList, locationOfGoodsList))
         }
     }
 

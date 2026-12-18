@@ -119,24 +119,6 @@ pageTitle = titleNoForm(messages("viewSubmission.title"))
 
 <table class="govuk-table">
  <caption class="govuk-table__caption govuk-table__caption--m">
-  @messages("viewSubmission.customsOfficeOfExit.heading")
- </caption>
-
- <tbody class="govuk-table__body">
- <tr class="govuk-table__row">
-  <th scope="row" class="govuk-table__header govuk-!-width-one-third">
-   @messages("viewSubmission.customsOfficeOfExit.office")
-  </th>
-
-  <td class="govuk-table__cell">
-   @messages(s"officeOfExit.${submission.officeOfExit}")
-  </td>
- </tr>
- </tbody>
-</table>
-
-<table class="govuk-table">
- <caption class="govuk-table__caption govuk-table__caption--m">
   @messages("viewSubmission.exitCarrier.heading")
  </caption>
  <tbody class="govuk-table__body">
@@ -168,41 +150,9 @@ pageTitle = titleNoForm(messages("viewSubmission.title"))
  <tbody class="govuk-table__body">
  <tr class="govuk-table__row">
   <th scope="row" class="govuk-table__header govuk-!-width-one-third">
-   @messages("viewSubmission.location.type")
+   @messages("goodsLocationCode.checkYourAnswersLabel")
   </th>
-  <td class="govuk-table__cell">@submission.locationType.fold("")(lt => messages(s"locationType.$lt"))</td>
- </tr>
- <tr class="govuk-table__row">
-  <th scope="row" class="govuk-table__header govuk-!-width-one-third">
-   @messages("viewSubmission.location.identifiedBy")
-  </th>
-  <td class="govuk-table__cell">@submission.identifiedBy</td>
- </tr>
- <tr class="govuk-table__row">
-  <th scope="row" class="govuk-table__header govuk-!-width-one-third">
-   @messages("viewSubmission.location.contact")
-  </th>
-  <td class="govuk-table__cell"></td>
- </tr>
- </tbody>
-</table>
-
-<table class="govuk-table">
- <caption class="govuk-table__caption govuk-table__caption--m">
-  @messages("viewSubmission.authorisation.heading")
- </caption>
- <tbody class="govuk-table__body">
- <tr class="govuk-table__row">
-  <th scope="row" class="govuk-table__header govuk-!-width-one-third">
-   @messages("viewSubmission.authorisation.type")
-  </th>
-  <td class="govuk-table__cell"></td>
- </tr>
- <tr class="govuk-table__row">
-  <th scope="row" class="govuk-table__header govuk-!-width-one-third">
-   @messages("viewSubmission.authorisation.referenceNumber")
-  </th>
-  <td class="govuk-table__cell">@submission.locationAuthorisationReferenceNumber</td>
+  <td class="govuk-table__cell">@submission.goodsLocationDisplay</td>
  </tr>
  </tbody>
 </table>

@@ -25,7 +25,7 @@ class SingleSubmissionResponseParserSpec extends AnyWordSpec with Matchers {
 
   "SingleSubmissionResponseParser" should {
 
-    "parse a submission without GoodsShipment" in {
+    "parse a submission without discrepancies containing a goods location code" in {
 
       val xml =
         XML.loadString("""
@@ -38,9 +38,14 @@ class SingleSubmissionResponseParserSpec extends AnyWordSpec with Matchers {
             |    <discrepanciesExist>0</discrepanciesExist>
             |    <splitIndicator>0</splitIndicator>
             |  </ExportOperation>
-            |  <CustomsOfficeOfExitActual>
-            |    <referenceNumber>XI000142</referenceNumber>
-            |  </CustomsOfficeOfExitActual>
+            |  <GoodsShipment>
+            |    <Consignment>
+            |      <referenceNumberUCR>UCR123</referenceNumberUCR>
+            |      <LocationOfGoods>
+            |        <goodsLocationCode>GBAUBELBELGVM</goodsLocationCode>
+            |      </LocationOfGoods>
+            |    </Consignment>
+            |  </GoodsShipment>
             |  <updatedAt>2026-08-03T00:00:00</updatedAt>
             |</Submission>
             |""".stripMargin)
@@ -52,8 +57,15 @@ class SingleSubmissionResponseParserSpec extends AnyWordSpec with Matchers {
       result.exportOperation.mrn shouldBe "26GB0000X6524786A9"
       result.exportOperation.discrepanciesExist shouldBe 0
       result.exportOperation.splitIndicator shouldBe 0
-      result.customsOfficeOfExitActual.referenceNumber shouldBe "XI000142"
-      result.goodsShipment shouldBe None
+      result.goodsShipment.consignment.referenceNumberUCR shouldBe "UCR123"
+
+      result.goodsShipment.consignment.locationOfGoods.goodsLocationCode shouldBe
+        "GBAUBELBELGVM"
+
+      result.goodsShipment.consignment.modeOfTransportAtTheBorder shouldBe None
+      result.goodsShipment.consignment.transportEquipment shouldBe None
+      result.goodsShipment.consignment.activeBorderTransportMeans shouldBe None
+      result.goodsShipment.goodsItems shouldBe None
       result.updatedAt shouldBe LocalDateTime.parse("2026-08-03T00:00:00")
     }
 
@@ -70,9 +82,6 @@ class SingleSubmissionResponseParserSpec extends AnyWordSpec with Matchers {
             |    <discrepanciesExist>1</discrepanciesExist>
             |    <splitIndicator>1</splitIndicator>
             |  </ExportOperation>
-            |  <CustomsOfficeOfExitActual>
-            |    <referenceNumber>XI000142</referenceNumber>
-            |  </CustomsOfficeOfExitActual>
             |  <GoodsShipment>
             |    <Consignment>
             |      <modeOfTransportAtTheBorder>1</modeOfTransportAtTheBorder>
@@ -92,11 +101,7 @@ class SingleSubmissionResponseParserSpec extends AnyWordSpec with Matchers {
             |        </GoodsReference>
             |      </TransportEquipment>
             |      <LocationOfGoods>
-            |        <typeOfLocation>A</typeOfLocation>
-            |        <qualifierOfIdentification>B</qualifierOfIdentification>
-            |        <authorisationNumber>AUTH123</authorisationNumber>
-            |        <additionalIdentifier>ADD123</additionalIdentifier>
-            |        <UNLocode>GBNCL</UNLocode>
+            |        <goodsLocationCode>GBAUBELBELGVM</goodsLocationCode>
             |      </LocationOfGoods>
             |      <ActiveBorderTransportMeans>
             |        <typeOfIdentification>10</typeOfIdentification>
@@ -132,9 +137,7 @@ class SingleSubmissionResponseParserSpec extends AnyWordSpec with Matchers {
 
       val result = SingleSubmissionResponseParser.parse(xml)
 
-      result.goodsShipment shouldBe defined
-
-      val goodsShipment = result.goodsShipment.get
+      val goodsShipment = result.goodsShipment
 
       goodsShipment.consignment.modeOfTransportAtTheBorder shouldBe Some(1)
       goodsShipment.consignment.referenceNumberUCR shouldBe "UCR123"
@@ -157,11 +160,7 @@ class SingleSubmissionResponseParserSpec extends AnyWordSpec with Matchers {
 
       val location = goodsShipment.consignment.locationOfGoods
 
-      location.typeOfLocation shouldBe "A"
-      location.qualifierOfIdentification shouldBe "B"
-      location.authorisationNumber shouldBe Some("AUTH123")
-      location.additionalIdentifier shouldBe Some("ADD123")
-      location.UNLocode shouldBe Some("GBNCL")
+      location.goodsLocationCode shouldBe "GBAUBELBELGVM"
 
       val transportMeans =
         goodsShipment.consignment.activeBorderTransportMeans.get
@@ -205,9 +204,14 @@ class SingleSubmissionResponseParserSpec extends AnyWordSpec with Matchers {
                          |    <discrepanciesExist>0</discrepanciesExist>
                          |    <splitIndicator>0</splitIndicator>
                          |  </ExportOperation>
-                         |  <CustomsOfficeOfExitActual>
-                         |    <referenceNumber>XI000142</referenceNumber>
-                         |  </CustomsOfficeOfExitActual>
+                         |  <GoodsShipment>
+                         |    <Consignment>
+                         |      <referenceNumberUCR>UCR123</referenceNumberUCR>
+                         |      <LocationOfGoods>
+                         |        <goodsLocationCode>GBAUBELBELGVM</goodsLocationCode>
+                         |      </LocationOfGoods>
+                         |    </Consignment>
+                         |  </GoodsShipment>
                          |  <updatedAt>2026-08-03T00:00:00</updatedAt>
                          |  <metadata>
                          |    <error>
@@ -231,6 +235,57 @@ class SingleSubmissionResponseParserSpec extends AnyWordSpec with Matchers {
       error.path shouldBe Some("mrn")
       error.originalValue shouldBe Some("ABC123")
 
+    }
+
+    "reject a submission without GoodsShipment" in {
+      val xml =
+        <Submission>
+          <ExportOperation>
+            <type>1</type>
+            <MRN>26GB0000X6524786A9</MRN>
+            <discrepanciesExist>0</discrepanciesExist>
+            <splitIndicator>0</splitIndicator>
+          </ExportOperation>
+        </Submission>
+
+      val exception = intercept[IllegalStateException] {
+        SingleSubmissionResponseParser.parse(xml)
+      }
+
+      exception.getMessage shouldBe "Missing GoodsShipment element in submission"
+    }
+
+    "reject a missing or blank goods location code" in {
+      val locations = Seq(
+        <LocationOfGoods/>,
+        <LocationOfGoods>
+          <goodsLocationCode></goodsLocationCode>
+        </LocationOfGoods>
+      )
+
+      locations.foreach { location =>
+        val xml =
+          <Submission>
+            <ExportOperation>
+              <type>1</type>
+              <MRN>26GB0000X6524786A9</MRN>
+              <discrepanciesExist>0</discrepanciesExist>
+              <splitIndicator>0</splitIndicator>
+            </ExportOperation>
+            <GoodsShipment>
+              <Consignment>
+                <referenceNumberUCR>UCR123</referenceNumberUCR>{location}
+              </Consignment>
+            </GoodsShipment>
+          </Submission>
+
+        val exception = intercept[IllegalStateException] {
+          SingleSubmissionResponseParser.parse(xml)
+        }
+
+        exception.getMessage shouldBe
+          "Missing or empty goodsLocationCode element in LocationOfGoods"
+      }
     }
   }
 }
