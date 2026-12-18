@@ -27,14 +27,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as ha
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.TestFixture.{testAuthorityId, testGroupId}
-import uk.gov.hmrc.automatedexportsystemfrontend.models.LocationQualifier.AuthorisationNumber
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{
-  ContainerDetails,
-  LocationDetails,
-  PartOfConsolidationAnswer,
-  TransportAcrossBorderDetails,
-  WhatHasChangedDetails
-}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{ContainerDetails, TransportAcrossBorderDetails, WhatHasChangedDetails}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
 import uk.gov.hmrc.http.{HeaderCarrier, SessionKeys}
@@ -45,66 +38,213 @@ class CYASubmissionControllerSpec extends SpecBase {
 
   "CYASubmissionController" - {
 
-    "must return OK and the correct view for a GET with no discrepancies present" in {
-      val mockAuthConnector = mock[uk.gov.hmrc.auth.core.AuthConnector]
-      val mockCodeListService = mock[CodeListService]
-      val enrolmentIdentifier = uk.gov.hmrc.auth.core.EnrolmentIdentifier("EORINumber", "some-eori")
-      val enrolments = Enrolments(Set(uk.gov.hmrc.auth.core.Enrolment("HMRC-CUS-ORG", Seq(enrolmentIdentifier), "active")))
+    "must return OK and the correct view for a GET with no discrepancies present" - {
+      "when ducr provided" in {
+        val mockAuthConnector = mock[uk.gov.hmrc.auth.core.AuthConnector]
+        val mockCodeListService = mock[CodeListService]
+        val enrolmentIdentifier = uk.gov.hmrc.auth.core.EnrolmentIdentifier("EORINumber", "some-eori")
+        val enrolments = Enrolments(Set(uk.gov.hmrc.auth.core.Enrolment("HMRC-CUS-ORG", Seq(enrolmentIdentifier), "active")))
 
-      when(mockAuthConnector.authorise[Option[Credentials] ~ Option[String] ~ Enrolments](any(), any())(any(), any()))
-        .thenReturn(Future.successful(new ~(new ~(Some(Credentials(testAuthorityId, "government-gateway")), Some(testGroupId)), enrolments)))
+        when(mockAuthConnector.authorise[Option[Credentials] ~ Option[String] ~ Enrolments](any(), any())(any(), any()))
+          .thenReturn(Future.successful(new ~(new ~(Some(Credentials(testAuthorityId, "government-gateway")), Some(testGroupId)), enrolments)))
 
-      when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
-        .thenReturn(Future.successful(None))
+        when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(None))
 
-      when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
-        .thenReturn(Future.successful(None))
+        when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(None))
 
-      when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
-        .thenReturn(Future.successful(None))
+        when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(None))
 
-      when(mockCodeListService.getGoodsLocationDescription(eqTo[Option[String]](Some("GBAUBELBELGVM")))(using any[HeaderCarrier]()))
-        .thenReturn(Future.successful(Some("Belfast GVMS Port")))
+        when(mockCodeListService.getGoodsLocationDescription(eqTo[Option[String]](Some("GBAUBELBELGVM")))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(Some("Belfast GVMS Port")))
 
-      val userAnswers = emptyUserAnswers
-        .set(EnterMrnPage, "MRN")
-        .get
-        .set(IsSplitExitPage, false)
-        .get
-        .set(EnterDucrPage, "DUCR")
-        .get
-        .set(PartOfConsolidationPage, true)
-        .get
-        .set(EnterMucrPage, "123")
-        .get
-        .set(AnyDiscrepanciesPage, false)
-        .get
-        .set(GoodsLocationCodePage, "GBAUBELBELGVM")
-        .get
+        val userAnswers = emptyUserAnswers
+          .set(EnterMrnPage, "MRN")
+          .get
+          .set(DucrYesNoPage, true)
+          .get
+          .set(EnterDucrPage, "ducrReference")
+          .get
+          .set(PartOfConsolidationPage, true)
+          .get
+          .set(EnterMucrPage, "123")
+          .get
+          .set(AnyDiscrepanciesPage, false)
+          .get
+          .set(GoodsLocationCodePage, "GBAUBELBELGVM")
+          .get
 
-      val application = applicationBuilder(userAnswers = Some(userAnswers))
-        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(mockCodeListService))
-        .build()
+        val application = applicationBuilder(userAnswers = Some(userAnswers))
+          .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(mockCodeListService))
+          .build()
 
-      running(application) {
-        val request = FakeRequest(GET, happyRoute.CYASubmissionController.onPageLoad().url)
-          .withSession(SessionKeys.sessionId -> "some-session-id")
-        val result = route(application, request).value
+        running(application) {
+          val request = FakeRequest(GET, happyRoute.CYASubmissionController.onPageLoad().url)
+            .withSession(SessionKeys.sessionId -> "some-session-id")
+          val result = route(application, request).value
 
-        status(result) shouldBe OK
-        val body = contentAsString(result)
-        body should include("Export operation")
-        body should include("MRN")
-        body should include("DUCR")
-        body should include("123")
-        body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
-        body should include("What is the Master Unique Consignment Reference (MUCR)?")
-        body should include("123")
-        body should include("Changes declared?")
-        body should include("Location of goods")
-        body should include("Goods exit location")
-        body should include("Belfast GVMS Port (GBAUBELBELGVM)")
-        body should not include "Discrepancy details"
+          status(result) shouldBe OK
+          val body = contentAsString(result)
+          body should include("Export operation")
+          body should include("MRN")
+          body should include("Do the goods have a Declaration Unique Consignment Reference (DUCR)?")
+          body should include("Declaration Unique Consignment Reference (DUCR)")
+          body should include("ducrReference")
+          body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
+          body should include("What is the Master Unique Consignment Reference (MUCR)?")
+          body should include("123")
+          body should include("Changes declared?")
+          body should include("Location of goods")
+          body should include("Goods exit location")
+          body should include("Belfast GVMS Port (GBAUBELBELGVM)")
+          body should not include "Discrepancy details"
+          body should not include "Is the Economic Operations Registration and Identification (EORI) number correct?"
+          body should not include "EORI number"
+          body should not include "eoriNumber"
+          body should not include "Unique trader reference number"
+          body should not include "utr"
+        }
+      }
+
+      "when no ducr provided, existing eori correct and provided utr" in {
+        val mockAuthConnector = mock[uk.gov.hmrc.auth.core.AuthConnector]
+        val mockCodeListService = mock[CodeListService]
+        val enrolmentIdentifier = uk.gov.hmrc.auth.core.EnrolmentIdentifier("EORINumber", "some-eori")
+        val enrolments = Enrolments(Set(uk.gov.hmrc.auth.core.Enrolment("HMRC-CUS-ORG", Seq(enrolmentIdentifier), "active")))
+
+        when(mockAuthConnector.authorise[Option[Credentials] ~ Option[String] ~ Enrolments](any(), any())(any(), any()))
+          .thenReturn(Future.successful(new ~(new ~(Some(Credentials(testAuthorityId, "government-gateway")), Some(testGroupId)), enrolments)))
+
+        when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(None))
+
+        when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(None))
+
+        when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(None))
+
+        when(mockCodeListService.getGoodsLocationDescription(eqTo[Option[String]](Some("GBAUBELBELGVM")))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(Some("Belfast GVMS Port")))
+
+        val userAnswers = emptyUserAnswers
+          .set(EnterMrnPage, "MRN")
+          .get
+          .set(DucrYesNoPage, false)
+          .get
+          .set(EoriConfirmationYesNoPage, true)
+          .get
+          .set(UniqueTraderReferencePage, "utr")
+          .get
+          .set(PartOfConsolidationPage, true)
+          .get
+          .set(EnterMucrPage, "123")
+          .get
+          .set(AnyDiscrepanciesPage, false)
+          .get
+          .set(GoodsLocationCodePage, "GBAUBELBELGVM")
+          .get
+
+        val application = applicationBuilder(userAnswers = Some(userAnswers))
+          .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(mockCodeListService))
+          .build()
+
+        running(application) {
+          val request = FakeRequest(GET, happyRoute.CYASubmissionController.onPageLoad().url)
+            .withSession(SessionKeys.sessionId -> "some-session-id")
+          val result = route(application, request).value
+
+          status(result) shouldBe OK
+          val body = contentAsString(result)
+          body should include("Export operation")
+          body should include("MRN")
+          body should include("Do the goods have a Declaration Unique Consignment Reference (DUCR)?")
+          body should include("Is the Economic Operations Registration and Identification (EORI) number correct?")
+          body should include("Unique trader reference number")
+          body should include("utr")
+          body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
+          body should include("What is the Master Unique Consignment Reference (MUCR)?")
+          body should include("123")
+          body should include("Changes declared?")
+          body should include("Location of goods")
+          body should include("Goods exit location")
+          body should include("Belfast GVMS Port (GBAUBELBELGVM)")
+          body should not include "Discrepancy details"
+          body should not include "EORI number"
+        }
+      }
+
+      "when no ducr provided, existing eori is incorrect but new eori and utr provided" in {
+        val mockAuthConnector = mock[uk.gov.hmrc.auth.core.AuthConnector]
+        val mockCodeListService = mock[CodeListService]
+        val enrolmentIdentifier = uk.gov.hmrc.auth.core.EnrolmentIdentifier("EORINumber", "some-eori")
+        val enrolments = Enrolments(Set(uk.gov.hmrc.auth.core.Enrolment("HMRC-CUS-ORG", Seq(enrolmentIdentifier), "active")))
+
+        when(mockAuthConnector.authorise[Option[Credentials] ~ Option[String] ~ Enrolments](any(), any())(any(), any()))
+          .thenReturn(Future.successful(new ~(new ~(Some(Credentials(testAuthorityId, "government-gateway")), Some(testGroupId)), enrolments)))
+
+        when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(None))
+
+        when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(None))
+
+        when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(None))
+
+        when(mockCodeListService.getGoodsLocationDescription(eqTo[Option[String]](Some("GBAUBELBELGVM")))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(Some("Belfast GVMS Port")))
+
+        val userAnswers = emptyUserAnswers
+          .set(EnterMrnPage, "MRN")
+          .get
+          .set(DucrYesNoPage, false)
+          .get
+          .set(EoriConfirmationYesNoPage, false)
+          .get
+          .set(EnterEoriPage, "eoriNumber")
+          .get
+          .set(UniqueTraderReferencePage, "utr")
+          .get
+          .set(PartOfConsolidationPage, true)
+          .get
+          .set(EnterMucrPage, "123")
+          .get
+          .set(AnyDiscrepanciesPage, false)
+          .get
+          .set(GoodsLocationCodePage, "GBAUBELBELGVM")
+          .get
+
+        val application = applicationBuilder(userAnswers = Some(userAnswers))
+          .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(mockCodeListService))
+          .build()
+
+        running(application) {
+          val request = FakeRequest(GET, happyRoute.CYASubmissionController.onPageLoad().url)
+            .withSession(SessionKeys.sessionId -> "some-session-id")
+          val result = route(application, request).value
+
+          status(result) shouldBe OK
+          val body = contentAsString(result)
+          body should include("Export operation")
+          body should include("MRN")
+          body should include("Do the goods have a Declaration Unique Consignment Reference (DUCR)?")
+          body should include("Is the Economic Operations Registration and Identification (EORI) number correct?")
+          body should include("EORI number")
+          body should include("eoriNumber")
+          body should include("Unique trader reference number")
+          body should include("utr")
+          body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
+          body should include("What is the Master Unique Consignment Reference (MUCR)?")
+          body should include("123")
+          body should include("Changes declared?")
+          body should include("Location of goods")
+          body should include("Goods exit location")
+          body should include("Belfast GVMS Port (GBAUBELBELGVM)")
+          body should not include "Discrepancy details"
+        }
       }
     }
 
@@ -165,7 +305,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("Export operation")
         body should include("MRN")
         body should include("Split exit")
-        body should include("DUCR")
+        body should include("Declaration Unique Consignment Reference (DUCR)")
         body should include("123")
         body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
         body should include("Changes declared?")

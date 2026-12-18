@@ -28,8 +28,8 @@ import uk.gov.hmrc.automatedexportsystemfrontend.xml.XmlOps
 
 class CreateSubmissionDataService @Inject() extends Logging {
 
-  def buildStandardSubmission(userAnswers: UserAnswers): Option[String] =
-    collectUserAnswers(userAnswers) match {
+  def buildStandardSubmission(userAnswers: UserAnswers, resolvedDucr: Option[String]): Option[String] =
+    collectUserAnswers(userAnswers, resolvedDucr) match {
       case Some(submission) =>
         Some(buildXmlWithDeclaration(submission))
       case None =>
@@ -119,9 +119,9 @@ class CreateSubmissionDataService @Inject() extends Logging {
       )
     }
 
-  private def collectGoodsShipment(userAnswers: UserAnswers): Option[GoodsShipment] =
+  private def collectGoodsShipment(userAnswers: UserAnswers, resolvedDucr: Option[String]): Option[GoodsShipment] =
     for {
-      ducr <- userAnswers.get(EnterDucrPage)
+      ducr <- resolvedDucr
       location <- collectGoodsLocation(userAnswers)
     } yield {
       val transportMode =
@@ -140,12 +140,12 @@ class CreateSubmissionDataService @Inject() extends Logging {
       GoodsShipment(Consignment(transportMode, ducr, mucr, transportEquipment, location, transport, transportDocument), goodsItem)
     }
 
-  private def collectUserAnswers(userAnswers: UserAnswers): Option[Submission] =
+  private def collectUserAnswers(userAnswers: UserAnswers, resolvedDucr: Option[String]): Option[Submission] =
     for {
       mrn <- userAnswers.get(EnterMrnPage)
       discrepanciesExist <- collectDiscrepanciesExist(userAnswers)
       splitIndicator <- userAnswers.get(IsSplitExitPage)
-      goodsShipment <- collectGoodsShipment(userAnswers)
+      goodsShipment <- collectGoodsShipment(userAnswers, resolvedDucr)
     } yield Submission(None, ExportOperation(Standard, mrn, discrepanciesExist, splitIndicator), goodsShipment)
 
   private def buildXmlWithDeclaration(submission: Submission): String =

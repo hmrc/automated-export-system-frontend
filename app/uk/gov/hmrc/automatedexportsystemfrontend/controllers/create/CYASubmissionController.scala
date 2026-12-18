@@ -19,6 +19,10 @@ package uk.gov.hmrc.automatedexportsystemfrontend.controllers.create
 import play.api.i18n.{I18nSupport, Messages, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.*
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, UserAnswers}
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.{DiscrepancyConsignmentPage, DiscrepancyTransportMeansPage}
+import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyTransportEquipment
+import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
 import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.checkAnswers.Create.*
 import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.govuk.all.SummaryListViewModel
 import uk.gov.hmrc.automatedexportsystemfrontend.views.html.create.CYASubmissionView
@@ -92,7 +96,11 @@ class CYASubmissionController @Inject() (
   private def exportOperationRowsGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
     Seq(
       EnterMrnSummary.row(answers),
+      DucrYesNoSummary.row(answers),
       EnterDucrSummary.row(answers),
+      EoriConfirmationYesNoSummary.row(answers),
+      EnterEoriSummary.row(answers),
+      UniqueTraderReferenceSummary.row(answers),
       PartOfConsolidationSummary.row(answers),
       EnterMucrSummary.row(answers),
       IsSplitExitSummary.row(answers),

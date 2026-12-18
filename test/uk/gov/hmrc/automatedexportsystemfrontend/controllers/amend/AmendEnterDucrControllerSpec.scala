@@ -25,6 +25,7 @@ import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.routes as amendRoute
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.amend.AmendEnterDucrFormProvider
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{NormalMode, UserAnswers}
@@ -65,6 +66,7 @@ class AmendEnterDucrControllerSpec extends SpecBase with MockitoSugar {
         val body = contentAsString(result)
         body should include("automated-export-system-frontend")
         body should include("What is the Declaration Unique Consignment Reference (DUCR)?")
+        body should include("For example, 6GB123456781000ABC12345")
       }
     }
 
@@ -134,39 +136,42 @@ class AmendEnterDucrControllerSpec extends SpecBase with MockitoSugar {
         val body = contentAsString(result)
         body should include("automated-export-system-frontend")
         body should include("There is a problem")
+        body should include("Enter the DUCR")
       }
     }
 
-    // TODO readd when mongo set up
+    "must redirect to Journey Recovery for a GET if no existing data is found" in {
 
-    //    "must redirect to Journey Recovery for a GET if no existing data is found" in {
+      val application = applicationBuilder(userAnswers = None)
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .build()
 
-//      val application = applicationBuilder(userAnswers = None).build()
+      running(application) {
+        val request = FakeRequest(GET, enterDucrRoute)
 
-//      running(application) {
-//        val request = FakeRequest(GET, enterDucrRoute)
+        val result = route(application, request).value
 
-//        val result = route(application, request).value
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual problemRoute.JourneyRecoveryController.onPageLoad().url
+      }
+    }
 
-//        status(result) mustEqual SEE_OTHER
-//        redirectLocation(result).value mustEqual controllers.problem.routes.JourneyRecoveryController.onPageLoad().url
-//      }
-//    }
+    "must redirect to Journey Recovery for a POST if no existing data is found" in {
 
-//    "must redirect to Journey Recovery for a POST if no existing data is found" in {
+      val application = applicationBuilder(userAnswers = None)
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .build()
 
-//      val application = applicationBuilder(userAnswers = None).build()
+      running(application) {
+        val request =
+          FakeRequest(POST, enterDucrRoute)
+            .withFormUrlEncodedBody(("value", "answer"))
 
-//      running(application) {
-//        val request =
-//          FakeRequest(POST, enterDucrRoute)
-//            .withFormUrlEncodedBody(("value", "answer"))
+        val result = route(application, request).value
 
-//        val result = route(application, request).value
-
-//        status(result) mustEqual SEE_OTHER
-//        redirectLocation(result).value mustEqual controllers.problem.routes.JourneyRecoveryController.onPageLoad().url
-//      }
-//    }
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual problemRoute.JourneyRecoveryController.onPageLoad().url
+      }
+    }
   }
 }
