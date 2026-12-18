@@ -640,6 +640,13 @@ syncTechnicalError.tryAgain = Try again later.
 syncTechnicalError.notSaved = We have not saved your answers.
 syncTechnicalError.startAgain = When the service is available, you will have to start again.
 
+rejectedSubmission.title = Your IE507(a) has been rejected
+rejectedSubmission.heading = Your IE507(a) has been rejected
+rejectedSubmission.body = The Customs Declaration Service rejected your IE507(a) for MRN {0}.
+rejectedSubmission.list.heading = Reasons for rejection
+rejectedSubmission.submit = You'll need to submit a new IE507(a) to correct this.
+rejectedSubmission.link = Submit a new IE507(a) notification
+
 ducrYesNo.title = Do the goods have a Declaration Unique Consignment Reference (DUCR)?
 ducrYesNo.heading = Do the goods have a Declaration Unique Consignment Reference (DUCR)?
 ducrYesNo.hint = You can find the DUCR in the inventory record
