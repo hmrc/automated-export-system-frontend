@@ -62,27 +62,24 @@ class ViewSubmissionControllerSpec extends SpecBase {
 
   private val rejectedXml =
     """<Submission>
-        |  <submissionId>12345</submissionId>
-        |  <status>4</status>
-        |  <ExportOperation>
-        |    <type>1</type>
-        |    <MRN>mrn12345</MRN>
-        |    <discrepanciesExist>1</discrepanciesExist>
-        |    <splitIndicator>1</splitIndicator>
-        |  </ExportOperation>
-        |  <CustomsOfficeOfExitActual>
-        |    <referenceNumber>XI000142</referenceNumber>
-        |  </CustomsOfficeOfExitActual>
-        |  <GoodsShipment>
-        |    <Consignment>
-        |      <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
-        |      <LocationOfGoods>
-        |        <qualifierOfIdentification>q</qualifierOfIdentification>
-        |      </LocationOfGoods>
-        |    </Consignment>
-        |  </GoodsShipment>
-        |  <updatedAt>2026-08-11T00:00:00</updatedAt>
-        |</Submission>""".stripMargin
+      |  <submissionId>12345</submissionId>
+      |  <status>4</status>
+      |  <ExportOperation>
+      |    <type>1</type>
+      |    <MRN>mrn12345</MRN>
+      |    <discrepanciesExist>1</discrepanciesExist>
+      |    <splitIndicator>1</splitIndicator>
+      |  </ExportOperation>
+      |  <GoodsShipment>
+      |    <Consignment>
+      |      <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
+      |      <LocationOfGoods>
+      |        <goodsLocationCode>GBAUBELBELGVM</goodsLocationCode>
+      |      </LocationOfGoods>
+      |    </Consignment>
+      |  </GoodsShipment>
+      |  <updatedAt>2026-08-11T00:00:00</updatedAt>
+      |</Submission>""".stripMargin
 
   "ViewSubmissionController" - {
 
@@ -181,12 +178,20 @@ class ViewSubmissionControllerSpec extends SpecBase {
       }
     }
 
-    "must redirect to RejectedSubmission page when the submission does not exist" in {
+    "must redirect to RejectedSubmission page when the submission is rejected" in {
 
       val mockAuthConnector = mock[uk.gov.hmrc.auth.core.AuthConnector]
       val mockAutomatedExportSystemConnector = mock[AutomatedExportSystemConnector]
 
       val mockSessionRepository = mock[SessionRepository]
+      val mockCodeListService = mock[CodeListService]
+
+      when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(None))
+
+      when(mockCodeListService.getGoodsLocationDescription(eqTo[Option[String]](Some("GBAUBELBELGVM")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("Belfast GVMS Port")))
+
       val enrolmentIdentifier =
         uk.gov.hmrc.auth.core.EnrolmentIdentifier("EORINumber", "some-eori")
 
@@ -196,15 +201,20 @@ class ViewSubmissionControllerSpec extends SpecBase {
       when(mockAuthConnector.authorise[Option[Credentials] ~ Option[String] ~ Enrolments](any(), any())(any(), any()))
         .thenReturn(Future.successful(new ~(new ~(Some(Credentials(testAuthorityId, "government-gateway")), Some(testGroupId)), enrolments)))
 
+      val submission =
+        SingleSubmissionResponseParser.parse(scala.xml.XML.loadString(rejectedXml))
+
       when(mockAutomatedExportSystemConnector.getSingleSubmission(any[String])(any()))
-        .thenReturn(Future.successful(SingleSubmissionResponseParser.parse(scala.xml.XML.loadString(rejectedXml))))
+        .thenReturn(Future.successful(submission))
+
       when(mockSessionRepository.set(any())).thenReturn(Future.successful(true))
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
         .overrides(
           bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector),
           bind[AutomatedExportSystemConnector].toInstance(mockAutomatedExportSystemConnector),
-          bind[SessionRepository].toInstance(mockSessionRepository)
+          bind[SessionRepository].toInstance(mockSessionRepository),
+          bind[CodeListService].toInstance(mockCodeListService)
         )
         .build()
 

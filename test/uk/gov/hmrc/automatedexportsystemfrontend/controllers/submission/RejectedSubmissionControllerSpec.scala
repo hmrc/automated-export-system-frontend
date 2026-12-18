@@ -40,31 +40,28 @@ class RejectedSubmissionControllerSpec extends SpecBase {
       |  <submissionId>12345</submissionId>
       |  <status>4</status>
       |    <errors>
-      |    <error>
+      |      <error>
       |      <code>INVALID_SEQUENCE_NUMBER</code>
       |      <description>Invalid goods item number</description>
       |      <path>/Declaration/GoodsShipment/GoodsItem[3]</path>
-      |    </error>
-      |    <error>
+      |      </error>
+      |      <error>
       |      <code>WRONG_MRN</code>
       |      <description>MRN is incorrect</description>
       |      <originalValue>GB12</originalValue>
-      |    </error>
-      |  </errors>
+      |      </error>
+      |     </errors>
       |  <ExportOperation>
       |    <type>1</type>
       |    <MRN>mrn12345</MRN>
       |    <discrepanciesExist>1</discrepanciesExist>
       |    <splitIndicator>1</splitIndicator>
       |  </ExportOperation>
-      |  <CustomsOfficeOfExitActual>
-      |    <referenceNumber>XI000142</referenceNumber>
-      |  </CustomsOfficeOfExitActual>
       |  <GoodsShipment>
       |    <Consignment>
       |      <referenceNumberUCR>referenceNumberUcr</referenceNumberUCR>
       |      <LocationOfGoods>
-      |        <qualifierOfIdentification>q</qualifierOfIdentification>
+      |        <goodsLocationCode>GBAUBELBELGVM</goodsLocationCode>
       |      </LocationOfGoods>
       |    </Consignment>
       |  </GoodsShipment>
