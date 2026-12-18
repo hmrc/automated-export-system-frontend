@@ -20,24 +20,18 @@ import play.api.libs.json.{Json, OFormat, Writes}
 import uk.gov.hmrc.automatedexportsystemfrontend.models.IE507a.ExportOperationType
 import uk.gov.hmrc.automatedexportsystemfrontend.xml.{XmlOps, XmlWrites}
 
-case class Submission(
-  submissionId: Option[String],
-  exportOperation: ExportOperation,
-  CustomsOfficeOfExitActual: CustomsOfficeOfExitActual,
-  GoodsShipment: Option[GoodsShipment]
-)
+case class Submission(submissionId: Option[String], exportOperation: ExportOperation, GoodsShipment: GoodsShipment)
 
 object Submission {
   implicit val format: OFormat[Submission] = Json.format[Submission]
 
   implicit val xmlWrites: XmlWrites[Submission] =
-    XmlWrites.instance { s =>
+    XmlWrites.instance { submission =>
       XmlWrites.rootElem(
         "Submission",
-        XmlWrites.optElem("submissionId", s.submissionId),
-        s.exportOperation.toXml,
-        s.CustomsOfficeOfExitActual.toXml,
-        s.GoodsShipment.toXml
+        XmlWrites.optElem("submissionId", submission.submissionId),
+        submission.exportOperation.toXml,
+        submission.GoodsShipment.toXml
       )
     }
 }

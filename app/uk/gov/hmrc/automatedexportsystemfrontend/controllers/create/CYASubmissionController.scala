@@ -28,9 +28,14 @@ import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.govuk.all.SummaryLis
 import uk.gov.hmrc.automatedexportsystemfrontend.views.html.create.CYASubmissionView
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, UserAnswers}
+import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyTransportEquipment
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.{DiscrepancyConsignmentPage, DiscrepancyTransportMeansPage}
+import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.GoodsLocationCodePage
 
-import javax.inject.Inject
 import scala.concurrent.ExecutionContext
+import javax.inject.Inject
 
 class CYASubmissionController @Inject() (
   override val messagesApi: MessagesApi,
@@ -64,19 +69,28 @@ class CYASubmissionController @Inject() (
             .flatMap(_.countryOfRegistration)
         )
 
+      val goodsLocationDescription =
+        codeListService.getGoodsLocationDescription(userAnswers.get(GoodsLocationCodePage))
+
       transportModeDescription
         .zip(transportTypeDescription)
         .zip(nationalityDescription)
-        .map { case ((modeDescription, typeDescription), countryDescription) =>
+        .zip(goodsLocationDescription)
+        .map { case (((modeDescription, typeDescription), countryDescription), locationDescription) =>
           Ok(
             view(
               SummaryListViewModel(exportOperationRowsGenerator(userAnswers).flatten),
-              SummaryListViewModel(locationOfGoodsRowsGenerator(userAnswers).flatten),
-              SummaryListViewModel(customsOfficeExitRowGenerator(userAnswers).flatten),
-              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, modeDescription, typeDescription, countryDescription).flatten)
+              SummaryListViewModel(
+                GoodsLocationCodeSummary
+                  .row(userAnswers, locationDescription)
+                  .toSeq
+              ),
+              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, modeDescription, typeDescription, countryDescription).flatten),
+              SummaryListViewModel(DiscrepancyGoodsSummary.finalCYARows(userAnswers))
             )
           )
         }
+
     }
 
   private def exportOperationRowsGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
@@ -88,15 +102,10 @@ class CYASubmissionController @Inject() (
       EnterEoriSummary.row(answers),
       UniqueTraderReferenceSummary.row(answers),
       PartOfConsolidationSummary.row(answers),
+      EnterMucrSummary.row(answers),
       IsSplitExitSummary.row(answers),
       AnyDiscrepanciesSummary.row(answers)
     )
-
-  private def locationOfGoodsRowsGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
-    Seq(LocationTypeSummary.row(answers)) ++ LocationIdSummary.row(answers).toSeq.flatten.map(Some(_))
-
-  private def customsOfficeExitRowGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
-    Seq(OfficeOfExitSummary.row(answers))
 
   private def discrepancyRowsGenerator(
     answers: UserAnswers,
@@ -115,16 +124,10 @@ class CYASubmissionController @Inject() (
 
     Seq(DiscrepancyConsignmentSummary.row(answers, transportDescription)) ++
       transportEquipmentRows ++
-      // Seq(DiscrepancySealsSummary.row(answers)) ++ TODO: Add Seals summary once design is finalised
-      // Seq(DiscrepancyReferenceSummary.row(answers)) ++ TODO: Add goods reference once design is finalised
       DiscrepancyTransportMeansSummary
         .rows(answers, transportTypeDescription, nationalityDescription)
         .toSeq
         .flatten
         .map(Some(_))
-    // DiscrepancyTransportDocSummary.rows(answers).toSeq.flatten.map(Some(_)) ++ TODO: Temp comment out check with team
-    // DiscrepancyGoodsSummary.rows(answers).toSeq.flatten.map(Some(_)) TODO: Add goods item summary once design is finalised
   }
-  // DiscrepancyPackingSummary.rows(answers).toSeq.flatten.map(Some(_)) TODO: Add packing details once design is finalised
-
 }

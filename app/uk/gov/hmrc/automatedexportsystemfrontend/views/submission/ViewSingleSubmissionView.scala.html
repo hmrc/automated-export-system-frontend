@@ -29,7 +29,6 @@
     submissionStatus: SubmissionStatus,
     updatedAt: LocalDate,
     exportOperationList: SummaryList,
-    customOfficeOfExitList: SummaryList,
     consignment: Option[SummaryList],
     transportEquipmentList: Option[SummaryList],
     locationOfGoodsList: Option[SummaryList],
@@ -57,9 +56,6 @@
         @govukSummaryList(consignment.get)
     }
 
-
-    <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.customsOfficeExit")</h2>
-    @govukSummaryList(customOfficeOfExitList)
 
     <h2 class="govuk-heading-m">@messages("viewSingleSubmission.carrier.subheading")</h2>
 

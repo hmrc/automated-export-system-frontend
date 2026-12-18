@@ -20,7 +20,12 @@ import play.api.Logger
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, Call, MessagesControllerComponents}
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{
+  AesAuthRequestActionBuilder,
+  AesDataRequiredAction,
+  AesDataRetrievalAction,
+  LoopingFilter
+}
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.create.DiscrepancyTransportFormProvider
@@ -43,6 +48,7 @@ class DiscrepancyTransportController @Inject() (
   getData: AesDataRetrievalAction,
   requireData: AesDataRequiredAction,
   formProvider: DiscrepancyTransportFormProvider,
+  loopingFilter: LoopingFilter,
   val controllerComponents: MessagesControllerComponents,
   view: DiscrepancyTransportView
 )(implicit ec: ExecutionContext)
@@ -53,7 +59,7 @@ class DiscrepancyTransportController @Inject() (
   val form: Form[ContainerDetails] = formProvider()
 
   def onPageLoad(transportEquipmentIndex: Int, mode: Mode): Action[AnyContent] =
-    (actionBuilder andThen getData andThen requireData) { implicit request =>
+    (actionBuilder andThen getData andThen requireData andThen loopingFilter) { implicit request =>
 
       val userAnswers: UserAnswers =
         request.userAnswers
@@ -82,7 +88,7 @@ class DiscrepancyTransportController @Inject() (
     }
 
   def onSubmit(transportEquipmentIndex: Int, mode: Mode): Action[AnyContent] =
-    (actionBuilder andThen getData andThen requireData).async { implicit request =>
+    (actionBuilder andThen getData andThen requireData andThen loopingFilter).async { implicit request =>
       val userAnswers: UserAnswers =
         request.userAnswers
 

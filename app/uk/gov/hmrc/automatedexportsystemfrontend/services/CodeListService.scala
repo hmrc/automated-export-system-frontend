@@ -84,6 +84,21 @@ class CodeListService @Inject() (connector: CodeListConnector)(using ec: Executi
 
     entries
   }
+
+  def getGoodsLocations()(using HeaderCarrier): Future[Seq[CodeListEntry]] =
+    connector.getGoodsLocations().map { entries =>
+      validateEntries(entries, "GoodsLocation")
+    }
+
+  def getGoodsLocationDescription(code: Option[String])(using HeaderCarrier): Future[Option[String]] =
+    code match {
+      case Some(value) =>
+        getGoodsLocations().map { entries =>
+          CodeListService.description(value, entries)
+        }
+      case None =>
+        Future.successful(None)
+    }
 }
 
 object CodeListService {
@@ -97,6 +112,11 @@ object CodeListService {
     entries.find(_.key == code).map(_.value)
 
   def nationalitySelectItems(entries: Seq[CodeListEntry], defaultOption: String): Seq[SelectItem] =
+    SelectItem(text = defaultOption, value = Some("")) +: entries.map { entry =>
+      SelectItem(text = s"${entry.value} (${entry.key})", value = Some(entry.key))
+    }
+
+  def goodsLocationSelectItems(entries: Seq[CodeListEntry], defaultOption: String): Seq[SelectItem] =
     SelectItem(text = defaultOption, value = Some("")) +: entries.map { entry =>
       SelectItem(text = s"${entry.value} (${entry.key})", value = Some(entry.key))
     }

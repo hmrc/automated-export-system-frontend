@@ -93,21 +93,26 @@ class AutomatedExportSystemConnectorSpec extends SpecBase with WireMockHelper {
               aResponse()
                 .withStatus(OK)
                 .withBody("""
-                    |<Submission>
-                    |  <submissionId>test-submission-id</submissionId>
-                    |  <status>1</status>
-                    |  <ExportOperation>
-                    |    <type>1</type>
-                    |    <MRN>26GB0000X6524786A9</MRN>
-                    |    <discrepanciesExist>0</discrepanciesExist>
-                    |    <splitIndicator>0</splitIndicator>
-                    |  </ExportOperation>
-                    |  <CustomsOfficeOfExitActual>
-                    |    <referenceNumber>XI000142</referenceNumber>
-                    |  </CustomsOfficeOfExitActual>
-                    |  <updatedAt>2026-08-03T00:00:00</updatedAt>
-                    |</Submission>
-                    |""".stripMargin)
+                            |<Submission>
+                            |  <submissionId>test-submission-id</submissionId>
+                            |  <status>1</status>
+                            |  <ExportOperation>
+                            |    <type>1</type>
+                            |    <MRN>26GB0000X6524786A9</MRN>
+                            |    <discrepanciesExist>0</discrepanciesExist>
+                            |    <splitIndicator>0</splitIndicator>
+                            |  </ExportOperation>
+                            |  <GoodsShipment>
+                            |    <Consignment>
+                            |      <referenceNumberUCR>5GB123456789012-TEST</referenceNumberUCR>
+                            |      <LocationOfGoods>
+                            |        <goodsLocationCode>GBAUBELBELGVM</goodsLocationCode>
+                            |      </LocationOfGoods>
+                            |    </Consignment>
+                            |  </GoodsShipment>
+                            |  <updatedAt>2026-08-03T00:00:00</updatedAt>
+                            |</Submission>
+                            |""".stripMargin)
             )
         )
 
@@ -121,8 +126,11 @@ class AutomatedExportSystemConnectorSpec extends SpecBase with WireMockHelper {
         result.exportOperation.mrn shouldBe "26GB0000X6524786A9"
         result.exportOperation.discrepanciesExist shouldBe 0
         result.exportOperation.splitIndicator shouldBe 0
-        result.customsOfficeOfExitActual.referenceNumber shouldBe "XI000142"
-        result.goodsShipment shouldBe None
+        result.goodsShipment.consignment.referenceNumberUCR shouldBe
+          "5GB123456789012-TEST"
+
+        result.goodsShipment.consignment.locationOfGoods.goodsLocationCode shouldBe
+          "GBAUBELBELGVM"
       }
     }
 

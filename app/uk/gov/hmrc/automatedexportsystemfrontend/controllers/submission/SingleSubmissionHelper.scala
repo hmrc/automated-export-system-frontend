@@ -27,8 +27,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.checkAnswers.Amend.{
   AmendDiscrepancyTransportDocSummary,
   AmendDiscrepancyTransportMeansSummary,
   AmendDiscrepancyTransportSummary,
-  AmendLocationIdSummary,
-  AmendLocationTypeSummary,
+  AmendEnterMucrSummary,
   AmendPartOfConsolidationSummary
 }
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
@@ -44,8 +43,8 @@ class SingleSubmissionHelper {
     implicit messages: Messages
   ): Option[SummaryListRow] =
     referenceNumber match {
-      case Some(mucr) => AmendPartOfConsolidationSummary.row(Some(mucr), submissionId, withChangeLink)
-      case _          => AmendPartOfConsolidationSummary.row(None, submissionId, withChangeLink)
+      case Some(mucr) => AmendEnterMucrSummary.row(mucr, submissionId, withChangeLink)
+      case _          => None
     }
 
   def containerIdHandler(containerId: Option[String], submissionId: String, withChangeLink: Boolean)(
@@ -87,28 +86,6 @@ class SingleSubmissionHelper {
         case Some(value) => AmendDiscrepancyTransportSummary.numberOfSealsRow(value, submissionId, withChangeLink)
         case _           => None
       })
-    }
-
-  def authorisationNumberHandler(authorisationNumber: Option[String], submissionId: String, withChangeLink: Boolean)(
-    implicit messages: Messages
-  ): Option[SummaryListRow] =
-    authorisationNumber match {
-      case Some(number) => AmendLocationIdSummary.authNumberRow(number, submissionId, withChangeLink)
-      case _            => None
-    }
-
-  def additionalIdHandler(additionalId: Option[String], submissionId: String, withChangeLink: Boolean)(
-    implicit messages: Messages
-  ): Option[SummaryListRow] =
-    additionalId match {
-      case Some(number) => AmendLocationIdSummary.additionalIdRow(number, submissionId, withChangeLink)
-      case _            => None
-    }
-
-  def unloHandler(unlo: Option[String], submissionId: String, withChangeLink: Boolean)(implicit messages: Messages): Option[SummaryListRow] =
-    unlo match {
-      case Some(code) => AmendLocationIdSummary.unloRow(code, submissionId, withChangeLink)
-      case _          => None
     }
 
   def transportTypeHandler(borderType: Option[String], submissionId: String, withChangeLink: Boolean, transportTypeDescription: Option[String])(

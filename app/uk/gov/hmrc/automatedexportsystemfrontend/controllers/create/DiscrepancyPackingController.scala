@@ -19,7 +19,12 @@ package uk.gov.hmrc.automatedexportsystemfrontend.controllers.create
 import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{
+  AesAuthRequestActionBuilder,
+  AesDataRequiredAction,
+  AesDataRetrievalAction,
+  LoopingFilter
+}
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import play.api.Logger
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.create.DiscrepancyPackingFormProvider
@@ -42,6 +47,7 @@ class DiscrepancyPackingController @Inject() (
   getData: AesDataRetrievalAction,
   requireData: AesDataRequiredAction,
   formProvider: DiscrepancyPackingFormProvider,
+  loopingFilter: LoopingFilter,
   val controllerComponents: MessagesControllerComponents,
   view: DiscrepancyPackingView
 )(implicit ec: ExecutionContext)
@@ -52,7 +58,7 @@ class DiscrepancyPackingController @Inject() (
   val form: Form[PackingDetails] = formProvider()
 
   def onPageLoad(goodsItemIndex: Int, packagingDetailIndex: Int, mode: Mode): Action[AnyContent] =
-    (actionBuilder andThen getData andThen requireData) { implicit request =>
+    (actionBuilder andThen getData andThen requireData andThen loopingFilter) { implicit request =>
       val userAnswers: UserAnswers = request.userAnswers
       val nextIndex: Int = DiscrepancyPacking(goodsItemIndex).nextIndex(userAnswers)
 
@@ -75,7 +81,7 @@ class DiscrepancyPackingController @Inject() (
     }
 
   def onSubmit(goodsItemIndex: Int, packagingDetailIndex: Int, mode: Mode): Action[AnyContent] =
-    (actionBuilder andThen getData andThen requireData).async { implicit request =>
+    (actionBuilder andThen getData andThen requireData andThen loopingFilter).async { implicit request =>
       val userAnswers: UserAnswers = request.userAnswers
       val nextIndex: Int = DiscrepancyPacking(goodsItemIndex).nextIndex(userAnswers)
 

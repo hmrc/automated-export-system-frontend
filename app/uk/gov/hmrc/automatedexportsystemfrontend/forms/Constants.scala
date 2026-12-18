@@ -84,4 +84,6 @@ object Constants {
   lazy val numberOfPackagesMaxValue = 99999999
 
   val pageSize = 25
+
+  val maxRowsInFinalCYA: Int = 10
 }

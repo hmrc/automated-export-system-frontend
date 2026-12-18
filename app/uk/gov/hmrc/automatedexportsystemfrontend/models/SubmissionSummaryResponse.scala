@@ -23,7 +23,6 @@ case class SubmissionSummaryResponse(
   submissionId: UUID,
   mrn: String,
   ducr: Option[String],
-  officeOfExitCode: String,
   updatedAt: LocalDateTime,
   status: Int,
   metadata: Option[SingleSubmissionMetadata] = None

@@ -22,15 +22,12 @@ case class SingleSubmissionResponse(
   submissionId: String,
   status: Int,
   exportOperation: SingleSubmissionExportOperation,
-  customsOfficeOfExitActual: SingleSubmissionCustomsOfficeOfExitActual,
-  goodsShipment: Option[SingleSubmissionGoodsShipment],
+  goodsShipment: SingleSubmissionGoodsShipment,
   updatedAt: LocalDateTime,
   metadata: Option[SingleSubmissionMetadata]
 )
 
 case class SingleSubmissionExportOperation(exportOperationType: String, mrn: String, discrepanciesExist: Int, splitIndicator: Int)
-
-case class SingleSubmissionCustomsOfficeOfExitActual(referenceNumber: String)
 
 case class SingleSubmissionGoodsShipment(consignment: SingleSubmissionConsignment, goodsItems: Option[Seq[SingleSubmissionGoodsItem]])
 
@@ -56,13 +53,7 @@ case class SingleSubmissionSeal(sequenceNumber: Option[Int], identifier: Option[
 
 case class SingleSubmissionGoodsReference(sequenceNumber: Option[Int], declarationGoodsItemNumber: Option[Int])
 
-case class SingleSubmissionLocationOfGoods(
-  typeOfLocation: String,
-  qualifierOfIdentification: String,
-  authorisationNumber: Option[String],
-  additionalIdentifier: Option[String],
-  UNLocode: Option[String]
-)
+case class SingleSubmissionLocationOfGoods(goodsLocationCode: String)
 
 case class SingleSubmissionActiveBorderTransportMeans(
   typeOfIdentification: Option[String],

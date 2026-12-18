@@ -44,6 +44,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.{
 }
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
 import uk.gov.hmrc.http.UpstreamErrorResponse
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 
 import java.time.{Year, ZoneOffset}
 import scala.concurrent.Future
@@ -243,7 +244,7 @@ class SubmissionControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    "redirect to journey recovery when connector submission fails and should clean up user answers" in {
+    "redirect to the synchronous technical error page when connector submission fails and should clean up user answers" in {
 
       when(mockSubmissionDataService.buildStandardSubmission(any(), any()))
         .thenReturn(Some("<xml/>"))
@@ -270,7 +271,7 @@ class SubmissionControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) shouldBe SEE_OTHER
         redirectLocation(result).value shouldBe
-          uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes.JourneyRecoveryController.onPageLoad().url
+          uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes.SyncTechnicalErrorController.onPageLoad().url
 
         verify(mockSessionRepository).set(any())
       }

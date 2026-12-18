@@ -28,11 +28,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as p
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes as submissionRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.routes as mainRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{
-  SingleSubmissionCustomsOfficeOfExitActual,
-  SingleSubmissionExportOperation,
-  SingleSubmissionResponse
-}
+import uk.gov.hmrc.automatedexportsystemfrontend.helpers.TestFixture
 import uk.gov.hmrc.http.{SessionKeys, UpstreamErrorResponse}
 
 import java.time.LocalDateTime
@@ -43,15 +39,8 @@ class AmendSubmissionConfirmationControllerSpec extends SpecBase {
   private val submissionId = "submissionId"
   private val mrn = "24GB12345678901234"
 
-  private val submission = SingleSubmissionResponse(
-    submissionId = submissionId,
-    status = 1,
-    exportOperation = SingleSubmissionExportOperation("1", mrn, 0, 0),
-    customsOfficeOfExitActual = SingleSubmissionCustomsOfficeOfExitActual("GB000051"),
-    goodsShipment = None,
-    updatedAt = LocalDateTime.of(2026, 10, 12, 10, 30),
-    metadata = None
-  )
+  private val submission =
+    TestFixture.singleSubmission(submissionId, mrn).copy(updatedAt = LocalDateTime.of(2026, 10, 12, 10, 30))
 
   "AmendSubmissionConfirmationController" - {
 

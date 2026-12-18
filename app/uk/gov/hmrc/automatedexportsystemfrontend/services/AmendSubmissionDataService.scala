@@ -19,8 +19,8 @@ package uk.gov.hmrc.automatedexportsystemfrontend.services
 import com.google.inject.Inject
 import play.api.Logging
 import uk.gov.hmrc.automatedexportsystemfrontend.models.IE507a.*
-import uk.gov.hmrc.automatedexportsystemfrontend.models.IE507a.ExportOperationType.{Amend, Standard}
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{LocationQualifier, ModeOfTransportAtBorder, UserAnswers}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.IE507a.ExportOperationType.Amend
+import uk.gov.hmrc.automatedexportsystemfrontend.models.UserAnswers
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.*
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyPacking
@@ -43,13 +43,8 @@ class AmendSubmissionDataService @Inject() extends Logging {
       mrn <- userAnswers.get(AmendEnterMrnPage(submissionId))
       discrepanciesExist <- userAnswers.get(AmendAnyDiscrepanciesPage(submissionId))
       splitIndicator <- userAnswers.get(AmendIsSplitExitPage(submissionId))
-      referenceNumber <- userAnswers.get(AmendOfficeOfExitPage(submissionId))
-    } yield Submission(
-      Some(submissionId),
-      ExportOperation(Amend, mrn, discrepanciesExist, splitIndicator),
-      CustomsOfficeOfExitActual(referenceNumber.toString),
-      collectAmendGoodsShipment(userAnswers, submissionId)
-    )
+      goodsShipment <- collectAmendGoodsShipment(userAnswers, submissionId)
+    } yield Submission(Some(submissionId), ExportOperation(Amend, mrn, discrepanciesExist, splitIndicator), goodsShipment)
 
   private def collectAmendGoodsShipment(userAnswers: UserAnswers, submissionId: String): Option[GoodsShipment] =
     for {
@@ -60,7 +55,7 @@ class AmendSubmissionDataService @Inject() extends Logging {
         userAnswers.get(AmendDiscrepancyConsignmentPage(submissionId)).map(TransportMode.apply)
 
       val mucr =
-        userAnswers.get(AmendPartOfConsolidationPage(submissionId)).flatMap(_.mucr)
+        userAnswers.get(AmendEnterMucrPage(submissionId))
 
       val seals = collectAmendSeals(userAnswers, submissionId)
       val goodsReference = collectAmendGoodsReference(userAnswers, submissionId)
@@ -97,22 +92,9 @@ class AmendSubmissionDataService @Inject() extends Logging {
     }
 
   private def collectAmendGoodsLocation(userAnswers: UserAnswers, submissionId: String): Option[LocationOfGoods] =
-    for {
-      locationType <- userAnswers.get(AmendLocationTypePage(submissionId))
-      typeOfLocation = TypeOfLocation.fromUserAnswers(locationType)
-      locationDetails <- userAnswers.get(AmendLocationIdPage(submissionId))
-    } yield LocationOfGoods(
-      typeOfLocation,
-      locationDetails.locationType match {
-        case LocationQualifier.UnLocode =>
-          QualifierOfTheIdentification.UnLocode
-        case LocationQualifier.AuthorisationNumber =>
-          QualifierOfTheIdentification.AuthorisationNumber
-      },
-      locationDetails.authorisationReferenceNumber,
-      locationDetails.locationAdditionalIdentifier,
-      locationDetails.unlocode
-    )
+    userAnswers
+      .get(AmendGoodsLocationCodePage(submissionId))
+      .map(LocationOfGoods.apply)
 
   private def collectAmendActiveBorderTransportMeans(userAnswers: UserAnswers, submissionId: String): Option[ActiveBorderTransportMeans] =
     userAnswers.get(AmendDiscrepancyTransportMeansPage(submissionId)).map { transport =>
