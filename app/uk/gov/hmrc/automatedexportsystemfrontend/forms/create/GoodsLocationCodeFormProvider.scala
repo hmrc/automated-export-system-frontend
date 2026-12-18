@@ -28,8 +28,8 @@ class GoodsLocationCodeFormProvider @Inject() extends Mappings {
     val validCodes = entries.map(_.key).toSet
 
     Form(
-      "value" -> text("goodsLocation.error.required")
-        .verifying("goodsLocation.error.invalid", validCodes.contains)
+      "value" -> text("goodsLocationCode.error.required")
+        .verifying("goodsLocationCode.error.invalid", validCodes.contains)
     )
   }
 }
