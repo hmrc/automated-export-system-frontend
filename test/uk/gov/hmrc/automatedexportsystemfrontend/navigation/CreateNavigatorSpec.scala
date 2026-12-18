@@ -16,6 +16,7 @@
 
 package uk.gov.hmrc.automatedexportsystemfrontend.navigation
 
+import org.mockito.Mockito.when
 import uk.gov.hmrc.automatedexportsystemfrontend.config.FrontendAppConfig
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
@@ -24,19 +25,19 @@ import uk.gov.hmrc.automatedexportsystemfrontend.models.*
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.CreateNavigator
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.Page
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
-import org.mockito.Mockito.when
+import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyGoods
 
 class CreateNavigatorSpec extends SpecBase {
+
+  val navigator = navigatorWith(true)
+  val parentIndex: Int = 1
+  val index = 1
 
   private def navigatorWith(enabled: Boolean): CreateNavigator = {
     val appConfig = mock[FrontendAppConfig]
     when(appConfig.loopingEnabled).thenReturn(enabled)
     new CreateNavigator(appConfig)
   }
-
-  val navigator = navigatorWith(true)
-  val parentIndex: Int = 1
-  val index = 1
 
   "CreateNavigator" - {
 
@@ -214,37 +215,38 @@ class CreateNavigatorSpec extends SpecBase {
       }
 
       "navigate from DiscrepancyGoodsPage" - {
-        "to DiscrepancyPacking when there is a good item when looping is enabled" in {
+        "to Packing when there is a good item and looping is enabled" in {
           val userAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("declarationUniqueConsignmentReference"), "newGrossMass", "newNetMass"))
+            .set(DiscrepancyGoodsPage(1), GoodsDetails(1, Some("5GB0000000-1")))
             .success
             .value
           navigator.nextPage(DiscrepancyGoodsPage(1), NormalMode, userAnswers) shouldBe
             createRoute.DiscrepancyPackingController.onPageLoad(1, 1, NormalMode)
         }
 
-        "to Goods CYA when there is a good item when looping is disabled" in {
+        "to Goods Measure when there is a good item when looping is disabled" in {
           val userAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("declarationUniqueConsignmentReference"), "newGrossMass", "newNetMass"))
+            .set(DiscrepancyGoodsPage(1), GoodsDetails(1, Some("5GB0000000-1")))
             .success
             .value
           navigatorWith(false).nextPage(DiscrepancyGoodsPage(1), NormalMode, userAnswers) shouldBe
-            createRoute.GoodsItemCYAController.onPageLoad(1, NormalMode)
+            createRoute.DiscrepancyGoodsMeasureController.onPageLoad(1, NormalMode)
         }
 
         "to Final CYA when there is no goods item" in {
           navigator.nextPage(DiscrepancyGoodsPage(1), NormalMode, emptyUserAnswers) shouldBe
             createRoute.CYASubmissionController.onPageLoad()
+          createRoute.DiscrepancyGoodsMeasureController.onPageLoad(1, NormalMode)
         }
-
-        "to AddAnotherGoodsItem when DiscrepancyGoodsPage is not answered and there are existing good items" in {
-          val userAnswers: UserAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
-            .flatMap(_.set(DiscrepancyGoodsPage(2), WhatHasChangedDetails(Some(2), Some("5GB000000000000-123452"), "20", "10")))
+      }
+      "navigate from DiscrepancyGoodsMeasurePage" - {
+        "to CYA when there is a good item" in {
+          val userAnswers = emptyUserAnswers
+            .set(DiscrepancyGoods, List(GoodsItemEntry(GoodsDetails(1, Some("5GB0000000-1")), GoodsMeasure("1", "1"))))
             .success
             .value
-          navigator.nextPage(DiscrepancyGoodsPage(3), NormalMode, userAnswers) shouldBe
-            createRoute.AddAnotherGoodsItemController.onPageLoad(None, NormalMode)
+          navigator.nextPage(DiscrepancyGoodsMeasurePage(1), NormalMode, userAnswers) shouldBe
+            createRoute.GoodsItemCYAController.onPageLoad(1, NormalMode)
         }
       }
 
@@ -260,8 +262,13 @@ class CreateNavigatorSpec extends SpecBase {
 
         "to AddAnotherGoodsItem when DiscrepancyPackingPage is not answered" in {
           val userAnswers: UserAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
-            .flatMap(_.set(DiscrepancyGoodsPage(2), WhatHasChangedDetails(Some(2), Some("5GB000000000000-123452"), "20", "10")))
+            .set(
+              DiscrepancyGoods,
+              List(
+                GoodsItemEntry(GoodsDetails(1, Some("5GB0000000-1")), GoodsMeasure("1", "1")),
+                GoodsItemEntry(GoodsDetails(2, Some("5GB0000000-2")), GoodsMeasure("2", "2"))
+              )
+            )
             .success
             .value
           navigator.nextPage(DiscrepancyPackingPage(2, 1), NormalMode, userAnswers) shouldBe
@@ -270,8 +277,7 @@ class CreateNavigatorSpec extends SpecBase {
 
         "to AddAnotherPackaging when current DiscrepancyPackingPage is not answered and there are existing packing details" in {
           val userAnswers: UserAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
-            .flatMap(_.set(DiscrepancyPackingPage(1, 1), PackingDetails(Some("packagingCode"), Some(1), Some("shippingMarks"))))
+            .set(DiscrepancyPackingPage(1, 1), PackingDetails(Some("packagingCode"), Some(1), Some("shippingMarks")))
             .success
             .value
           navigator.nextPage(DiscrepancyPackingPage(1, 2), NormalMode, userAnswers) shouldBe
@@ -279,7 +285,6 @@ class CreateNavigatorSpec extends SpecBase {
         }
       }
     }
-
     "in Check mode" - {
       "navigate from EnterMrnPage" - {
         "to CYASubmissionPage" in {
@@ -509,7 +514,7 @@ class CreateNavigatorSpec extends SpecBase {
 
         "to CYASubmissionPage when DiscrepancyGoodsPage is answered when looping is disabled" in {
           val userAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
+            .set(DiscrepancyGoodsPage(1), GoodsDetails(1, Some("5GB0000000-1")))
             .success
             .value
           navigatorWith(false).nextPage(DiscrepancyTransportMeansPage, CheckMode, userAnswers) shouldBe
@@ -545,38 +550,38 @@ class CreateNavigatorSpec extends SpecBase {
 
       "navigate from DiscrepancyGoodsPage" - {
 
-        "to CYASubmissionPage when DiscrepancyGoodsPage is unanswered" in {
+        "to CYASubmissionPage when DiscrepancyGoodsPage is unanswered and looping is enabled" in {
           navigator.nextPage(DiscrepancyGoodsPage(1), CheckMode, emptyUserAnswers) shouldBe
             createRoute.CYASubmissionController.onPageLoad()
         }
 
-        "to AddAnotherGoodsItem when DiscrepancyGoodsPage is not answered and there are existing good items" in {
-          val userAnswers: UserAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
-            .flatMap(_.set(DiscrepancyGoodsPage(2), WhatHasChangedDetails(Some(2), Some("5GB000000000000-123452"), "20", "10")))
-            .success
-            .value
-          navigator.nextPage(DiscrepancyGoodsPage(3), CheckMode, userAnswers) shouldBe
-            createRoute.AddAnotherGoodsItemController.onPageLoad(None, CheckMode)
+        "to CYASubmissionPage when DiscrepancyGoodsPage is unanswered and looping is disabled" in {
+          navigatorWith(false).nextPage(DiscrepancyGoodsPage(1), CheckMode, emptyUserAnswers) shouldBe
+            createRoute.CYASubmissionController.onPageLoad()
         }
 
         "to DiscrepancyPacking when there is a good item when looping is enabled" in {
           val userAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("declarationUniqueConsignmentReference"), "newGrossMass", "newNetMass"))
+            .set(DiscrepancyGoodsPage(1), GoodsDetails(1, Some("5GB0000000-1")))
             .success
             .value
           navigator.nextPage(DiscrepancyGoodsPage(1), CheckMode, userAnswers) shouldBe
             createRoute.DiscrepancyPackingController.onPageLoad(1, 1, CheckMode)
         }
 
-        "to GoodsItemCYA when DiscrepancyGoodsPage is answered and looping is disabled" in {
+      }
+
+      "navigate from DiscrepancyGoodsMeasurePage" - {
+        "to CYASubmissionPage when GoodsMeasure is answered" in {
           val userAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
+            .set(DiscrepancyGoodsPage(1), GoodsDetails(1, Some("5GB0000000-1")))
+            .flatMap(_.set(DiscrepancyGoodsMeasurePage(1), GoodsMeasure("1", "1")))
             .success
             .value
-          navigatorWith(false).nextPage(DiscrepancyGoodsPage(1), CheckMode, userAnswers) shouldBe
-            createRoute.GoodsItemCYAController.onPageLoad(1, CheckMode)
+          navigator.nextPage(DiscrepancyGoodsMeasurePage(1), CheckMode, userAnswers) shouldBe
+            createRoute.CYASubmissionController.onPageLoad()
         }
+
       }
 
       "navigate from DiscrepancyPackingPage" - {

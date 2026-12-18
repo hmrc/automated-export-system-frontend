@@ -17,7 +17,7 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.models
 
 import play.api.libs.json.*
-
+//TODO: When Amend feature is implemented this model needs to be replaced by GoodsDetails and GoodsMeasure, leaving it in for amend code to compile
 case class WhatHasChangedDetails(
   declarationGoodsItemNumber: Option[Int],
   declarationUniqueConsignmentReference: Option[String],

@@ -17,12 +17,12 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.pages.create
 
 import play.api.libs.json.JsPath
-import uk.gov.hmrc.automatedexportsystemfrontend.models.WhatHasChangedDetails
+import uk.gov.hmrc.automatedexportsystemfrontend.models.GoodsDetails
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.QuestionPage
 
-case class DiscrepancyGoodsPage(goodsItemIndex: Int) extends QuestionPage[WhatHasChangedDetails] {
+case class DiscrepancyGoodsPage(goodsItemIndex: Int) extends QuestionPage[GoodsDetails] {
 
-  override def path: JsPath = JsPath \ "standard" \ toString \ (goodsItemIndex - 1)
+  override def path: JsPath = JsPath \ "standard" \ "discrepancyGoods" \ (goodsItemIndex - 1) \ toString
 
-  override def toString: String = "discrepancyGoods"
+  override def toString: String = "details"
 }

@@ -84,16 +84,6 @@ trait ModelGenerators {
       } yield PackingDetails(Some(packagingCode), Some(numberOfPackages), Some(shippingMarks))
     }
 
-  given arbitraryDiscrepancyGoods: Arbitrary[WhatHasChangedDetails] =
-    Arbitrary {
-      for {
-        goodsItemNumber <- arbitrary[Option[Int]]
-        declarationUniqueConsignmentReference <- arbitrary[Option[String]]
-        newGrossMass <- arbitrary[String]
-        newNetMass <- arbitrary[String]
-      } yield WhatHasChangedDetails(goodsItemNumber, declarationUniqueConsignmentReference, newGrossMass, newNetMass)
-    }
-
   given arbitraryDocumentDetails: Arbitrary[DocumentDetails] =
     Arbitrary {
       for {

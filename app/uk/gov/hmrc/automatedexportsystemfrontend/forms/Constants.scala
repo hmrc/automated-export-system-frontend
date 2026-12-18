@@ -22,6 +22,7 @@ object Constants {
   lazy val mrnRegex = "^([2][4-9]|[3-9][0-9])[A-Z]{2}[A-Z0-9]{12}[A-E][0-9]$"
 
   // UK_DUCRType pattern
+  lazy val ducrMinLength = 8
   lazy val ducrMaxLength = 35
   lazy val ducrRegex =
     "^[0-9][A-Z][A-Z][0-9A-Z\\(\\)\\-/]{6,32}|GB/[0-9A-Z]{3,4}-[0-9A-Z]{5,28}|GB/[0-9A-Z]{9,12}-[0-9A-Z]{1,23}|A:[0-9A-Z]{3}[0-9]{8}|C:[A-Z]{3}[0-9A-Z]{3,30}$"
@@ -41,7 +42,7 @@ object Constants {
   lazy val discrepancyReferenceNumberMaxLength = 5
   lazy val discrepancyReferenceNumberRegex = "^[1-9][0-9]{0,4}$"
 
-  lazy val goodsItemNumberMaxValue = 9999
+  lazy val goodsItemNumberMaxValue = 999
 //  lazy val goodsItemNumberRegex = "^[A-Za-z0-9]{1,35}$"
 
   lazy val shippingMarksMaxLength = 512
@@ -63,6 +64,7 @@ object Constants {
 
   lazy val grossMassRegex = "^(0|[1-9]\\d*)(\\.\\d{1,6})?$"
   lazy val netMassRegex = "^(0|[1-9]\\d*)(\\.\\d{1,6})?$"
+  lazy val massDigitsRegex = "^(?!(?:\\D*\\d){17}).+$"
 
   lazy val identificationNumberRegex = "^\\P{Z}(.{0,33}\\P{Z})?$"
 

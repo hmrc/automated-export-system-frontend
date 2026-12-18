@@ -30,10 +30,11 @@ import uk.gov.hmrc.automatedexportsystemfrontend.helpers.TestFixture.{testAuthor
 import uk.gov.hmrc.automatedexportsystemfrontend.models.LocationQualifier.AuthorisationNumber
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{
   ContainerDetails,
+  GoodsDetails,
+  GoodsMeasure,
   LocationDetails,
   PartOfConsolidationAnswer,
-  TransportAcrossBorderDetails,
-  WhatHasChangedDetails
+  TransportAcrossBorderDetails
 }
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
@@ -149,7 +150,9 @@ class CYASubmissionControllerSpec extends SpecBase {
         .get
         .set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("10"), Some("transportIdNumber"), Some("GB")))
         .get
-        .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1234), Some("2GB647298735290-S569"), "20", "10"))
+        .set(DiscrepancyGoodsPage(1), GoodsDetails(123, Some("2GB647298735290-S569")))
+        .get
+        .set(DiscrepancyGoodsMeasurePage(1), GoodsMeasure("123", "100"))
         .get
 
       val application = applicationBuilder(userAnswers = Some(userAnswers))
@@ -188,7 +191,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("United Kingdom")
         body should include("Goods items")
         body should include("Goods item 1")
-        body should include("1234")
+        body should include("123")
       }
     }
 
