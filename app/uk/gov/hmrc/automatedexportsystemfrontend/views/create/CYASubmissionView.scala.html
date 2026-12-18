@@ -25,7 +25,6 @@
 @(
     exportOperationList: SummaryList,
     locationOfGoodsList: SummaryList,
-    customsOfficeExitList: SummaryList,
     discrepancyDetailsList: SummaryList,
     goodsItemsList: SummaryList
     )(implicit request: Request[_], messages: Messages)
@@ -40,10 +39,6 @@
     <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.locationOfGoods")</h2>
 
     @govukSummaryList(locationOfGoodsList)
-
-    <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.customsOfficeExit")</h2>
-
-    @govukSummaryList(customsOfficeExitList)
 
     @if(discrepancyDetailsList.rows.nonEmpty) {
         <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.discrepancyDetails")</h2>

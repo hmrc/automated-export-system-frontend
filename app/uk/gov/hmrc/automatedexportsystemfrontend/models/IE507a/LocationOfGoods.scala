@@ -17,27 +17,14 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.models.IE507a
 
 import play.api.libs.json.{Format, Json}
-import uk.gov.hmrc.automatedexportsystemfrontend.xml.{XmlOps, XmlWrites}
+import uk.gov.hmrc.automatedexportsystemfrontend.xml.XmlWrites
 
-case class LocationOfGoods(
-  typeOfLocation: TypeOfLocation,
-  qualifierOfIdentification: QualifierOfTheIdentification,
-  authorisationNumber: Option[String],
-  additionalIdentifier: Option[String],
-  UNLocode: Option[String]
-)
+case class LocationOfGoods(goodsLocationCode: String)
 
 object LocationOfGoods {
   given format: Format[LocationOfGoods] = Json.format[LocationOfGoods]
 
-  given xmlWrites: XmlWrites[LocationOfGoods] = XmlWrites.instance { l =>
-    XmlWrites.elem(
-      "LocationOfGoods",
-      XmlWrites.elem("typeOfLocation", l.typeOfLocation.toXml),
-      XmlWrites.elem("qualifierOfIdentification", l.qualifierOfIdentification.toXml),
-      XmlWrites.optElem("authorisationNumber", l.authorisationNumber),
-      XmlWrites.optElem("additionalIdentifier", l.additionalIdentifier),
-      XmlWrites.optElem("UNLocode", l.UNLocode)
-    )
+  given xmlWrites: XmlWrites[LocationOfGoods] = XmlWrites.instance { location =>
+    XmlWrites.elem("LocationOfGoods", XmlWrites.textElem("goodsLocationCode", location.goodsLocationCode))
   }
 }

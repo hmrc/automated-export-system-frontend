@@ -29,10 +29,8 @@ import uk.gov.hmrc.automatedexportsystemfrontend.models.{
   NormalMode,
   SingleSubmissionActiveBorderTransportMeans,
   SingleSubmissionConsignment,
-  SingleSubmissionCustomsOfficeOfExitActual,
   SingleSubmissionExportOperation,
   SingleSubmissionGoodsItem,
-  SingleSubmissionLocationOfGoods,
   SingleSubmissionTransportDocument,
   SingleSubmissionTransportEquipment
 }
@@ -44,6 +42,10 @@ import uk.gov.hmrc.automatedexportsystemfrontend.views.html.submission.ViewSingl
 import uk.gov.hmrc.automatedexportsystemfrontend.views.submission.lookups.SubmissionLookups
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
+import play.twirl.api.HtmlFormat
+import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.govuk.summarylist.*
+import uk.gov.hmrc.automatedexportsystemfrontend.viewmodels.implicits.*
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -74,19 +76,19 @@ class ViewSingleSubmissionController @Inject() (
 
       val updatedAt = submission.updatedAt.toLocalDate
 
-      val locationOfGoods = submission.goodsShipment.map(_.consignment.locationOfGoods)
+      val consignment = submission.goodsShipment.consignment
 
-      val consignment = submission.goodsShipment.map(_.consignment)
+      val locationOfGoods = consignment.locationOfGoods
 
-      val transportEquipment = submission.goodsShipment.flatMap(_.consignment.transportEquipment)
+      val transportEquipment = consignment.transportEquipment
 
-      val activeBorderTransportMeans = submission.goodsShipment.flatMap(_.consignment.activeBorderTransportMeans)
+      val activeBorderTransportMeans = consignment.activeBorderTransportMeans
 
-      val transportDocument = submission.goodsShipment.flatMap(_.consignment.transportDocument)
+      val transportDocument = consignment.transportDocument
 
-      val goodsItem = submission.goodsShipment.flatMap(_.goodsItems)
+      val goodsItem = submission.goodsShipment.goodsItems
 
-      val transportCode = consignment.flatMap(_.modeOfTransportAtTheBorder).map(_.toString)
+      val transportCode = consignment.modeOfTransportAtTheBorder.map(_.toString)
 
       val transportModeDescription =
         codeListService.getTransportModeDescription(transportCode)
@@ -97,20 +99,23 @@ class ViewSingleSubmissionController @Inject() (
       val nationalityDescription =
         codeListService.getNationalityDescription(activeBorderTransportMeans.flatMap(_.nationality))
 
+      val goodsLocationDescription =
+        codeListService.getGoodsLocationDescription(Some(locationOfGoods.goodsLocationCode))
+
       transportModeDescription
         .zip(transportTypeDescription)
         .zip(nationalityDescription)
-        .map { case ((transportDescription, typeDescription), countryDescription) =>
+        .zip(goodsLocationDescription)
+        .map { case (((transportDescription, typeDescription), countryDescription), locationDescription) =>
           Ok(
             view(
               submissionId,
               submissionStatus,
               updatedAt,
               SummaryListViewModel(exportOperationRowsGenerator(submission.exportOperation, submissionId).flatten),
-              SummaryListViewModel(customsOfficeOfExitRowsGenerator(submission.customsOfficeOfExitActual, submissionId).flatten),
-              Some(SummaryListViewModel(consignmentRowsGenerator(consignment, submissionId, transportDescription).flatten)),
+              Some(SummaryListViewModel(consignmentRowsGenerator(Some(consignment), submissionId, transportDescription).flatten)),
               Some(SummaryListViewModel(transportEquipmentRowsGenerator(transportEquipment, submissionId).flatMap(_.flatten))),
-              Some(SummaryListViewModel(locationOfGoodsRowsGenerator(locationOfGoods, submissionId).flatten)),
+              Some(SummaryListViewModel(locationOfGoodsRowsGenerator(locationOfGoods.goodsLocationCode, locationDescription))),
               Some(
                 SummaryListViewModel(
                   activeBorderTransportMeansRowsGenerator(activeBorderTransportMeans, submissionId, typeDescription, countryDescription).flatten
@@ -163,21 +168,14 @@ class ViewSingleSubmissionController @Inject() (
       )
     }
 
-  private def customsOfficeOfExitRowsGenerator(answers: SingleSubmissionCustomsOfficeOfExitActual, submissionId: String)(
-    implicit messages: Messages
-  ): Seq[Option[SummaryListRow]] =
-    Seq(AmendOfficeOfExitSummary.row(answers.referenceNumber, submissionId, false))
+  private def locationOfGoodsRowsGenerator(code: String, description: Option[String])(implicit messages: Messages): Seq[SummaryListRow] = {
+    val displayValue =
+      description.map(value => s"$value ($code)").getOrElse(code)
 
-  private def locationOfGoodsRowsGenerator(answers: Option[SingleSubmissionLocationOfGoods], submissionId: String)(
-    implicit messages: Messages
-  ): Seq[Option[SummaryListRow]] =
     Seq(
-      answers.flatMap(l => AmendLocationTypeSummary.row(l.typeOfLocation, submissionId, false)),
-      answers.flatMap(l => AmendLocationIdSummary.qualifierRow(l.qualifierOfIdentification, submissionId, false)),
-      singleSubmissionHelper.authorisationNumberHandler(answers.flatMap(_.authorisationNumber), submissionId, false),
-      singleSubmissionHelper.additionalIdHandler(answers.flatMap(_.additionalIdentifier), submissionId, false),
-      singleSubmissionHelper.unloHandler(answers.flatMap(_.UNLocode), submissionId, false)
+      SummaryListRowViewModel(key = "goodsLocationCode.checkYourAnswersLabel", value = ValueViewModel(HtmlContent(HtmlFormat.escape(displayValue))))
     )
+  }
 
   private def activeBorderTransportMeansRowsGenerator(
     answers: Option[SingleSubmissionActiveBorderTransportMeans],

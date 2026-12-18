@@ -49,15 +49,23 @@ class ViewSubmissionController @Inject() (
       (for {
         response <- automatedExportSystemConnector.getSingleSubmission(submissionId)
         answers <- Future.fromTry(answerMapper.toUserAnswers(submissionId, response))
-        transportCode = response.goodsShipment
-          .flatMap(_.consignment.modeOfTransportAtTheBorder)
+
+        transportCode = response.goodsShipment.consignment.modeOfTransportAtTheBorder
           .map(_.toString)
+
         transportDescription <- codeListService.getTransportModeDescription(transportCode)
+
+        locationDescription <- codeListService.getGoodsLocationDescription(Some(response.goodsShipment.consignment.locationOfGoods.goodsLocationCode))
+
         viewModel = ViewSubmissionViewModelMapper
           .toViewModel(response)
-          .copy(discrepancyConsignment = transportCode.map { _ =>
-            transportDescription.getOrElse(messagesApi.preferred(request).apply("discrepancyConsignment.descriptionUnavailable"))
-          })
+          .copy(
+            discrepancyConsignment = transportCode.map { _ =>
+              transportDescription.getOrElse(messagesApi.preferred(request).apply("discrepancyConsignment.descriptionUnavailable"))
+            },
+            goodsLocationDescription = locationDescription
+          )
+
         _ <- sessionRepository.set(answers)
       } yield Ok(view(viewModel))).recover { case UpstreamErrorResponse(_, NOT_FOUND, _, _) =>
         logger.warn(s"No submission found for submission Id $submissionId")

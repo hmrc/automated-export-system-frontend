@@ -14,6 +14,8 @@ GET         /there-is-a-problem                          uk.gov.hmrc.automatedex
 
 GET         /there-is-a-problem                          uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.JourneyRecoveryController.onPageLoad(continueUrl: Option[RedirectUrl] ?= None)
 
+GET    /sync-technical-error    uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.SyncTechnicalErrorController.onPageLoad()
+
 GET         /account/sign-out-survey                     uk.gov.hmrc.automatedexportsystemfrontend.controllers.auth.AuthController.signOut()
 GET         /account/sign-out                            uk.gov.hmrc.automatedexportsystemfrontend.controllers.auth.AuthController.signOutNoSurvey()
 GET         /account/signed-out                          uk.gov.hmrc.automatedexportsystemfrontend.controllers.auth.SignedOutController.onPageLoad()
@@ -36,6 +38,11 @@ GET        /mucr                        uk.gov.hmrc.automatedexportsystemfronten
 POST       /mucr                        uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.PartOfConsolidationController.onSubmit(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode)
 GET        /change-mucr                  uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.PartOfConsolidationController.onPageLoad(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode)
 POST       /change-mucr                  uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.PartOfConsolidationController.onSubmit(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode)
+
+GET        /goods-location-code          uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.GoodsLocationCodeController.onPageLoad(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode)
+POST       /goods-location-code          uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.GoodsLocationCodeController.onSubmit(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode)
+GET        /change-goods-location-code   uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.GoodsLocationCodeController.onPageLoad(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode)
+POST       /change-goods-location-code  uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.GoodsLocationCodeController.onSubmit(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode)
 
 GET        /split-exit                        uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.IsSplitExitController.onPageLoad(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode)
 POST       /split-exit                        uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.IsSplitExitController.onSubmit(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode)
@@ -199,6 +206,11 @@ GET        /amend/part-of-consolidation/:submissionId                        uk.
 POST       /amend/part-of-consolidation/:submissionId                        uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.AmendPartOfConsolidationController.onSubmit(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode, submissionId: String)
 GET        /amend/change-part-of-consolidation/:submissionId                  uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.AmendPartOfConsolidationController.onPageLoad(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode, submissionId: String)
 POST       /amend/change-part-of-consolidation/:submissionId                  uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.AmendPartOfConsolidationController.onSubmit(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode, submissionId: String)
+
+GET        /amend/goods-location-code/:submissionId          uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.AmendGoodsLocationCodeController.onPageLoad(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode, submissionId: String)
+POST       /amend/goods-location-code/:submissionId          uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.AmendGoodsLocationCodeController.onSubmit(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode, submissionId: String)
+GET        /amend/change-goods-location-code/:submissionId   uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.AmendGoodsLocationCodeController.onPageLoad(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode, submissionId: String)
+POST       /amend/change-goods-location-code/:submissionId   uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.AmendGoodsLocationCodeController.onSubmit(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode, submissionId: String)
 
 GET        /amend-split-exit/:submissionId                        uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.AmendIsSplitExitController.onPageLoad(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode, submissionId: String)
 POST       /amend-split-exit/:submissionId                        uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.AmendIsSplitExitController.onSubmit(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode, submissionId: String)

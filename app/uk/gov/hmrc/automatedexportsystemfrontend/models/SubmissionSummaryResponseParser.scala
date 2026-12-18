@@ -37,9 +37,6 @@ object SubmissionSummaryResponseParser {
           .map(_.text.trim)
           .filter(_.nonEmpty)
 
-      val officeOfExitCode =
-        (submission \ "officeOfExitCode").text.trim
-
       val updatedAt =
         LocalDateTime.parse((submission \ "updatedAt").text.trim)
 
@@ -64,15 +61,7 @@ object SubmissionSummaryResponseParser {
           })
         }
 
-      SubmissionSummaryResponse(
-        submissionId = submissionId,
-        mrn = mrn,
-        ducr = ducr,
-        officeOfExitCode = officeOfExitCode,
-        updatedAt = updatedAt,
-        status = status,
-        metadata = metadata
-      )
+      SubmissionSummaryResponse(submissionId = submissionId, mrn = mrn, ducr = ducr, updatedAt = updatedAt, status = status, metadata = metadata)
     }
 
     SubmissionSummaryResponseList(submissions)

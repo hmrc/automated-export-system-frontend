@@ -32,10 +32,8 @@ submissionId: String,
 eori: String,
 exportOperationList: SummaryList,
 consignmentList: SummaryList,
-customsOfficeExitList: SummaryList,
 discrepancyList: SummaryList,
-locationOfGoodsList: SummaryList,
-authorisationList: SummaryList
+locationOfGoodsList: SummaryList
 )(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = titleNoForm(messages("amendCheckYourAnswers.title"))) {
@@ -59,9 +57,6 @@ authorisationList: SummaryList
     @messages("cYASubmission.subHeading.consignment")
 </h2>
 @govukSummaryList(consignmentList)
-
-<h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.customsOfficeExit")</h2>
-@govukSummaryList(customsOfficeExitList)
 
 <h2 class="govuk-heading-m">
     @messages("cYASubmission.subHeading.exitCarrier")
@@ -91,12 +86,6 @@ authorisationList: SummaryList
     @messages("viewSubmission.location.heading")
 </h2>
 @govukSummaryList(locationOfGoodsList)
-
-<h2 class="govuk-heading-m">
-    @messages("viewSubmission.authorisation.heading")
-</h2>
-@govukSummaryList(authorisationList)
-
 
 @govukWarningText(
 WarningText(
