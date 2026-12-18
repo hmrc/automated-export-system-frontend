@@ -17,7 +17,6 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.helpers
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{
   SingleSubmissionConsignment,
-  SingleSubmissionCustomsOfficeOfExitActual,
   SingleSubmissionExportOperation,
   SingleSubmissionGoodsShipment,
   SingleSubmissionLocationOfGoods,
@@ -33,13 +32,7 @@ object TestFixture {
   private val fixedInstant = Instant.parse("2025-06-03T00:00:00Z")
   private val clock = Clock.fixed(fixedInstant, ZoneOffset.UTC)
 
-  val testLocationOfGoods = SingleSubmissionLocationOfGoods(
-    typeOfLocation = "test",
-    qualifierOfIdentification = "test",
-    authorisationNumber = None,
-    additionalIdentifier = None,
-    UNLocode = None
-  )
+  val testLocationOfGoods = SingleSubmissionLocationOfGoods(goodsLocationCode = "GBAUBELBELGVM")
 
   val testConsignment = SingleSubmissionConsignment(
     modeOfTransportAtTheBorder = None,
@@ -55,8 +48,7 @@ object TestFixture {
     status = 1,
     submissionId = submissionId,
     exportOperation = SingleSubmissionExportOperation(exportOperationType = "test", splitIndicator = 0, mrn = mrn, discrepanciesExist = 0),
-    customsOfficeOfExitActual = SingleSubmissionCustomsOfficeOfExitActual(referenceNumber = "testRef"),
-    goodsShipment = Some(SingleSubmissionGoodsShipment(consignment = testConsignment, goodsItems = None)),
+    goodsShipment = SingleSubmissionGoodsShipment(consignment = testConsignment, goodsItems = None),
     updatedAt = LocalDateTime.now(clock),
     metadata = None
   )

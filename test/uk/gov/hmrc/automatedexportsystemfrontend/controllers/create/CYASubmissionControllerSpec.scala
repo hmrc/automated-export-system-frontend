@@ -31,8 +31,6 @@ import uk.gov.hmrc.automatedexportsystemfrontend.models.LocationQualifier.Author
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{
   ContainerDetails,
   LocationDetails,
-  LocationType,
-  OfficeOfExit,
   PartOfConsolidationAnswer,
   TransportAcrossBorderDetails,
   WhatHasChangedDetails
@@ -65,6 +63,9 @@ class CYASubmissionControllerSpec extends SpecBase {
       when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(None))
 
+      when(mockCodeListService.getGoodsLocationDescription(eqTo[Option[String]](Some("GBAUBELBELGVM")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("Belfast GVMS Port")))
+
       val userAnswers = emptyUserAnswers
         .set(EnterMrnPage, "MRN")
         .get
@@ -76,13 +77,9 @@ class CYASubmissionControllerSpec extends SpecBase {
         .get
         .set(EnterMucrPage, "123")
         .get
-        .set(OfficeOfExitPage, OfficeOfExit.Belfast)
-        .get
         .set(AnyDiscrepanciesPage, false)
         .get
-        .set(LocationTypePage, LocationType.DesignatedLocation)
-        .get
-        .set(LocationIdPage, LocationDetails(AuthorisationNumber, Some("unlocode"), Some("1234"), Some("authorisationReferenceNumber")))
+        .set(GoodsLocationCodePage, "GBAUBELBELGVM")
         .get
 
       val application = applicationBuilder(userAnswers = Some(userAnswers))
@@ -105,18 +102,8 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("123")
         body should include("Changes declared?")
         body should include("Location of goods")
-        body should include("Type of location")
-        body should include("Designated location")
-        body should include("Identified by")
-        body should include("Authorisation number")
-        body should include("UN/LOCODE")
-        body should include("unlocode")
-        body should include("Location additional identifier")
-        body should include("1234")
-        body should include("Authorisation reference number")
-        body should include("authorisationReferenceNumber")
-        body should include("Customs office of exit")
-        body should include("Belfast")
+        body should include("Goods exit location")
+        body should include("Belfast GVMS Port (GBAUBELBELGVM)")
         body should not include "Discrepancy details"
       }
     }
@@ -139,6 +126,9 @@ class CYASubmissionControllerSpec extends SpecBase {
       when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](Some("GB")))(using any[HeaderCarrier]()))
         .thenReturn(Future.successful(Some("United Kingdom")))
 
+      when(mockCodeListService.getGoodsLocationDescription(eqTo[Option[String]](Some("GBAUBELBELGVM")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("Belfast GVMS Port")))
+
       val userAnswers = emptyUserAnswers
         .set(EnterMrnPage, "MRN")
         .get
@@ -148,13 +138,9 @@ class CYASubmissionControllerSpec extends SpecBase {
         .get
         .set(PartOfConsolidationPage, false)
         .get
-        .set(OfficeOfExitPage, OfficeOfExit.Belfast)
-        .get
         .set(AnyDiscrepanciesPage, true)
         .get
-        .set(LocationTypePage, LocationType.DesignatedLocation)
-        .get
-        .set(LocationIdPage, LocationDetails(AuthorisationNumber, Some("unlocode"), Some("1234"), Some("authorisationReferenceNumber")))
+        .set(GoodsLocationCodePage, "GBAUBELBELGVM")
         .get
         .set(DiscrepancyConsignmentPage, "1")
         .get
@@ -184,18 +170,8 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
         body should include("Changes declared?")
         body should include("Location of goods")
-        body should include("Type of location")
-        body should include("Designated location")
-        body should include("Identified by")
-        body should include("Authorisation number")
-        body should include("UN/LOCODE")
-        body should include("unlocode")
-        body should include("Location additional identifier")
-        body should include("1234")
-        body should include("Authorisation reference number")
-        body should include("authorisationReferenceNumber")
-        body should include("Customs office of exit")
-        body should include("Belfast")
+        body should include("Goods exit location")
+        body should include("Belfast GVMS Port (GBAUBELBELGVM)")
         body should include("Discrepancy details")
         body should include("How will the goods cross the border?")
         body should include("Sea transport")

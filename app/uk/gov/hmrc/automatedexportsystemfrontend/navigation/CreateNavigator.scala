@@ -34,12 +34,15 @@ class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator
     case EnterMrnPage            => _ => createRoute.EnterDucrController.onPageLoad(NormalMode)
     case EnterDucrPage           => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
     case PartOfConsolidationPage => partOfConsolidationRoute
-    case EnterMucrPage           => _ => createRoute.LocationTypeController.onPageLoad(NormalMode)
-    case LocationTypePage        => _ => createRoute.LocationIdController.onPageLoad(NormalMode)
-    case LocationIdPage          => _ => createRoute.OfficeOfExitController.onPageLoad(NormalMode)
-    case OfficeOfExitPage        => _ => createRoute.AnyDiscrepanciesController.onPageLoad(NormalMode)
-    case AnyDiscrepanciesPage    => anyDiscrepanciesRoute
-    case IsSplitExitPage         => _ => createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
+    case EnterMucrPage =>
+      _ => createRoute.GoodsLocationCodeController.onPageLoad(NormalMode)
+    case GoodsLocationCodePage =>
+      _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
+    case LocationTypePage     => _ => createRoute.LocationIdController.onPageLoad(NormalMode)
+    case LocationIdPage       => _ => createRoute.OfficeOfExitController.onPageLoad(NormalMode)
+    case OfficeOfExitPage     => _ => createRoute.AnyDiscrepanciesController.onPageLoad(NormalMode)
+    case AnyDiscrepanciesPage => anyDiscrepanciesRoute
+    case IsSplitExitPage      => _ => createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
     case DiscrepancyConsignmentPage =>
       _ =>
         if (appConfig.loopingEnabled) createRoute.DiscrepancyTransportController.onPageLoad(1, NormalMode)
@@ -88,7 +91,7 @@ class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator
   private def partOfConsolidationRoute(answers: UserAnswers): Call =
     answers.get(PartOfConsolidationPage) match {
       case Some(true)  => createRoute.EnterMucrController.onPageLoad(NormalMode)
-      case Some(false) => createRoute.LocationTypeController.onPageLoad(NormalMode)
+      case Some(false) => createRoute.GoodsLocationCodeController.onPageLoad(NormalMode)
       case None        => problemRoute.JourneyRecoveryController.onPageLoad()
     }
 

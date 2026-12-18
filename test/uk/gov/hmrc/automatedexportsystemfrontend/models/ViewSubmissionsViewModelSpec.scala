@@ -31,21 +31,20 @@ class ViewSubmissionsViewModelSpec extends SpecBase {
       reference = s"ref-$i",
       mrn = mrn,
       ducr = s"DUCR$i",
-      officeOfExit = OfficeOfExit.Belfast,
       submittedDate = "1 Jan 2026",
       submissionStatus = SubmissionStatus("site.status.accepted", "govuk-tag--green")
     )
 
   "ViewSubmissionsViewModel.table" - {
 
-    "should have five headings" in {
-      ViewSubmissionsViewModel(Seq(summary(1)), None).table.head.value.size shouldBe 5
+    "should have four headings" in {
+      ViewSubmissionsViewModel(Seq(summary(1)), None).table.head.value.size shouldBe 4
     }
 
-    "should have one row per summary with five cells" in {
+    "should have one row per summary with four cells" in {
       val rows = ViewSubmissionsViewModel(Seq(summary(1), summary(2)), None).table.rows
       rows.size shouldBe 2
-      rows.foreach(_.size shouldBe 5)
+      rows.foreach(_.size shouldBe 4)
     }
 
     "should link the MRN to the submission" in {

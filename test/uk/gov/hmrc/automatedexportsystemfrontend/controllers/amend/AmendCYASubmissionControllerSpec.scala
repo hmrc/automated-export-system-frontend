@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend
 
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.when
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
@@ -29,17 +29,11 @@ import uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.routes as ame
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.TestFixture.{testAuthorityId, testGroupId}
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{
-  CheckMode,
-  LocationDetails,
-  LocationQualifier,
-  LocationType,
-  NormalMode,
-  OfficeOfExit,
-  PartOfConsolidationAnswer
-}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, NormalMode}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.*
 import uk.gov.hmrc.http.SessionKeys
+import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
+import uk.gov.hmrc.http.HeaderCarrier
 
 import scala.concurrent.Future
 
@@ -49,6 +43,20 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
 
     "must return OK and render CYA page for a GET" in {
       val mockAuthConnector = mock[uk.gov.hmrc.auth.core.AuthConnector]
+
+      val mockCodeListService = mock[CodeListService]
+
+      when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(None))
+
+      when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(None))
+
+      when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]())).thenReturn(Future.successful(None))
+
+      when(mockCodeListService.getGoodsLocationDescription(eqTo[Option[String]](Some("GBAUBELBELGVM")))(using any[HeaderCarrier]()))
+        .thenReturn(Future.successful(Some("Belfast GVMS Port")))
+
       val enrolmentIdentifier = EnrolmentIdentifier("EORINumber", "some-eori")
       val enrolments = Enrolments(Set(uk.gov.hmrc.auth.core.Enrolment("HMRC-CUS-ORG", Seq(enrolmentIdentifier), "active")))
 
@@ -68,25 +76,13 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
         .get
         .set(AmendEnterMucrPage(submissionId), "123")
         .get
-        .set(AmendOfficeOfExitPage(submissionId), OfficeOfExit.Belfast)
-        .get
         .set(AmendAnyDiscrepanciesPage(submissionId), false)
         .get
-        .set(AmendLocationTypePage(submissionId), LocationType.AuthorisedPlace)
-        .get
-        .set(
-          AmendLocationIdPage(submissionId),
-          LocationDetails(
-            locationType = LocationQualifier.AuthorisationNumber,
-            unlocode = None,
-            locationAdditionalIdentifier = Some("ABCD"),
-            authorisationReferenceNumber = Some("GB/SSE/2024/00471")
-          )
-        )
+        .set(AmendGoodsLocationCodePage(submissionId), "GBAUBELBELGVM")
         .get
 
       val application = applicationBuilder(userAnswers = Some(userAnswers))
-        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(mockCodeListService))
         .build()
 
       running(application) {
@@ -134,21 +130,9 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
         summaryRow("Do the goods have a Master Unique Consignment Reference (MUCR)?").select(".govuk-summary-list__value").text() shouldBe "Yes"
         summaryRow("What is the Master Unique Consignment Reference (MUCR)?").select(".govuk-summary-list__value").text() shouldBe "123"
 
-        summaryRow("Office of exit").select(".govuk-summary-list__value").text() should not be empty
-        summaryRow("Type of location").select(".govuk-summary-list__value").text() shouldBe
-          "Authorised place"
-
-        val identifiedBy = summaryRow("Identified by")
+        summaryRow("Goods exit location")
           .select(".govuk-summary-list__value")
-          .text()
-
-        identifiedBy should include("GB/SSE/2024/00471")
-
-        summaryRow("Reference number").select(".govuk-summary-list__value").text() shouldBe
-          "GB/SSE/2024/00471"
-
-        summaryRow("Authorisation type").select(".govuk-summary-list__value").text() shouldBe ""
-        summaryRow("Authorisation type").select("a").isEmpty shouldBe true
+          .text() shouldBe "Belfast GVMS Port (GBAUBELBELGVM)"
 
         assertChangeLink("Changes declared?", amendRoute.AmendAnyDiscrepanciesController.onPageLoad(CheckMode, submissionId).url)
         assertChangeLink("Split exit", amendRoute.AmendIsSplitExitController.onPageLoad(CheckMode, submissionId).url)
@@ -160,10 +144,13 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
           "What is the Master Unique Consignment Reference (MUCR)?",
           amendRoute.AmendEnterMucrController.onPageLoad(CheckMode, submissionId).url
         )
-        assertChangeLink("Office of exit", amendRoute.AmendOfficeOfExitController.onPageLoad(CheckMode, submissionId).url)
-        assertChangeLink("Type of location", amendRoute.AmendLocationTypeController.onPageLoad(CheckMode, submissionId).url)
-        assertChangeLink("Identified by", amendRoute.AmendLocationIdController.onPageLoad(CheckMode, submissionId).url)
-        assertChangeLink("Reference number", amendRoute.AmendLocationIdController.onPageLoad(CheckMode, submissionId).url)
+
+        assertChangeLink(
+          "Goods exit location",
+          amendRoute.AmendGoodsLocationCodeController
+            .onPageLoad(CheckMode, submissionId)
+            .url
+        )
 
         val discrepanciesLabel = messages(application)("anyDiscrepancies.checkYourAnswersLabel")
         summaryRow(discrepanciesLabel).select(".govuk-summary-list__value").text() shouldBe "No"

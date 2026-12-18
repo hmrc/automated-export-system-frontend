@@ -37,14 +37,10 @@ object SingleSubmissionResponseParser {
         splitIndicator = (exportOperationXml \ "splitIndicator").text.trim.toInt
       )
 
-    val customsOfficeXml =
-      (submission \ "CustomsOfficeOfExitActual").head
-
-    val customsOfficeOfExitActual =
-      SingleSubmissionCustomsOfficeOfExitActual(referenceNumber = (customsOfficeXml \ "referenceNumber").text.trim)
-
     val goodsShipment =
-      (submission \ "GoodsShipment").headOption.map(parseGoodsShipment)
+      parseGoodsShipment(
+        (submission \ "GoodsShipment").headOption.getOrElse(throw new IllegalStateException("Missing GoodsShipment element in submission"))
+      )
 
     val metadata =
       (submission \ "metadata").headOption.map(parseMetadata)
@@ -53,7 +49,6 @@ object SingleSubmissionResponseParser {
       submissionId = (submission \ "submissionId").text.trim,
       status = (submission \ "status").text.trim.toInt,
       exportOperation = exportOperation,
-      customsOfficeOfExitActual = customsOfficeOfExitActual,
       goodsShipment = goodsShipment,
       updatedAt = LocalDateTime.parse((submission \ "updatedAt").text.trim),
       metadata = metadata
@@ -111,20 +106,15 @@ object SingleSubmissionResponseParser {
         .map(_.text.trim.toInt)
     )
 
-  private def parseLocationOfGoods(xml: NodeSeq): SingleSubmissionLocationOfGoods =
-    SingleSubmissionLocationOfGoods(
-      typeOfLocation = (xml \ "typeOfLocation").text.trim,
-      qualifierOfIdentification = (xml \ "qualifierOfIdentification").text.trim,
-      authorisationNumber = (xml \ "authorisationNumber").headOption
-        .map(_.text.trim)
-        .filter(_.nonEmpty),
-      additionalIdentifier = (xml \ "additionalIdentifier").headOption
-        .map(_.text.trim)
-        .filter(_.nonEmpty),
-      UNLocode = (xml \ "UNLocode").headOption
+  private def parseLocationOfGoods(xml: NodeSeq): SingleSubmissionLocationOfGoods = {
+    val code =
+      (xml \ "goodsLocationCode").headOption
         .map(_.text.trim)
         .filter(_.nonEmpty)
-    )
+        .getOrElse(throw new IllegalStateException("Missing or empty goodsLocationCode element in LocationOfGoods"))
+
+    SingleSubmissionLocationOfGoods(goodsLocationCode = code)
+  }
 
   private def parseActiveBorderTransportMeans(xml: NodeSeq): SingleSubmissionActiveBorderTransportMeans =
     SingleSubmissionActiveBorderTransportMeans(
