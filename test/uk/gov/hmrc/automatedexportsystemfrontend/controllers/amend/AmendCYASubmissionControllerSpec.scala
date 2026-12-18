@@ -129,7 +129,7 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
           "DUCR Cannot be amended"
         summaryRow("DUCR").select("a").isEmpty shouldBe true
 
-        summaryRow("Discrepancies").select(".govuk-summary-list__value").text() shouldBe "No"
+        summaryRow("Changes declared?").select(".govuk-summary-list__value").text() shouldBe "No"
         summaryRow("Split exit").select(".govuk-summary-list__value").text() shouldBe "No"
         summaryRow("Do the goods have a Master Unique Consignment Reference (MUCR)?").select(".govuk-summary-list__value").text() shouldBe "Yes"
         summaryRow("What is the Master Unique Consignment Reference (MUCR)?").select(".govuk-summary-list__value").text() shouldBe "123"
@@ -150,7 +150,7 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
         summaryRow("Authorisation type").select(".govuk-summary-list__value").text() shouldBe ""
         summaryRow("Authorisation type").select("a").isEmpty shouldBe true
 
-        assertChangeLink("Discrepancies", amendRoute.AmendAnyDiscrepanciesController.onPageLoad(CheckMode, submissionId).url)
+        assertChangeLink("Changes declared?", amendRoute.AmendAnyDiscrepanciesController.onPageLoad(CheckMode, submissionId).url)
         assertChangeLink("Split exit", amendRoute.AmendIsSplitExitController.onPageLoad(CheckMode, submissionId).url)
         assertChangeLink(
           "Do the goods have a Master Unique Consignment Reference (MUCR)?",

@@ -19,30 +19,31 @@ package uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
 import org.scalatestplus.mockito.MockitoSugar
+import play.api.data.Form
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.routes as amendRoute
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.amend.AmendAnyDiscrepanciesFormProvider
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{NormalMode, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.{FakeNavigator, Navigator}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.AmendAnyDiscrepanciesPage
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
-import uk.gov.hmrc.automatedexportsystemfrontend.views.html.amend.AmendAnyDiscrepanciesView
 import uk.gov.hmrc.http.SessionKeys
 
 import scala.concurrent.Future
 
-class AmmendAnyDiscrepanciesControllerSpec extends SpecBase with MockitoSugar {
+class AmendAnyDiscrepanciesControllerSpec extends SpecBase with MockitoSugar {
 
   def onwardRoute = Call("GET", "/foo")
 
   val formProvider = new AmendAnyDiscrepanciesFormProvider()
-  val form = formProvider()
+  val form: Form[Boolean] = formProvider()
 
-  lazy val anyDiscrepanciesRoute = amendRoute.AmendAnyDiscrepanciesController.onPageLoad(NormalMode, "submissionId").url
+  lazy val anyDiscrepanciesRoute: String = amendRoute.AmendAnyDiscrepanciesController.onPageLoad(NormalMode, "submissionId").url
 
   "AnyDiscrepancies Controller" - {
 
@@ -58,12 +59,16 @@ class AmmendAnyDiscrepanciesControllerSpec extends SpecBase with MockitoSugar {
 
         val result = route(application, request).value
 
-        val view = application.injector.instanceOf[AmendAnyDiscrepanciesView]
-
         status(result) shouldEqual OK
         val body = contentAsString(result)
         body should include("automated-export-system-frontend")
-        body should include("Are there any discrepancies with this consignment?")
+        body should include("Tell us about a change to the export declaration")
+        body should include("This includes changes to the:")
+        body should include("goods exit location")
+        body should include("total weight of the goods, including all packaging and containers")
+        body should include("weight of the goods only")
+        body should include("type of transport")
+        body should include("Have there been any changes?")
       }
     }
 
@@ -80,8 +85,6 @@ class AmmendAnyDiscrepanciesControllerSpec extends SpecBase with MockitoSugar {
           .withSession(SessionKeys.sessionId -> "some-session-id")
 
         val result = route(application, request).value
-
-        val view = application.injector.instanceOf[AmendAnyDiscrepanciesView]
 
         status(result) shouldEqual OK
         val body = contentAsString(result)
@@ -128,48 +131,48 @@ class AmmendAnyDiscrepanciesControllerSpec extends SpecBase with MockitoSugar {
             .withFormUrlEncodedBody(("value", ""))
             .withSession(SessionKeys.sessionId -> "some-session-id")
 
-        val boundForm = form.bind(Map("value" -> ""))
-
-        val view = application.injector.instanceOf[AmendAnyDiscrepanciesView]
-
         val result = route(application, request).value
 
         status(result) shouldBe BAD_REQUEST
         val body = contentAsString(result)
         body should include("automated-export-system-frontend")
         body should include("There is a problem")
+        body should include("Select ’Yes’ if there are changes to the export declaration. Select ’No’ if everything matches the export declaration")
       }
     }
 
-    // TODO readd when mongo set up
-    //    "must redirect to Journey Recovery for a GET if no existing data is found" in {
-    //
-    //      val application = applicationBuilder(userAnswers = None).build()
-    //
-    //      running(application) {
-    //        val request = FakeRequest(GET, anyDiscrepanciesRoute)
-    //
-    //        val result = route(application, request).value
-    //
-    //        status(result) mustEqual SEE_OTHER
-    //        redirectLocation(result).value mustEqual controllers.problem.routes.JourneyRecoveryController.onPageLoad().url
-    //      }
-    //    }
-    //
-    //    "must redirect to Journey Recovery for a POST if no existing data is found" in {
-    //
-    //      val application = applicationBuilder(userAnswers = None).build()
-    //
-    //      running(application) {
-    //        val request =
-    //          FakeRequest(POST, anyDiscrepanciesRoute)
-    //            .withFormUrlEncodedBody(("value", "true"))
-    //
-    //        val result = route(application, request).value
-    //
-    //        status(result) mustEqual SEE_OTHER
-    //        redirectLocation(result).value mustEqual controllers.problem.routes.JourneyRecoveryController.onPageLoad().url
-    //      }
-    //    }
+    "must redirect to Journey Recovery for a GET if no existing data is found" in {
+
+      val application = applicationBuilder(userAnswers = None)
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .build()
+
+      running(application) {
+        val request = FakeRequest(GET, anyDiscrepanciesRoute)
+
+        val result = route(application, request).value
+
+        status(result) shouldBe SEE_OTHER
+        redirectLocation(result).value shouldBe problemRoute.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
+    "must redirect to Journey Recovery for a POST if no existing data is found" in {
+
+      val application = applicationBuilder(userAnswers = None)
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, anyDiscrepanciesRoute)
+            .withFormUrlEncodedBody(("value", "true"))
+
+        val result = route(application, request).value
+
+        status(result) shouldBe SEE_OTHER
+        redirectLocation(result).value shouldBe problemRoute.JourneyRecoveryController.onPageLoad().url
+      }
+    }
   }
 }
