@@ -31,6 +31,9 @@ class AnyDiscrepanciesPageSpec extends SpecBase {
       "when no is selected" - {
         "must remove the discrepancy answers" in {
           val userAnswers = emptyUserAnswers
+            .set(IsSplitExitPage, true)
+            .success
+            .value
             .set(DiscrepancyConsignmentPage, "1")
             .success
             .value
@@ -58,6 +61,7 @@ class AnyDiscrepanciesPageSpec extends SpecBase {
 
           val result = AnyDiscrepanciesPage.cleanup(Some(false), userAnswers).success.value
 
+          result.get(IsSplitExitPage) mustNot be(defined)
           result.get(DiscrepancyConsignmentPage) mustNot be(defined)
           result.get(DiscrepancyTransportPage(1)) mustNot be(defined)
           result.get(DiscrepancySealsPage(parentIndex, index)) mustNot be(defined)
@@ -72,6 +76,9 @@ class AnyDiscrepanciesPageSpec extends SpecBase {
       "when yes is selected" - {
         "must not remove the discrepancy answers" in {
           val userAnswers = emptyUserAnswers
+            .set(IsSplitExitPage, true)
+            .success
+            .value
             .set(DiscrepancyConsignmentPage, "1")
             .success
             .value
@@ -99,6 +106,7 @@ class AnyDiscrepanciesPageSpec extends SpecBase {
 
           val result = AnyDiscrepanciesPage.cleanup(Some(true), userAnswers).success.value
 
+          result.get(IsSplitExitPage) mustBe defined
           result.get(DiscrepancyConsignmentPage) mustBe defined
           result.get(DiscrepancyTransportPage(1)) mustBe defined
           result.get(DiscrepancySealsPage(parentIndex, index)) mustBe defined

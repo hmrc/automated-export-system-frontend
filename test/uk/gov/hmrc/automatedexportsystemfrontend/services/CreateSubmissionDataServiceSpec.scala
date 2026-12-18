@@ -275,8 +275,8 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- answers.set(EnterDucrPage, "5GB000000000000-12345")
         answers <- answers.set(PartOfConsolidationPage, false)
         answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
-        answers <- answers.set(IsSplitExitPage, false)
         answers <- answers.set(AnyDiscrepanciesPage, false)
+        answers <- answers.set(IsSplitExitPage, false)
       } yield answers
 
       val result = service.buildStandardSubmission(userAnswers.get)
