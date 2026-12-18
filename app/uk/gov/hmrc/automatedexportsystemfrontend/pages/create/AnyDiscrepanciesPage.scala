@@ -33,7 +33,8 @@ case object AnyDiscrepanciesPage extends QuestionPage[Boolean] {
     value match {
       case Some(false) =>
         userAnswers
-          .remove(DiscrepancyConsignmentPage)
+          .remove(IsSplitExitPage)
+          .flatMap(_.remove(DiscrepancyConsignmentPage))
           .flatMap(_.remove(DiscrepancyTransportEquipment))
           .flatMap(_.remove(DiscrepancyTransportMeansPage))
           .flatMap(_.remove(DiscrepancyTransportDoc))

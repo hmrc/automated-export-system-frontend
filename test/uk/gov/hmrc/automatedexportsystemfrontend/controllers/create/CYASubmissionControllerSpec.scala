@@ -63,8 +63,6 @@ class CYASubmissionControllerSpec extends SpecBase {
         val userAnswers = emptyUserAnswers
           .set(EnterMrnPage, "MRN")
           .get
-          .set(IsSplitExitPage, false)
-          .get
           .set(DucrYesNoPage, true)
           .get
           .set(EnterDucrPage, "ducrReference")
@@ -91,18 +89,22 @@ class CYASubmissionControllerSpec extends SpecBase {
           val body = contentAsString(result)
           body should include("Export operation")
           body should include("MRN")
-          body should include("Split exit")
           body should include("Do the goods have a Declaration Unique Consignment Reference (DUCR)?")
           body should include("Declaration Unique Consignment Reference (DUCR)")
           body should include("ducrReference")
           body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
           body should include("What is the Master Unique Consignment Reference (MUCR)?")
           body should include("123")
-          body should include("Discrepancies")
+          body should include("Changes declared?")
           body should include("Location of goods")
           body should include("Goods exit location")
           body should include("Belfast GVMS Port (GBAUBELBELGVM)")
           body should not include "Discrepancy details"
+          body should not include "Is the Economic Operations Registration and Identification (EORI) number correct?"
+          body should not include "EORI number"
+          body should not include "eoriNumber"
+          body should not include "Unique trader reference number"
+          body should not include "utr"
         }
       }
 
@@ -129,8 +131,6 @@ class CYASubmissionControllerSpec extends SpecBase {
 
         val userAnswers = emptyUserAnswers
           .set(EnterMrnPage, "MRN")
-          .get
-          .set(IsSplitExitPage, false)
           .get
           .set(DucrYesNoPage, false)
           .get
@@ -160,14 +160,14 @@ class CYASubmissionControllerSpec extends SpecBase {
           val body = contentAsString(result)
           body should include("Export operation")
           body should include("MRN")
-          body should include("Split exit")
           body should include("Do the goods have a Declaration Unique Consignment Reference (DUCR)?")
           body should include("Is the Economic Operations Registration and Identification (EORI) number correct?")
+          body should include("Unique trader reference number")
           body should include("utr")
           body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
           body should include("What is the Master Unique Consignment Reference (MUCR)?")
           body should include("123")
-          body should include("Discrepancies")
+          body should include("Changes declared?")
           body should include("Location of goods")
           body should include("Goods exit location")
           body should include("Belfast GVMS Port (GBAUBELBELGVM)")
@@ -200,8 +200,6 @@ class CYASubmissionControllerSpec extends SpecBase {
         val userAnswers = emptyUserAnswers
           .set(EnterMrnPage, "MRN")
           .get
-          .set(IsSplitExitPage, false)
-          .get
           .set(DucrYesNoPage, false)
           .get
           .set(EoriConfirmationYesNoPage, false)
@@ -232,7 +230,6 @@ class CYASubmissionControllerSpec extends SpecBase {
           val body = contentAsString(result)
           body should include("Export operation")
           body should include("MRN")
-          body should include("Split exit")
           body should include("Do the goods have a Declaration Unique Consignment Reference (DUCR)?")
           body should include("Is the Economic Operations Registration and Identification (EORI) number correct?")
           body should include("EORI number")
@@ -242,7 +239,7 @@ class CYASubmissionControllerSpec extends SpecBase {
           body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
           body should include("What is the Master Unique Consignment Reference (MUCR)?")
           body should include("123")
-          body should include("Discrepancies")
+          body should include("Changes declared?")
           body should include("Location of goods")
           body should include("Goods exit location")
           body should include("Belfast GVMS Port (GBAUBELBELGVM)")
@@ -311,7 +308,7 @@ class CYASubmissionControllerSpec extends SpecBase {
         body should include("Declaration Unique Consignment Reference (DUCR)")
         body should include("123")
         body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
-        body should include("Discrepancies")
+        body should include("Changes declared?")
         body should include("Location of goods")
         body should include("Goods exit location")
         body should include("Belfast GVMS Port (GBAUBELBELGVM)")
