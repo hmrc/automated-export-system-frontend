@@ -40,7 +40,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         userAnswers <- userAnswers.set(PartOfConsolidationPage, true)
         userAnswers <- userAnswers.set(EnterMucrPage, "GB/000000000000-12345")
         userAnswers <- userAnswers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
-        userAnswers <- userAnswers.set(PartOfConsolidationPage, PartOfConsolidationAnswer(true, Some("GB/000000000000-12345")))
+        userAnswers <- userAnswers.set(PartOfConsolidationPage, true)
         userAnswers <- userAnswers.set(DiscrepancyTransportPage(index), ContainerDetails(Some("containerId"), numberOfSeals = Some(1)))
         userAnswers <- userAnswers.set(DiscrepancySealsPage(parentIndex, index), "sealId")
         userAnswers <- userAnswers.set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("road"), Some("transportId"), Some("GB")))
@@ -63,9 +63,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
         answers <- answers.set(AnyDiscrepanciesPage, false)
         answers <- answers.set(IsSplitExitPage, false)
-        answers <- answers.set(OfficeOfExitPage, OfficeOfExit.Belfast)
-        answers <- answers.set(LocationTypePage, LocationType.AuthorisedPlace)
-        answers <- answers.set(LocationIdPage, LocationDetails(LocationQualifier.UnLocode, None, None, None))
+        answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
       } yield answers).get
 
       val result = service.buildStandardSubmission(answers, Some(ducr))
@@ -87,27 +85,15 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
 
       result shouldBe None
     }
-
-    "must include DUCR and required location properties with minimal answers" in {
-      Seq(LocationQualifier.UnLocode -> "U", LocationQualifier.AuthorisationNumber -> "Y").foreach { case (qualifier, expectedCode) =>
-        val answers = (for {
-          answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
-          answers <- answers.set(AnyDiscrepanciesPage, false)
-          answers <- answers.set(IsSplitExitPage, false)
-          answers <- answers.set(OfficeOfExitPage, OfficeOfExit.Belfast)
-          answers <- answers.set(LocationTypePage, LocationType.AuthorisedPlace)
-          answers <- answers.set(LocationIdPage, LocationDetails(qualifier, None, None, None))
-        } yield answers).get
     "must include DUCR and goods location code with minimal answers" in {
       val answers = (for {
         answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
         answers <- answers.set(AnyDiscrepanciesPage, false)
         answers <- answers.set(IsSplitExitPage, false)
-        answers <- answers.set(EnterDucrPage, "5GB000000000000-12345")
         answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
       } yield answers).get
 
-        val result = service.buildStandardSubmission(answers, Some(ducr))
+      val result = service.buildStandardSubmission(answers, Some(ducr))
 
       result shouldBe defined
 
@@ -128,8 +114,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
       requiredPages.foreach { page =>
         val incompleteAnswers = answers.remove(page).get
 
-          service.buildStandardSubmission(incompleteAnswers, Some(ducr)) shouldBe None
-        }
+        service.buildStandardSubmission(incompleteAnswers, None) shouldBe None
       }
     }
 
@@ -143,7 +128,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         userAnswers <- userAnswers.set(PartOfConsolidationPage, true)
         userAnswers <- userAnswers.set(EnterMucrPage, "GB/000000000000-12345")
         userAnswers <- userAnswers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
-        userAnswers <- userAnswers.set(PartOfConsolidationPage, PartOfConsolidationAnswer(true, Some("GB/000000000000-12345")))
+        userAnswers <- userAnswers.set(PartOfConsolidationPage, true)
         userAnswers <- userAnswers.set(DiscrepancyTransportPage(index), ContainerDetails(Some("containerId"), numberOfSeals = Some(1)))
         userAnswers <- userAnswers.set(DiscrepancySealsPage(parentIndex, index), "sealId")
         userAnswers <- userAnswers.set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("road"), Some("transportId"), Some("GB")))

@@ -31,22 +31,22 @@ import javax.inject.Inject
 class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator {
 
   override val normalRoutes: Page => UserAnswers => Call = {
-    case EnterMrnPage               => _ => createRoute.DucrYesNoController.onPageLoad(NormalMode)
-    case DucrYesNoPage              => ducrYesNoRoute
-    case EnterDucrPage              => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
-    case EoriConfirmationYesNoPage  => eoriConfirmationYesNoRoute
+    case EnterMrnPage              => _ => createRoute.DucrYesNoController.onPageLoad(NormalMode)
+    case DucrYesNoPage             => ducrYesNoRoute
+    case EnterDucrPage             => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
+    case EoriConfirmationYesNoPage => eoriConfirmationYesNoRoute
     case EnterMucrPage =>
       _ => createRoute.GoodsLocationCodeController.onPageLoad(NormalMode)
     case GoodsLocationCodePage =>
       _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
-    case EnterEoriPage              => _ => createRoute.UniqueTraderReferenceController.onPageLoad(NormalMode)
-    case UniqueTraderReferencePage  => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
-    case PartOfConsolidationPage    => partOfConsolidationRoute
-    case LocationTypePage           => _ => createRoute.LocationIdController.onPageLoad(NormalMode)
-    case LocationIdPage             => _ => createRoute.OfficeOfExitController.onPageLoad(NormalMode)
-    case OfficeOfExitPage           => _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
-    case IsSplitExitPage            => isSplitExitRoute
-    case AnyDiscrepanciesPage       => anyDiscrepanciesRoute
+    case EnterEoriPage             => _ => createRoute.UniqueTraderReferenceController.onPageLoad(NormalMode)
+    case UniqueTraderReferencePage => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
+    case PartOfConsolidationPage   => partOfConsolidationRoute
+    case LocationTypePage          => _ => createRoute.LocationIdController.onPageLoad(NormalMode)
+    case LocationIdPage            => _ => createRoute.OfficeOfExitController.onPageLoad(NormalMode)
+    case OfficeOfExitPage          => _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
+    case IsSplitExitPage           => _ => createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
+    case AnyDiscrepanciesPage      => anyDiscrepanciesRoute
     case DiscrepancyConsignmentPage =>
       _ =>
         if (appConfig.loopingEnabled) createRoute.DiscrepancyTransportController.onPageLoad(1, NormalMode)

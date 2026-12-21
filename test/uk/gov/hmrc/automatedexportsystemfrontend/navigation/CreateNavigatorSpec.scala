@@ -111,17 +111,12 @@ class CreateNavigatorSpec extends SpecBase {
         "to AnyDiscrepanciesPage when false" in {
           val userAnswers = emptyUserAnswers.set(IsSplitExitPage, false).success.value
           navigator.nextPage(IsSplitExitPage, NormalMode, userAnswers) shouldBe
-            createRoute.AnyDiscrepanciesController.onPageLoad(NormalMode)
+            createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
         }
         "to DiscrepancyConsignmentPage true" in {
           val userAnswers = emptyUserAnswers.set(IsSplitExitPage, true).success.value
           navigator.nextPage(IsSplitExitPage, NormalMode, userAnswers) shouldBe
             createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
-        }
-        "to JourneyRecovery TEMPORARY when None" in {
-          val userAnswers = emptyUserAnswers
-          navigator.nextPage(IsSplitExitPage, NormalMode, userAnswers) shouldBe
-            problemRoute.JourneyRecoveryController.onPageLoad()
         }
       }
 
@@ -464,306 +459,308 @@ class CreateNavigatorSpec extends SpecBase {
             createRoute.DiscrepancyConsignmentController.onPageLoad(CheckMode)
         }
 
-        "to CYASubmissionPage when IsSplitExitPage is true and DiscrepancyConsignmentPage is answered" in {
-      "navigate from PartOfConsolidationPage" - {
-        "to EnterDucrPage in check mode when true" in {
-          val userAnswers = emptyUserAnswers
-            .set(PartOfConsolidationPage, true)
-            .success
-            .value
-          navigator.nextPage(PartOfConsolidationPage, CheckMode, userAnswers) shouldBe
-            createRoute.EnterMucrController.onPageLoad(CheckMode)
-        }
-        "to CYASubmissionPage when false" in {
-          val userAnswers = emptyUserAnswers
-            .set(PartOfConsolidationPage, false)
-            .success
-            .value
-          navigator.nextPage(PartOfConsolidationPage, CheckMode, userAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      "navigate from GoodsLocationCodePage" - {
-        "to CYASubmissionPage" in {
-          navigator.nextPage(GoodsLocationCodePage, CheckMode, emptyUserAnswers) shouldBe createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      "navigate from AnyDiscrepanciesPage" - {
-        "to IsSplitExitPage when AnyDiscrepanciesPage is true and IsSplitExitPage is unanswered" in {
-          val userAnswers = emptyUserAnswers.set(AnyDiscrepanciesPage, true).success.value
-          navigator.nextPage(AnyDiscrepanciesPage, CheckMode, userAnswers) shouldBe
-            createRoute.IsSplitExitController.onPageLoad(CheckMode)
-        }
-
-        "to CYASubmissionPage when AnyDiscrepanciesPage is true and IsSplitExitPage is answered" in {
-          val userAnswers = emptyUserAnswers
-            .set(AnyDiscrepanciesPage, true)
-            .flatMap(_.set(IsSplitExitPage, true))
-            .success
-            .value
-          navigator.nextPage(AnyDiscrepanciesPage, CheckMode, userAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-
-        "to CYASubmissionPage when AnyDiscrepanciesPage is false" in {
-          val userAnswers = emptyUserAnswers
-            .set(AnyDiscrepanciesPage, false)
-            .success
-            .value
-          navigator.nextPage(AnyDiscrepanciesPage, CheckMode, userAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-
-        "to JourneyRecovery when AnyDiscrepanciesPage is unanswered" in {
-          navigator.nextPage(AnyDiscrepanciesPage, CheckMode, emptyUserAnswers) shouldBe
-            problemRoute.JourneyRecoveryController.onPageLoad()
-        }
-      }
-
-      "navigate from IsSplitExitPage" - {
-        "to DiscrepancyConsignmentPage when DiscrepancyConsignmentPage is unanswered" in {
-          navigator.nextPage(IsSplitExitPage, CheckMode, emptyUserAnswers) shouldBe
-            createRoute.DiscrepancyConsignmentController.onPageLoad(CheckMode)
-        }
-
-        "to CYASubmissionPage when DiscrepancyConsignmentPage is answered" in {
-          val userAnswers = emptyUserAnswers
-            .set(DiscrepancyConsignmentPage, "1")
-            .success
-            .value
-          navigator.nextPage(IsSplitExitPage, CheckMode, userAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      "navigate from DiscrepancyConsignmentPage" - {
-        "to DiscrepancyTransportPage when VisitedDiscrepancySealsPage does not contain true when looping is enabled" in {
-          navigator.nextPage(DiscrepancyConsignmentPage, CheckMode, emptyUserAnswers) shouldBe
-            createRoute.DiscrepancyTransportController.onPageLoad(1, CheckMode)
-        }
-
-        "to CYASubmissionPage when VisitedDiscrepancySealsPage contains true when looping is enabled" in {
-          val userAnswers = emptyUserAnswers.set(VisitedDiscrepancySealsPage(parentIndex), true).success.value
-          navigator.nextPage(DiscrepancyConsignmentPage, CheckMode, userAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-
-        "to DiscrepancyTransportMeans when DiscrepancyTransportMeans does not contain an answer when looping is disabled" in {
-          navigatorWith(false).nextPage(DiscrepancyConsignmentPage, CheckMode, emptyUserAnswers) shouldBe
-            createRoute.DiscrepancyTransportMeansController.onPageLoad(CheckMode)
-        }
-
-        "to CYASubmissionPage when DiscrepancyTransportMeans contains an answer when looping is disabled" in {
-          val userAnswers = emptyUserAnswers
-            .set(
-              DiscrepancyTransportMeansPage,
-              TransportAcrossBorderDetails(Some("transportType"), Some("transportIdNumber"), Some("countryOfRegistration"))
-            )
-            .success
-            .value
-          navigatorWith(false).nextPage(DiscrepancyConsignmentPage, CheckMode, userAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      "navigate from DiscrepancyTransportPage" - {
-        "to DiscrepancySealsPage when VisitedDiscrepancySealsPage does not contain true" in {
-          navigator.nextPage(DiscrepancyTransportPage(parentIndex), CheckMode, emptyUserAnswers) shouldBe
-            createRoute.DiscrepancySealsController.onPageLoad(parentIndex, 1, CheckMode)
-        }
-
-        "to DiscrepancyReferencePage when VisitedDiscrepancySealsPage contains true but VisitedDiscrepancyReferencePage does not contain true" in {
-          val userAnswers = emptyUserAnswers.set(VisitedDiscrepancySealsPage(parentIndex), true).success.value
-          navigator.nextPage(DiscrepancyTransportPage(parentIndex), CheckMode, userAnswers) shouldBe
-            createRoute.DiscrepancyReferenceController.onPageLoad(parentIndex, 1, CheckMode)
-        }
-
-        "to CYASubmission when both VisitedDiscrepancySealsPage and VisitedDiscrepancyReferencePage contain true" in {
-          val userAnswers = emptyUserAnswers
-            .set(VisitedDiscrepancySealsPage(parentIndex), true)
-            .success
-            .value
-            .set(VisitedDiscrepancyReferencePage(parentIndex), true)
-            .success
-            .value
-          navigator.nextPage(DiscrepancyTransportPage(parentIndex), CheckMode, userAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      "navigate from DiscrepancySealsPage" - {
-        "to SealsCYA when DiscrepancySealsPage is answered" in {
-          val userAnswers = emptyUserAnswers.set(DiscrepancySealsPage(parentIndex, 1), "sealIdentifier").success.value
-          navigator.nextPage(DiscrepancySealsPage(parentIndex, 1), CheckMode, userAnswers) shouldBe createRoute.SealsCYAController.onPageLoad(
-            parentIndex,
-            1,
-            CheckMode
-          )
-        }
-
-        "to CYASubmissionPage when DiscrepancySealsPage is unanswered" in {
-          navigator.nextPage(DiscrepancySealsPage(parentIndex, 1), CheckMode, emptyUserAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      "navigate from DiscrepancyReferencePage" - {
-        "to GoodsReferenceCYA when DiscrepancyReferencePage is answered" in {
-          val userAnswers = emptyUserAnswers
-            .set(DiscrepancyReferencePage(parentIndex, 1), "reference")
-            .success
-            .value
-          navigator.nextPage(DiscrepancyReferencePage(parentIndex, 1), CheckMode, userAnswers) shouldBe
-            createRoute.GoodsReferenceCYAController.onPageLoad(parentIndex, 1, CheckMode)
-        }
-
-        "to AddAnotherGoodsReference when DiscrepancyReferencePage is unanswered at current index but there are existing references" in {
-          val userAnswers = emptyUserAnswers.set(DiscrepancyReferencePage(parentIndex, 1), "reference").success.value
-          navigator.nextPage(DiscrepancyReferencePage(parentIndex, 2), CheckMode, userAnswers) shouldBe
-            createRoute.AddAnotherGoodsReferenceController.onPageLoad(parentIndex, None, CheckMode)
-        }
-
-        "to CYASubmission when DiscrepancyReferencePage is unanswered and there's no existing references" in {
-          navigator.nextPage(DiscrepancyReferencePage(parentIndex, 1), CheckMode, emptyUserAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      "navigate from DiscrepancyTransportMeansPage" - {
-        "to DiscrepancyTransportDocPage when DiscrepancyTransportDocPage is unanswered when looping is enabled" in {
-          navigator.nextPage(DiscrepancyTransportMeansPage, CheckMode, emptyUserAnswers) shouldBe
-            createRoute.DiscrepancyTransportDocController.onPageLoad(1, CheckMode)
-        }
-
-        "to CYASubmissionPage when DiscrepancyTransportDocPage is answered when looping is enabled" in {
-          val userAnswers = emptyUserAnswers
-            .set(DiscrepancyTransportDocPage(index), DocumentDetails(None, None))
-            .success
-            .value
-          navigator.nextPage(DiscrepancyTransportMeansPage, CheckMode, userAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-
-        "to DiscrepancyGoods when DiscrepancyGoodsPage is unanswered when looping is disabled" in {
-          navigatorWith(false).nextPage(DiscrepancyTransportMeansPage, CheckMode, emptyUserAnswers) shouldBe
-            createRoute.DiscrepancyGoodsController.onPageLoad(1, CheckMode)
-        }
-
-        "to CYASubmissionPage when DiscrepancyGoodsPage is answered when looping is disabled" in {
-          val userAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
-            .success
-            .value
-          navigatorWith(false).nextPage(DiscrepancyTransportMeansPage, CheckMode, userAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      "navigate from DiscrepancyTransportDocPage" - {
-        "to CYASubmission when Discrepancy Transport doc is unanswered AND no transport documents already exist" in {
-          navigator.nextPage(DiscrepancyTransportDocPage(index), CheckMode, emptyUserAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-
-        "to TransportDocCYA when DiscrepancyTransportDocPage is answered" in {
-          val userAnswers = emptyUserAnswers
-            .set(DiscrepancyTransportDocPage(index), DocumentDetails(Some("1"), Some(1)))
-            .success
-            .value
-          navigator.nextPage(DiscrepancyTransportDocPage(index), CheckMode, userAnswers) shouldBe
-            createRoute.TransportDocCYAController.onPageLoad(index, CheckMode)
-        }
-
-        "to AddAnotherTransportDocPage when DiscrepancyTransportDoc is unanswered at current index but there are existing documents" in {
-          val userAnswers = emptyUserAnswers
-            .set(DiscrepancyTransportDocPage(index), DocumentDetails(Some("1"), Some(1)))
-            .success
-            .value
-          navigator.nextPage(DiscrepancyTransportDocPage(index + 1), CheckMode, userAnswers) shouldBe
-            createRoute.AddAnotherTransportDocController.onPageLoad(None, CheckMode)
-
-        }
-      }
-
-      "navigate from DiscrepancyGoodsPage" - {
-
-        "to CYASubmissionPage when DiscrepancyGoodsPage is unanswered" in {
-          navigator.nextPage(DiscrepancyGoodsPage(1), CheckMode, emptyUserAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-
-        "to AddAnotherGoodsItem when DiscrepancyGoodsPage is not answered and there are existing good items" in {
-          val userAnswers: UserAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
-            .flatMap(_.set(DiscrepancyGoodsPage(2), WhatHasChangedDetails(Some(2), Some("5GB000000000000-123452"), "20", "10")))
-            .success
-            .value
-          navigator.nextPage(DiscrepancyGoodsPage(3), CheckMode, userAnswers) shouldBe
-            createRoute.AddAnotherGoodsItemController.onPageLoad(None, CheckMode)
-        }
-
-        "to DiscrepancyPacking when there is a good item when looping is enabled" in {
-          val userAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("declarationUniqueConsignmentReference"), "newGrossMass", "newNetMass"))
-            .success
-            .value
-          navigator.nextPage(DiscrepancyGoodsPage(1), CheckMode, userAnswers) shouldBe
-            createRoute.DiscrepancyPackingController.onPageLoad(1, 1, CheckMode)
-        }
-
-        "to GoodsItemCYA when DiscrepancyGoodsPage is answered and looping is disabled" in {
-          val userAnswers = emptyUserAnswers
-            .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
-            .success
-            .value
-          navigatorWith(false).nextPage(DiscrepancyGoodsPage(1), CheckMode, userAnswers) shouldBe
-            createRoute.GoodsItemCYAController.onPageLoad(1, CheckMode)
-        }
-      }
-
-      "navigate from DiscrepancyPackingPage" - {
-        "to PackagingDetailsCYA" in {
-          val userAnswers = emptyUserAnswers
-            .set(DiscrepancyPackingPage(1, 1), PackingDetails(Some("packagingCode"), Some(2), Some("shippingMarks")))
-            .success
-            .value
-          navigator.nextPage(DiscrepancyPackingPage(1, 1), CheckMode, userAnswers) shouldBe
-            createRoute.PackagingDetailsCYAController.onPageLoad(1, 1, CheckMode)
-        }
-
-        "to CYASubmissionPage when DiscrepancyPasckingPage is unanswered" in {
-          navigator.nextPage(DiscrepancyPackingPage(1, 1), CheckMode, emptyUserAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
-        }
-      }
-
-      Seq(
-        EnterMrnPage,
-        EnterDucrPage,
-        UniqueTraderReferencePage,
-        PartOfConsolidationPage,
-        EnterMucrPage,
-        GoodsLocationCodePage,
-        LocationTypePage,
-        LocationIdPage,
-        OfficeOfExitPage
-      ).foreach { page =>
-        s"navigate from $page" - {
-          "to CYASubmissionPage" in {
-            navigator.nextPage(page, CheckMode, emptyUserAnswers) shouldBe
+        "navigate from PartOfConsolidationPage" - {
+          "to EnterDucrPage in check mode when true" in {
+            val userAnswers = emptyUserAnswers
+              .set(PartOfConsolidationPage, true)
+              .success
+              .value
+            navigator.nextPage(PartOfConsolidationPage, CheckMode, userAnswers) shouldBe
+              createRoute.EnterMucrController.onPageLoad(CheckMode)
+          }
+          "to CYASubmissionPage when false" in {
+            val userAnswers = emptyUserAnswers
+              .set(PartOfConsolidationPage, false)
+              .success
+              .value
+            navigator.nextPage(PartOfConsolidationPage, CheckMode, userAnswers) shouldBe
               createRoute.CYASubmissionController.onPageLoad()
           }
         }
-      }
 
-      "navigate from an UnknownPage" - {
-        "to CYASubmissionPage" in {
-          case object UnknownPage extends Page
+        "navigate from GoodsLocationCodePage" - {
+          "to CYASubmissionPage" in {
+            navigator.nextPage(GoodsLocationCodePage, CheckMode, emptyUserAnswers) shouldBe createRoute.CYASubmissionController.onPageLoad()
+          }
+        }
 
-          navigator.nextPage(UnknownPage, CheckMode, emptyUserAnswers) shouldBe
-            createRoute.CYASubmissionController.onPageLoad()
+        "navigate from AnyDiscrepanciesPage" - {
+          "to IsSplitExitPage when AnyDiscrepanciesPage is true and IsSplitExitPage is unanswered" in {
+            val userAnswers = emptyUserAnswers.set(AnyDiscrepanciesPage, true).success.value
+            navigator.nextPage(AnyDiscrepanciesPage, CheckMode, userAnswers) shouldBe
+              createRoute.IsSplitExitController.onPageLoad(CheckMode)
+          }
+
+          "to CYASubmissionPage when AnyDiscrepanciesPage is true and IsSplitExitPage is answered" in {
+            val userAnswers = emptyUserAnswers
+              .set(AnyDiscrepanciesPage, true)
+              .flatMap(_.set(IsSplitExitPage, true))
+              .success
+              .value
+            navigator.nextPage(AnyDiscrepanciesPage, CheckMode, userAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+
+          "to CYASubmissionPage when AnyDiscrepanciesPage is false" in {
+            val userAnswers = emptyUserAnswers
+              .set(AnyDiscrepanciesPage, false)
+              .success
+              .value
+            navigator.nextPage(AnyDiscrepanciesPage, CheckMode, userAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+
+          "to JourneyRecovery when AnyDiscrepanciesPage is unanswered" in {
+            navigator.nextPage(AnyDiscrepanciesPage, CheckMode, emptyUserAnswers) shouldBe
+              problemRoute.JourneyRecoveryController.onPageLoad()
+          }
+        }
+
+        "navigate from IsSplitExitPage" - {
+          "to DiscrepancyConsignmentPage when DiscrepancyConsignmentPage is unanswered" in {
+            navigator.nextPage(IsSplitExitPage, CheckMode, emptyUserAnswers) shouldBe
+              createRoute.DiscrepancyConsignmentController.onPageLoad(CheckMode)
+          }
+
+          "to CYASubmissionPage when DiscrepancyConsignmentPage is answered" in {
+            val userAnswers = emptyUserAnswers
+              .set(DiscrepancyConsignmentPage, "1")
+              .success
+              .value
+            navigator.nextPage(IsSplitExitPage, CheckMode, userAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+        }
+
+        "navigate from DiscrepancyConsignmentPage" - {
+          "to DiscrepancyTransportPage when VisitedDiscrepancySealsPage does not contain true when looping is enabled" in {
+            navigator.nextPage(DiscrepancyConsignmentPage, CheckMode, emptyUserAnswers) shouldBe
+              createRoute.DiscrepancyTransportController.onPageLoad(1, CheckMode)
+          }
+
+          "to CYASubmissionPage when VisitedDiscrepancySealsPage contains true when looping is enabled" in {
+            val userAnswers = emptyUserAnswers.set(VisitedDiscrepancySealsPage(parentIndex), true).success.value
+            navigator.nextPage(DiscrepancyConsignmentPage, CheckMode, userAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+
+          "to DiscrepancyTransportMeans when DiscrepancyTransportMeans does not contain an answer when looping is disabled" in {
+            navigatorWith(false).nextPage(DiscrepancyConsignmentPage, CheckMode, emptyUserAnswers) shouldBe
+              createRoute.DiscrepancyTransportMeansController.onPageLoad(CheckMode)
+          }
+
+          "to CYASubmissionPage when DiscrepancyTransportMeans contains an answer when looping is disabled" in {
+            val userAnswers = emptyUserAnswers
+              .set(
+                DiscrepancyTransportMeansPage,
+                TransportAcrossBorderDetails(Some("transportType"), Some("transportIdNumber"), Some("countryOfRegistration"))
+              )
+              .success
+              .value
+            navigatorWith(false).nextPage(DiscrepancyConsignmentPage, CheckMode, userAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+        }
+
+        "navigate from DiscrepancyTransportPage" - {
+          "to DiscrepancySealsPage when VisitedDiscrepancySealsPage does not contain true" in {
+            navigator.nextPage(DiscrepancyTransportPage(parentIndex), CheckMode, emptyUserAnswers) shouldBe
+              createRoute.DiscrepancySealsController.onPageLoad(parentIndex, 1, CheckMode)
+          }
+
+          "to DiscrepancyReferencePage when VisitedDiscrepancySealsPage contains true but VisitedDiscrepancyReferencePage does not contain true" in {
+            val userAnswers = emptyUserAnswers.set(VisitedDiscrepancySealsPage(parentIndex), true).success.value
+            navigator.nextPage(DiscrepancyTransportPage(parentIndex), CheckMode, userAnswers) shouldBe
+              createRoute.DiscrepancyReferenceController.onPageLoad(parentIndex, 1, CheckMode)
+          }
+
+          "to CYASubmission when both VisitedDiscrepancySealsPage and VisitedDiscrepancyReferencePage contain true" in {
+            val userAnswers = emptyUserAnswers
+              .set(VisitedDiscrepancySealsPage(parentIndex), true)
+              .success
+              .value
+              .set(VisitedDiscrepancyReferencePage(parentIndex), true)
+              .success
+              .value
+            navigator.nextPage(DiscrepancyTransportPage(parentIndex), CheckMode, userAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+        }
+
+        "navigate from DiscrepancySealsPage" - {
+          "to SealsCYA when DiscrepancySealsPage is answered" in {
+            val userAnswers = emptyUserAnswers.set(DiscrepancySealsPage(parentIndex, 1), "sealIdentifier").success.value
+            navigator.nextPage(DiscrepancySealsPage(parentIndex, 1), CheckMode, userAnswers) shouldBe createRoute.SealsCYAController.onPageLoad(
+              parentIndex,
+              1,
+              CheckMode
+            )
+          }
+
+          "to CYASubmissionPage when DiscrepancySealsPage is unanswered" in {
+            navigator.nextPage(DiscrepancySealsPage(parentIndex, 1), CheckMode, emptyUserAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+        }
+
+        "navigate from DiscrepancyReferencePage" - {
+          "to GoodsReferenceCYA when DiscrepancyReferencePage is answered" in {
+            val userAnswers = emptyUserAnswers
+              .set(DiscrepancyReferencePage(parentIndex, 1), "reference")
+              .success
+              .value
+            navigator.nextPage(DiscrepancyReferencePage(parentIndex, 1), CheckMode, userAnswers) shouldBe
+              createRoute.GoodsReferenceCYAController.onPageLoad(parentIndex, 1, CheckMode)
+          }
+
+          "to AddAnotherGoodsReference when DiscrepancyReferencePage is unanswered at current index but there are existing references" in {
+            val userAnswers = emptyUserAnswers.set(DiscrepancyReferencePage(parentIndex, 1), "reference").success.value
+            navigator.nextPage(DiscrepancyReferencePage(parentIndex, 2), CheckMode, userAnswers) shouldBe
+              createRoute.AddAnotherGoodsReferenceController.onPageLoad(parentIndex, None, CheckMode)
+          }
+
+          "to CYASubmission when DiscrepancyReferencePage is unanswered and there's no existing references" in {
+            navigator.nextPage(DiscrepancyReferencePage(parentIndex, 1), CheckMode, emptyUserAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+        }
+
+        "navigate from DiscrepancyTransportMeansPage" - {
+          "to DiscrepancyTransportDocPage when DiscrepancyTransportDocPage is unanswered when looping is enabled" in {
+            navigator.nextPage(DiscrepancyTransportMeansPage, CheckMode, emptyUserAnswers) shouldBe
+              createRoute.DiscrepancyTransportDocController.onPageLoad(1, CheckMode)
+          }
+
+          "to CYASubmissionPage when DiscrepancyTransportDocPage is answered when looping is enabled" in {
+            val userAnswers = emptyUserAnswers
+              .set(DiscrepancyTransportDocPage(index), DocumentDetails(None, None))
+              .success
+              .value
+            navigator.nextPage(DiscrepancyTransportMeansPage, CheckMode, userAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+
+          "to DiscrepancyGoods when DiscrepancyGoodsPage is unanswered when looping is disabled" in {
+            navigatorWith(false).nextPage(DiscrepancyTransportMeansPage, CheckMode, emptyUserAnswers) shouldBe
+              createRoute.DiscrepancyGoodsController.onPageLoad(1, CheckMode)
+          }
+
+          "to CYASubmissionPage when DiscrepancyGoodsPage is answered when looping is disabled" in {
+            val userAnswers = emptyUserAnswers
+              .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
+              .success
+              .value
+            navigatorWith(false).nextPage(DiscrepancyTransportMeansPage, CheckMode, userAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+        }
+
+        "navigate from DiscrepancyTransportDocPage" - {
+          "to CYASubmission when Discrepancy Transport doc is unanswered AND no transport documents already exist" in {
+            navigator.nextPage(DiscrepancyTransportDocPage(index), CheckMode, emptyUserAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+
+          "to TransportDocCYA when DiscrepancyTransportDocPage is answered" in {
+            val userAnswers = emptyUserAnswers
+              .set(DiscrepancyTransportDocPage(index), DocumentDetails(Some("1"), Some(1)))
+              .success
+              .value
+            navigator.nextPage(DiscrepancyTransportDocPage(index), CheckMode, userAnswers) shouldBe
+              createRoute.TransportDocCYAController.onPageLoad(index, CheckMode)
+          }
+
+          "to AddAnotherTransportDocPage when DiscrepancyTransportDoc is unanswered at current index but there are existing documents" in {
+            val userAnswers = emptyUserAnswers
+              .set(DiscrepancyTransportDocPage(index), DocumentDetails(Some("1"), Some(1)))
+              .success
+              .value
+            navigator.nextPage(DiscrepancyTransportDocPage(index + 1), CheckMode, userAnswers) shouldBe
+              createRoute.AddAnotherTransportDocController.onPageLoad(None, CheckMode)
+
+          }
+        }
+
+        "navigate from DiscrepancyGoodsPage" - {
+
+          "to CYASubmissionPage when DiscrepancyGoodsPage is unanswered" in {
+            navigator.nextPage(DiscrepancyGoodsPage(1), CheckMode, emptyUserAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+
+          "to AddAnotherGoodsItem when DiscrepancyGoodsPage is not answered and there are existing good items" in {
+            val userAnswers: UserAnswers = emptyUserAnswers
+              .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
+              .flatMap(_.set(DiscrepancyGoodsPage(2), WhatHasChangedDetails(Some(2), Some("5GB000000000000-123452"), "20", "10")))
+              .success
+              .value
+            navigator.nextPage(DiscrepancyGoodsPage(3), CheckMode, userAnswers) shouldBe
+              createRoute.AddAnotherGoodsItemController.onPageLoad(None, CheckMode)
+          }
+
+          "to DiscrepancyPacking when there is a good item when looping is enabled" in {
+            val userAnswers = emptyUserAnswers
+              .set(
+                DiscrepancyGoodsPage(1),
+                WhatHasChangedDetails(Some(1), Some("declarationUniqueConsignmentReference"), "newGrossMass", "newNetMass")
+              )
+              .success
+              .value
+            navigator.nextPage(DiscrepancyGoodsPage(1), CheckMode, userAnswers) shouldBe
+              createRoute.DiscrepancyPackingController.onPageLoad(1, 1, CheckMode)
+          }
+
+          "to GoodsItemCYA when DiscrepancyGoodsPage is answered and looping is disabled" in {
+            val userAnswers = emptyUserAnswers
+              .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
+              .success
+              .value
+            navigatorWith(false).nextPage(DiscrepancyGoodsPage(1), CheckMode, userAnswers) shouldBe
+              createRoute.GoodsItemCYAController.onPageLoad(1, CheckMode)
+          }
+        }
+
+        "navigate from DiscrepancyPackingPage" - {
+          "to PackagingDetailsCYA" in {
+            val userAnswers = emptyUserAnswers
+              .set(DiscrepancyPackingPage(1, 1), PackingDetails(Some("packagingCode"), Some(2), Some("shippingMarks")))
+              .success
+              .value
+            navigator.nextPage(DiscrepancyPackingPage(1, 1), CheckMode, userAnswers) shouldBe
+              createRoute.PackagingDetailsCYAController.onPageLoad(1, 1, CheckMode)
+          }
+
+          "to CYASubmissionPage when DiscrepancyPasckingPage is unanswered" in {
+            navigator.nextPage(DiscrepancyPackingPage(1, 1), CheckMode, emptyUserAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
+        }
+
+        Seq(
+          EnterMrnPage,
+          EnterDucrPage,
+          UniqueTraderReferencePage,
+          EnterMucrPage,
+          GoodsLocationCodePage,
+          LocationTypePage,
+          LocationIdPage,
+          OfficeOfExitPage
+        ).foreach { page =>
+          s"navigate from $page" - {
+            "to CYASubmissionPage" in {
+              navigator.nextPage(page, CheckMode, emptyUserAnswers) shouldBe
+                createRoute.CYASubmissionController.onPageLoad()
+            }
+          }
+        }
+
+        "navigate from an UnknownPage" - {
+          "to CYASubmissionPage" in {
+            case object UnknownPage extends Page
+
+            navigator.nextPage(UnknownPage, CheckMode, emptyUserAnswers) shouldBe
+              createRoute.CYASubmissionController.onPageLoad()
+          }
         }
       }
     }
