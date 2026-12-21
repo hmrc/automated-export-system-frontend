@@ -29,6 +29,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
     val service = new CreateSubmissionDataService
     val parentIndex: Int = 1
     val index = 1
+    val ducr = "5GB000000000000-12345"
 
     "must include a GoodsShipment for a split exit when AnyDiscrepanciesPage is not present" in {
       val userAnswers = for {
@@ -39,6 +40,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         userAnswers <- userAnswers.set(PartOfConsolidationPage, true)
         userAnswers <- userAnswers.set(EnterMucrPage, "GB/000000000000-12345")
         userAnswers <- userAnswers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
+        userAnswers <- userAnswers.set(PartOfConsolidationPage, PartOfConsolidationAnswer(true, Some("GB/000000000000-12345")))
         userAnswers <- userAnswers.set(DiscrepancyTransportPage(index), ContainerDetails(Some("containerId"), numberOfSeals = Some(1)))
         userAnswers <- userAnswers.set(DiscrepancySealsPage(parentIndex, index), "sealId")
         userAnswers <- userAnswers.set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("road"), Some("transportId"), Some("GB")))
@@ -48,7 +50,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         userAnswers <- userAnswers.set(DiscrepancyPackingPage(parentIndex, index), PackingDetails(Some("PK"), Some(1), Some("marks")))
       } yield userAnswers
 
-      val result = service.buildStandardSubmission(userAnswers.get)
+      val result = service.buildStandardSubmission(userAnswers.get, Some(ducr))
 
       result shouldBe defined
       result.value should include("<discrepanciesExist>1</discrepanciesExist>")
@@ -56,6 +58,46 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
       result.value should include("<GoodsShipment>")
     }
 
+    "must be defined when DUCR supplied" in {
+      val answers = (for {
+        answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
+        answers <- answers.set(AnyDiscrepanciesPage, false)
+        answers <- answers.set(IsSplitExitPage, false)
+        answers <- answers.set(OfficeOfExitPage, OfficeOfExit.Belfast)
+        answers <- answers.set(LocationTypePage, LocationType.AuthorisedPlace)
+        answers <- answers.set(LocationIdPage, LocationDetails(LocationQualifier.UnLocode, None, None, None))
+      } yield answers).get
+
+      val result = service.buildStandardSubmission(answers, Some(ducr))
+
+      result shouldBe defined
+    }
+
+    "must return a None when DUCR not supplied" in {
+      val answers = (for {
+        answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
+        answers <- answers.set(AnyDiscrepanciesPage, false)
+        answers <- answers.set(IsSplitExitPage, false)
+        answers <- answers.set(OfficeOfExitPage, OfficeOfExit.Belfast)
+        answers <- answers.set(LocationTypePage, LocationType.AuthorisedPlace)
+        answers <- answers.set(LocationIdPage, LocationDetails(LocationQualifier.UnLocode, None, None, None))
+      } yield answers).get
+
+      val result = service.buildStandardSubmission(answers, None)
+
+      result shouldBe None
+    }
+
+    "must include DUCR and required location properties with minimal answers" in {
+      Seq(LocationQualifier.UnLocode -> "U", LocationQualifier.AuthorisationNumber -> "Y").foreach { case (qualifier, expectedCode) =>
+        val answers = (for {
+          answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
+          answers <- answers.set(AnyDiscrepanciesPage, false)
+          answers <- answers.set(IsSplitExitPage, false)
+          answers <- answers.set(OfficeOfExitPage, OfficeOfExit.Belfast)
+          answers <- answers.set(LocationTypePage, LocationType.AuthorisedPlace)
+          answers <- answers.set(LocationIdPage, LocationDetails(qualifier, None, None, None))
+        } yield answers).get
     "must include DUCR and goods location code with minimal answers" in {
       val answers = (for {
         answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
@@ -65,7 +107,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
       } yield answers).get
 
-      val result = service.buildStandardSubmission(answers)
+        val result = service.buildStandardSubmission(answers, Some(ducr))
 
       result shouldBe defined
 
@@ -86,7 +128,8 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
       requiredPages.foreach { page =>
         val incompleteAnswers = answers.remove(page).get
 
-        service.buildStandardSubmission(incompleteAnswers) shouldBe None
+          service.buildStandardSubmission(incompleteAnswers, Some(ducr)) shouldBe None
+        }
       }
     }
 
@@ -100,6 +143,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         userAnswers <- userAnswers.set(PartOfConsolidationPage, true)
         userAnswers <- userAnswers.set(EnterMucrPage, "GB/000000000000-12345")
         userAnswers <- userAnswers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
+        userAnswers <- userAnswers.set(PartOfConsolidationPage, PartOfConsolidationAnswer(true, Some("GB/000000000000-12345")))
         userAnswers <- userAnswers.set(DiscrepancyTransportPage(index), ContainerDetails(Some("containerId"), numberOfSeals = Some(1)))
         userAnswers <- userAnswers.set(DiscrepancySealsPage(parentIndex, index), "sealId")
         userAnswers <- userAnswers.set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("road"), Some("transportId"), Some("GB")))
@@ -112,7 +156,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         userAnswers <- userAnswers.set(DiscrepancyPackingPage(2, 2), PackingDetails(Some("PK2"), Some(22), Some("marks2")))
       } yield userAnswers
 
-      val result = service.buildStandardSubmission(userAnswers.get)
+      val result = service.buildStandardSubmission(userAnswers.get, Some(ducr))
 
       result shouldBe an[Option[String]]
       result.value should include("<MRN>MRN</MRN>")
@@ -199,7 +243,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- answers.set(DiscrepancyTransportPage(index), ContainerDetails(Some("CONT123"), None))
       } yield answers).get
 
-      val result = service.buildStandardSubmission(userAnswers)
+      val result = service.buildStandardSubmission(userAnswers, Some(ducr))
 
       result shouldBe defined
 
@@ -221,7 +265,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- answers.set(DiscrepancyTransportPage(index), ContainerDetails(Some("CONT123"), None))
       } yield answers).get
 
-      val result = service.buildStandardSubmission(userAnswers)
+      val result = service.buildStandardSubmission(userAnswers, Some(ducr))
 
       result shouldBe defined
 
@@ -251,7 +295,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
 
       cases.foreach { details =>
         val answers = baseAnswers.set(DiscrepancyTransportMeansPage, details).get
-        val result = service.buildStandardSubmission(answers)
+        val result = service.buildStandardSubmission(answers, Some(ducr))
 
         result shouldBe defined
 
@@ -279,7 +323,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- answers.set(IsSplitExitPage, false)
       } yield answers
 
-      val result = service.buildStandardSubmission(userAnswers.get)
+      val result = service.buildStandardSubmission(userAnswers.get, Some(ducr))
 
       result shouldBe defined
       result.value should include("<discrepanciesExist>0</discrepanciesExist>")
@@ -315,7 +359,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- answers.set(DiscrepancyReferencePage(4, 2), "56789")
       } yield answers).get
 
-      val result = service.buildStandardSubmission(baseAnswers)
+      val result = service.buildStandardSubmission(baseAnswers, Some(ducr))
 
       result shouldBe defined
 
@@ -365,7 +409,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
 
       val userAnswers = emptyUserAnswers.set(EnterMrnPage, "MRN").get
 
-      service.buildStandardSubmission(userAnswers) shouldBe None
+      service.buildStandardSubmission(userAnswers, Some(ducr)) shouldBe None
     }
   }
 }

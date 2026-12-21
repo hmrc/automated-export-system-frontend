@@ -121,9 +121,9 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
           "MRN Cannot be amended"
         summaryRow("MRN").select("a").isEmpty shouldBe true
 
-        summaryRow("DUCR").select(".govuk-summary-list__value").text() shouldBe
+        summaryRow("Declaration Unique Consignment Reference (DUCR)").select(".govuk-summary-list__value").text() shouldBe
           "DUCR Cannot be amended"
-        summaryRow("DUCR").select("a").isEmpty shouldBe true
+        summaryRow("Declaration Unique Consignment Reference (DUCR)").select("a").isEmpty shouldBe true
 
         summaryRow("Changes declared?").select(".govuk-summary-list__value").text() shouldBe "No"
         summaryRow("Split exit").select(".govuk-summary-list__value").text() shouldBe "No"
