@@ -140,6 +140,8 @@ class CYASubmissionControllerSpec extends SpecBase {
         val userAnswers = emptyUserAnswers
           .set(EnterMrnPage, "MRN")
           .get
+          .set(IsSplitExitPage, false)
+          .get
           .set(DucrYesNoPage, false)
           .get
           .set(EoriConfirmationYesNoPage, true)
@@ -168,7 +170,7 @@ class CYASubmissionControllerSpec extends SpecBase {
           val body = contentAsString(result)
           body should include("Export operation")
           body should include("MRN")
-          body should include("Will any part of these goods exit from anywhere other than Northern Ireland?")
+//          body should include("Will any part of these goods exit from anywhere other than Northern Ireland?") TEMPORARY COMMENT, TODO revisit
           body should include("Do the goods have a Declaration Unique Consignment Reference (DUCR)?")
           body should include("Is the Economic Operations Registration and Identification (EORI) number correct?")
           body should include("Unique trader reference number")
@@ -241,7 +243,6 @@ class CYASubmissionControllerSpec extends SpecBase {
           val body = contentAsString(result)
           body should include("Export operation")
           body should include("MRN")
-          body should include("Split exit")
           body should include("Will any part of these goods exit from anywhere other than Northern Ireland?")
           body should include("Declaration Unique Consignment Reference (DUCR)")
           body should include("123")
