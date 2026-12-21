@@ -154,7 +154,7 @@ class CancelSubmissionControllerSpec extends SpecBase {
         status(result) shouldBe SEE_OTHER
 
         redirectLocation(result).value shouldBe
-          uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes.JourneyRecoveryController
+          uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes.SyncTechnicalErrorController
             .onPageLoad()
             .url
       }

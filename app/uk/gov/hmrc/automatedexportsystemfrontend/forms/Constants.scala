@@ -27,6 +27,10 @@ object Constants {
   lazy val ducrRegex =
     "^[0-9][A-Z][A-Z][0-9A-Z\\(\\)\\-/]{6,32}|GB/[0-9A-Z]{3,4}-[0-9A-Z]{5,28}|GB/[0-9A-Z]{9,12}-[0-9A-Z]{1,23}|A:[0-9A-Z]{3}[0-9]{8}|C:[A-Z]{3}[0-9A-Z]{3,30}$"
 
+  lazy val eoriMaxLength = 17
+  lazy val eoriRegex =
+    "^(?:(?:GB|XI)\\d{12}(?:\\d{3})?|(?:AT|BE|BG|CY|CZ|DE|DK|EE|ES|FI|FR|GR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK)[A-Z0-9]{1,15})$"
+
   // UK_ParentUCRType pattern
   lazy val mucrMaxLength = 35
   lazy val mucrRegex = "^GB/[0-9A-Z]{3,4}-[0-9A-Z]{5,29}|GB/[0-9A-Z]{9,12}-[0-9A-Z]{1,23}|A:[0-9A-Z]{3}[0-9]{8}|C:[A-Z]{3}[0-9A-Z]{3,30}$"
@@ -73,6 +77,9 @@ object Constants {
 
   lazy val referenceNumberRegex = "^\\P{Z}(.{0,68}\\P{Z})?$"
   lazy val referenceNumberMaxLength = 70
+
+  lazy val uniqueTraderReferenceRegex = "^[A-Za-z0-9]{1,17}$"
+  lazy val uniqueTraderReferenceMaxLength = 17
 
   lazy val numberOfSealsMaxValue = 9999
 

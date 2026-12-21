@@ -22,7 +22,7 @@ import play.api.mvc.{Action, AnyContent, Flash, MessagesControllerComponents}
 import uk.gov.hmrc.automatedexportsystemfrontend.connectors.AutomatedExportSystemConnector
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.{problem, submission}
-import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.{EnterDucrPage, EnterMrnPage}
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.EnterMrnPage
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CreateSubmissionDataService
 import uk.gov.hmrc.automatedexportsystemfrontend.utils.UserAnswerHelper
@@ -46,10 +46,11 @@ class SubmissionController @Inject() (
 
   def standardSubmit: Action[AnyContent] =
     (actionBuilder andThen getData andThen requireData).async { implicit request =>
-      submissionDataService.buildStandardSubmission(request.userAnswers) match {
+      val resolvedDucr = DucrResolver.resolve(request.userAnswers, request.eori)
+      submissionDataService.buildStandardSubmission(request.userAnswers, resolvedDucr) match {
         case Some(xmlSubmission) =>
           val mrnOpt = request.userAnswers.get(EnterMrnPage)
-          val ducrOpt = request.userAnswers.get(EnterDucrPage)
+          val ducrOpt = resolvedDucr
           val doSubmission =
             automatedExportSystemConnector
               .submitIE507a(xmlSubmission)
@@ -63,7 +64,7 @@ class SubmissionController @Inject() (
               .recoverWith { case scala.util.control.NonFatal(ex) =>
                 logger.warn("Unexpected error from standard submission", ex)
                 sessionRepository.set(userAnswerHelper.removeStandardSubmissionAnswers(request.userAnswers)).map { _ =>
-                  Redirect(problem.routes.JourneyRecoveryController.onPageLoad().url)
+                  Redirect(problem.routes.SyncTechnicalErrorController.onPageLoad().url)
                 }
               }
           doSubmission

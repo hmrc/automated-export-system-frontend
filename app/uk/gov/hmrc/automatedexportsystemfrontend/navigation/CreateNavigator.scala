@@ -31,15 +31,22 @@ import javax.inject.Inject
 class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator {
 
   override val normalRoutes: Page => UserAnswers => Call = {
-    case EnterMrnPage            => _ => createRoute.EnterDucrController.onPageLoad(NormalMode)
-    case EnterDucrPage           => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
-    case PartOfConsolidationPage => partOfConsolidationRoute
-    case EnterMucrPage           => _ => createRoute.LocationTypeController.onPageLoad(NormalMode)
-    case LocationTypePage        => _ => createRoute.LocationIdController.onPageLoad(NormalMode)
-    case LocationIdPage          => _ => createRoute.OfficeOfExitController.onPageLoad(NormalMode)
-    case OfficeOfExitPage        => _ => createRoute.AnyDiscrepanciesController.onPageLoad(NormalMode)
-    case AnyDiscrepanciesPage    => anyDiscrepanciesRoute
-    case IsSplitExitPage         => _ => createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
+    case EnterMrnPage              => _ => createRoute.DucrYesNoController.onPageLoad(NormalMode)
+    case DucrYesNoPage             => ducrYesNoRoute
+    case EnterDucrPage             => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
+    case EoriConfirmationYesNoPage => eoriConfirmationYesNoRoute
+    case EnterMucrPage =>
+      _ => createRoute.GoodsLocationCodeController.onPageLoad(NormalMode)
+    case GoodsLocationCodePage =>
+      _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
+    case EnterEoriPage             => _ => createRoute.UniqueTraderReferenceController.onPageLoad(NormalMode)
+    case UniqueTraderReferencePage => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
+    case PartOfConsolidationPage   => partOfConsolidationRoute
+    case LocationTypePage          => _ => createRoute.LocationIdController.onPageLoad(NormalMode)
+    case LocationIdPage            => _ => createRoute.OfficeOfExitController.onPageLoad(NormalMode)
+    case OfficeOfExitPage          => _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
+    case IsSplitExitPage           => _ => createRoute.DiscrepancyConsignmentController.onPageLoad(NormalMode)
+    case AnyDiscrepanciesPage      => anyDiscrepanciesRoute
     case DiscrepancyConsignmentPage =>
       _ =>
         if (appConfig.loopingEnabled) createRoute.DiscrepancyTransportController.onPageLoad(1, NormalMode)
@@ -65,9 +72,12 @@ class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator
   }
 
   override val checkRoutes: Page => UserAnswers => Call = {
+    case DucrYesNoPage              => ducrYesNoCheckRoute
+    case EoriConfirmationYesNoPage  => eoriConfirmationYesNoCheckRoute
+    case EnterEoriPage              => enterEoriCheckRoute
+    case IsSplitExitPage            => isSplitExitCheckRoute
     case PartOfConsolidationPage    => partOfConsolidationCheckRoute
     case AnyDiscrepanciesPage       => anyDiscrepanciesCheckRoute
-    case IsSplitExitPage            => isSplitExitCheckRoute
     case DiscrepancyConsignmentPage => discrepancyConsignmentCheckRoute
     case DiscrepancyTransportPage(transportEquipmentIndex) =>
       userAnswers => discrepancyTransportEquipmentRoute(userAnswers, transportEquipmentIndex, CheckMode)
@@ -87,10 +97,24 @@ class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator
     case _ => _ => createRoute.CYASubmissionController.onPageLoad()
   }
 
+  private def ducrYesNoRoute(answers: UserAnswers): Call =
+    answers.get(DucrYesNoPage) match {
+      case Some(true)  => createRoute.EnterDucrController.onPageLoad(NormalMode)
+      case Some(false) => createRoute.EoriConfirmationYesNoController.onPageLoad(NormalMode)
+      case None        => problemRoute.JourneyRecoveryController.onPageLoad()
+    }
+
+  private def eoriConfirmationYesNoRoute(answers: UserAnswers): Call =
+    answers.get(EoriConfirmationYesNoPage) match {
+      case Some(true)  => createRoute.UniqueTraderReferenceController.onPageLoad(NormalMode)
+      case Some(false) => createRoute.EnterEoriController.onPageLoad(NormalMode)
+      case None        => problemRoute.JourneyRecoveryController.onPageLoad()
+    }
+
   private def partOfConsolidationRoute(answers: UserAnswers): Call =
     answers.get(PartOfConsolidationPage) match {
       case Some(true)  => createRoute.EnterMucrController.onPageLoad(NormalMode)
-      case Some(false) => createRoute.LocationTypeController.onPageLoad(NormalMode)
+      case Some(false) => createRoute.GoodsLocationCodeController.onPageLoad(NormalMode)
       case None        => problemRoute.JourneyRecoveryController.onPageLoad()
     }
 
@@ -106,6 +130,47 @@ class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator
       case Some(true)  => createRoute.IsSplitExitController.onPageLoad(NormalMode)
       case Some(false) => createRoute.CYASubmissionController.onPageLoad()
       case None        => problemRoute.JourneyRecoveryController.onPageLoad()
+    }
+
+  private def ducrYesNoCheckRoute(answers: UserAnswers): Call =
+    answers.get(DucrYesNoPage) match {
+      case Some(true) =>
+        if (answers.get(EnterDucrPage).isEmpty) {
+          createRoute.EnterDucrController.onPageLoad(CheckMode)
+        } else {
+          createRoute.CYASubmissionController.onPageLoad()
+        }
+      case Some(false) =>
+        if (answers.get(EoriConfirmationYesNoPage).isEmpty) {
+          createRoute.EoriConfirmationYesNoController.onPageLoad(CheckMode)
+        } else {
+          createRoute.CYASubmissionController.onPageLoad()
+        }
+      case None => problemRoute.JourneyRecoveryController.onPageLoad()
+    }
+
+  private def eoriConfirmationYesNoCheckRoute(answers: UserAnswers): Call =
+    answers.get(EoriConfirmationYesNoPage) match {
+      case Some(true) =>
+        if (answers.get(UniqueTraderReferencePage).isEmpty) {
+          createRoute.UniqueTraderReferenceController.onPageLoad(CheckMode)
+        } else {
+          createRoute.CYASubmissionController.onPageLoad()
+        }
+      case Some(false) =>
+        if (answers.get(EnterEoriPage).isEmpty) {
+          createRoute.EnterEoriController.onPageLoad(CheckMode)
+        } else {
+          createRoute.CYASubmissionController.onPageLoad()
+        }
+      case None => problemRoute.JourneyRecoveryController.onPageLoad()
+    }
+
+  private def enterEoriCheckRoute(answers: UserAnswers): Call =
+    if (answers.get(UniqueTraderReferencePage).isEmpty) {
+      createRoute.UniqueTraderReferenceController.onPageLoad(CheckMode)
+    } else {
+      createRoute.CYASubmissionController.onPageLoad()
     }
 
   private def isSplitExitCheckRoute(answers: UserAnswers): Call =

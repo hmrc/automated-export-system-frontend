@@ -16,37 +16,33 @@
 
 package uk.gov.hmrc.automatedexportsystemfrontend.models
 
-import uk.gov.hmrc.automatedexportsystemfrontend.models.IE507a.TypeOfLocation
 import uk.gov.hmrc.automatedexportsystemfrontend.views.submission.lookups.SubmissionLookups
 
 import java.time.format.DateTimeFormatter
 
 object ViewSubmissionViewModelMapper {
 
-  private def boolToString(value: Boolean): String = if (value) "Yes" else "No"
-  def toViewModel(response: SingleSubmissionResponse): ViewSubmissionViewModel =
+  private def boolToString(value: Boolean): String =
+    if (value) "Yes" else "No"
+
+  def toViewModel(response: SingleSubmissionResponse): ViewSubmissionViewModel = {
+    val consignment = response.goodsShipment.consignment
+
     ViewSubmissionViewModel(
       submissionId = response.submissionId,
       mrn = response.exportOperation.mrn,
-      ducr = response.goodsShipment.map(_.consignment.referenceNumberUCR).getOrElse(""),
-      officeOfExit = response.customsOfficeOfExitActual.referenceNumber,
+      ducr = consignment.referenceNumberUCR,
+      goodsLocationCode = consignment.locationOfGoods.goodsLocationCode,
       submittedDate = response.updatedAt.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME),
       status = SubmissionLookups.mapStatus(response.status),
-      discrepancyConsignment = response.goodsShipment.flatMap(_.consignment.modeOfTransportAtTheBorder.map(_.toString)),
-      locationType = response.goodsShipment
-        .map(_.consignment.locationOfGoods.typeOfLocation)
-        .map(LocationType.mapLocationType)
-        .map(_.toString),
-      locationUnlocode = response.goodsShipment.flatMap(_.consignment.locationOfGoods.UNLocode),
-      locationAdditionalIdentifier = response.goodsShipment.flatMap(_.consignment.locationOfGoods.additionalIdentifier),
-      locationAuthorisationReferenceNumber = response.goodsShipment.flatMap(_.consignment.locationOfGoods.authorisationNumber),
-      partOfConsolidation = response.goodsShipment.map(_.consignment.parentUCRID.isDefined),
-      mucr = response.goodsShipment.flatMap(_.consignment.parentUCRID),
+      discrepancyConsignment = consignment.modeOfTransportAtTheBorder.map(_.toString),
+      partOfConsolidation = Some(consignment.parentUCRID.isDefined),
+      mucr = consignment.parentUCRID,
       anyDiscrepancies = boolToString(response.exportOperation.discrepanciesExist == 1),
       isSplitExit = boolToString(response.exportOperation.splitIndicator == 1),
-      locationQualifier = response.goodsShipment.map(_.consignment.locationOfGoods.qualifierOfIdentification),
       errors = response.metadata
         .map(metadata => SubmissionErrorMapper.toMessageKeys(metadata.errors))
         .getOrElse(Seq.empty)
     )
+  }
 }

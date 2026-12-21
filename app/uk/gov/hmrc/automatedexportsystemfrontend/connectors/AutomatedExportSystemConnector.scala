@@ -58,15 +58,15 @@ class AutomatedExportSystemConnector @Inject() (frontendAppConfig: FrontendAppCo
 
   def getSubmissionSummaryResponses()(implicit hc: HeaderCarrier): Future[SubmissionSummaryResponseList] =
     httpClient
-      .get(url"${frontendAppConfig.automatedExportSystemApi}/submissions")
+      .get(url"${frontendAppConfig.automatedExportSystemApi}/submissionSummaries")
       .execute[HttpResponse]
       .flatMap { response =>
         response.status match {
           case OK =>
             Future.successful(SubmissionSummaryResponseParser.parse(XML.loadString(response.body)))
           case _ =>
-            logger.error(s"Failed to retrieve submissions from /automated-export-system/submissions with status : ${response.status}")
-            Future.failed(UpstreamErrorResponse("Unexpected response from /automated-export-system/submissions", response.status))
+            logger.error(s"Failed to retrieve submissions from /automated-export-system/submissionSummaries with status : ${response.status}")
+            Future.failed(UpstreamErrorResponse("Unexpected response from /automated-export-system/submissionSummaries", response.status))
         }
       }
 
