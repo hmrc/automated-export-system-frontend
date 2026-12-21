@@ -17,17 +17,17 @@
 package uk.gov.hmrc.automatedexportsystemfrontend.queries
 
 import play.api.libs.json.JsPath
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{UserAnswers, WhatHasChangedDetails}
-import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancyGoodsPage
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{GoodsItemEntry, UserAnswers}
+import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.{DiscrepancyGoodsEntryPage, DiscrepancyGoodsMeasurePage, DiscrepancyGoodsPage}
 
 import scala.util.Try
 
-case object DiscrepancyGoods extends Gettable[List[WhatHasChangedDetails]] with Settable[List[WhatHasChangedDetails]] {
+case object DiscrepancyGoods extends Gettable[List[GoodsItemEntry]] with Settable[List[GoodsItemEntry]] {
   override def path: JsPath = JsPath \ "standard" \ "discrepancyGoods"
 
   val maxDiscrepancyGoods: Int = 999
 
-  def getAll(userAnswers: UserAnswers): List[WhatHasChangedDetails] = userAnswers.get(this).getOrElse(Nil)
+  def getAll(userAnswers: UserAnswers): List[GoodsItemEntry] = userAnswers.get(this).getOrElse(Nil)
 
   def count(userAnswers: UserAnswers): Int = getAll(userAnswers).size
 
@@ -38,5 +38,8 @@ case object DiscrepancyGoods extends Gettable[List[WhatHasChangedDetails]] with 
   def nextIndex(userAnswers: UserAnswers): Int = count(userAnswers) + 1
 
   def removeOne(userAnswers: UserAnswers, goodsItemIndex: Int): Try[UserAnswers] =
-    userAnswers.remove(DiscrepancyGoodsPage(goodsItemIndex))
+    userAnswers.remove(DiscrepancyGoodsEntryPage(goodsItemIndex))
+
+  def isComplete(userAnswers: UserAnswers, goodsItemIndex: Int): Boolean =
+    userAnswers.get(DiscrepancyGoodsMeasurePage(goodsItemIndex)).isDefined
 }

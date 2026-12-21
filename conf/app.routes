@@ -155,6 +155,11 @@ POST       /discrepancy-goods/:goodsItemIndex                       uk.gov.hmrc.
 GET        /change-discrepancy-goods/:goodsItemIndex                 uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.DiscrepancyGoodsController.onPageLoad(goodsItemIndex: Int, mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode)
 POST       /change-discrepancy-goods/:goodsItemIndex                 uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.DiscrepancyGoodsController.onSubmit(goodsItemIndex: Int, mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode)
 
+GET        /discrepancy-weight/:goodsItemIndex                        uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.DiscrepancyGoodsMeasureController.onPageLoad(goodsItemIndex: Int, mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode)
+POST       /discrepancy-weight/:goodsItemIndex                       uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.DiscrepancyGoodsMeasureController.onSubmit(goodsItemIndex: Int, mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode)
+GET        /change-discrepancy-weight/:goodsItemIndex                 uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.DiscrepancyGoodsMeasureController.onPageLoad(goodsItemIndex: Int, mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode)
+POST       /change-discrepancy-weight/:goodsItemIndex                 uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.DiscrepancyGoodsMeasureController.onSubmit(goodsItemIndex: Int, mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode)
+
 GET        /discrepancy-goods-check-answers/:goodsItemIndex          uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.GoodsItemCYAController.onPageLoad(goodsItemIndex: Int, mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode)
 GET        /change-discrepancy-goods-check-answers/:goodsItemIndex   uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.GoodsItemCYAController.onPageLoad(goodsItemIndex: Int, mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode)
 
@@ -243,6 +248,7 @@ POST       /amend/check-your-answers/:submissionId          uk.gov.hmrc.automate
 
 GET        /amend/change-check-your-answers/:submissionId   uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.AmendCYASubmissionController.onPageLoad(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode, submissionId: String)
 POST       /amend/change-check-your-answers/:submissionId   uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.AmendCYASubmissionController.onSubmit(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.CheckMode, submissionId: String)
+
 GET        /amend/start/:submissionId                       uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.ViewSingleSubmissionController.startAmend(submissionId: String)
 
 GET        /amend/office-of-exit/:submissionId                        uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend.AmendOfficeOfExitController.onPageLoad(mode: uk.gov.hmrc.automatedexportsystemfrontend.models.Mode = uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode, submissionId: String)

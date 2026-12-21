@@ -20,8 +20,7 @@ import play.api.i18n.Messages
 import play.api.test.Helpers
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, NormalMode, WhatHasChangedDetails}
-import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancyGoodsPage
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, GoodsDetails, GoodsItemEntry, GoodsMeasure, NormalMode, WhatHasChangedDetails}
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyGoods
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 
@@ -29,14 +28,16 @@ class AddAnotherGoodsItemViewModelSpec extends SpecBase {
 
   private implicit val messages: Messages = Helpers.stubMessages()
 
+  private def goodsItemsList(n: Int) = (1 to n).map { number =>
+    GoodsItemEntry(GoodsDetails(number, Some(s"5GB0000000-$number")), GoodsMeasure(number.toString, number.toString))
+  }.toList
+
   val userAnswers = emptyUserAnswers
-    .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
-    .get
+    .set(DiscrepancyGoods, List(GoodsItemEntry(GoodsDetails(1, Some("5GB0000000-1")), GoodsMeasure("20", "10"))))
+    .success
+    .value
 
   val maxGoods: Int = DiscrepancyGoods.maxDiscrepancyGoods
-  private def goodsItemsList(n: Int): List[WhatHasChangedDetails] = (1 to n).map { number =>
-    WhatHasChangedDetails(Some(number), Some(s"5GB0000000-$number"), number.toString, number.toString)
-  }.toList
 
   "AddAnotherGoodsItemViewModel" - {
     "rows" - {

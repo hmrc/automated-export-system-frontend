@@ -72,7 +72,7 @@ class AmendDiscrepancyGoodsSummarySpec extends AnyFreeSpec with Matchers with Ge
 
       AmendDiscrepancyGoodsSummary.grossMassRow(grossMass, "submissionId", true) shouldBe Some(
         SummaryListRowViewModel(
-          key = "discrepancyGoods.newGrossMass.checkYourAnswersLabel",
+          key = "discrepancyGoods.grossMass.checkYourAnswersLabel",
           value = ValueViewModel(HtmlContent("20")),
           actions = Seq(
             ActionItemViewModel(
@@ -81,13 +81,13 @@ class AmendDiscrepancyGoodsSummarySpec extends AnyFreeSpec with Matchers with Ge
                 .onPageLoad(CheckMode, "submissionId")
                 .url
             )
-              .withVisuallyHiddenText("discrepancyGoods.newGrossMass.change.hidden")
+              .withVisuallyHiddenText("discrepancyGoods.grossMass.change.hidden")
           )
         )
       )
       AmendDiscrepancyGoodsSummary.netMassRow(netMass, "submissionId", true) shouldBe Some(
         SummaryListRowViewModel(
-          key = "discrepancyGoods.newNetMass.checkYourAnswersLabel",
+          key = "discrepancyGoods.netMass.checkYourAnswersLabel",
           value = ValueViewModel(HtmlContent("10")),
           actions = Seq(
             ActionItemViewModel(
@@ -96,7 +96,7 @@ class AmendDiscrepancyGoodsSummarySpec extends AnyFreeSpec with Matchers with Ge
                 .onPageLoad(CheckMode, "submissionId")
                 .url
             )
-              .withVisuallyHiddenText("discrepancyGoods.newNetMass.change.hidden")
+              .withVisuallyHiddenText("discrepancyGoods.netMass.change.hidden")
           )
         )
       )
@@ -126,14 +126,14 @@ class AmendDiscrepancyGoodsSummarySpec extends AnyFreeSpec with Matchers with Ge
 
       AmendDiscrepancyGoodsSummary.grossMassRow(grossMass, "submissionId", false) shouldBe Some(
         SummaryListRowViewModel(
-          key = "discrepancyGoods.newGrossMass.checkYourAnswersLabel",
+          key = "discrepancyGoods.grossMass.checkYourAnswersLabel",
           value = ValueViewModel(HtmlContent("20")),
           actions = Seq.empty
         )
       )
       AmendDiscrepancyGoodsSummary.netMassRow(netMass, "submissionId", false) shouldBe Some(
         SummaryListRowViewModel(
-          key = "discrepancyGoods.newNetMass.checkYourAnswersLabel",
+          key = "discrepancyGoods.netMass.checkYourAnswersLabel",
           value = ValueViewModel(HtmlContent("10")),
           actions = Seq.empty
         )

@@ -24,15 +24,18 @@ import play.api.test.Helpers.*
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, NormalMode, UserAnswers, WhatHasChangedDetails}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, GoodsDetails, GoodsItemEntry, GoodsMeasure, NormalMode}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancyGoodsPage
+import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyGoods
 
 class GoodsItemCYAControllerSpec extends SpecBase with MockitoSugar {
 
-  val userAnswers: UserAnswers = emptyUserAnswers
-    .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
-    .flatMap(_.set(DiscrepancyGoodsPage(2), WhatHasChangedDetails(Some(2), Some("5GB000000000000-123452"), "20", "10")))
-    .flatMap(_.set(DiscrepancyGoodsPage(3), WhatHasChangedDetails(Some(3), Some("5GB000000000000-123453"), "20", "10")))
+  private def goodsItemsList(n: Int) = (1 to n).map { number =>
+    GoodsItemEntry(GoodsDetails(number, Some(s"5GB0000000-$number")), GoodsMeasure(number.toString, number.toString))
+  }.toList
+
+  val userAnswers = emptyUserAnswers
+    .set(DiscrepancyGoods, goodsItemsList(3))
     .success
     .value
 
@@ -55,16 +58,16 @@ class GoodsItemCYAControllerSpec extends SpecBase with MockitoSugar {
         body should include("Check your answers")
         body should include("Declaration goods item number")
         body should include("2")
-        body should include("Declaration Unique Consignment Reference (DUCR)")
-        body should include("5GB000000000000-123452")
-        body should include("New gross mass")
-        body should include("20")
-        body should include("New net mass")
-        body should include("10")
+        body should include("Unique Consignment Reference (UCR)")
+        body should include("5GB0000000-2")
+        body should include("Gross mass")
+        body should include("2")
+        body should include("Net mass")
+        body should include("2")
         body should include("""Change<span class="govuk-visually-hidden"> declaration goods item number</span>""")
         body should include("""Change<span class="govuk-visually-hidden"> Declaration Unique Consignment Reference (DUCR)</span>""")
-        body should include("""Change<span class="govuk-visually-hidden"> new net mass</span>""")
-        body should include("""Change<span class="govuk-visually-hidden"> new gross mass</span>""")
+        body should include("""Change<span class="govuk-visually-hidden"> net mass</span>""")
+        body should include("""Change<span class="govuk-visually-hidden"> gross mass</span>""")
         body should include(s"""href="${createRoute.AddAnotherGoodsItemController.onPageLoad(None, NormalMode).url}"""")
       }
     }
@@ -86,24 +89,44 @@ class GoodsItemCYAControllerSpec extends SpecBase with MockitoSugar {
         body should include("Check your answers")
         body should include("Declaration goods item number")
         body should include("2")
-        body should include("Declaration Unique Consignment Reference (DUCR)")
-        body should include("5GB000000000000-123452")
-        body should include("New gross mass")
-        body should include("20")
-        body should include("New net mass")
-        body should include("10")
+        body should include("Unique Consignment Reference (UCR)")
+        body should include("5GB0000000-2")
+        body should include("gross mass")
+        body should include("2")
+        body should include("net mass")
+        body should include("2")
         body should include("""Change<span class="govuk-visually-hidden"> declaration goods item number</span>""")
         body should include("""Change<span class="govuk-visually-hidden"> Declaration Unique Consignment Reference (DUCR)</span>""")
-        body should include("""Change<span class="govuk-visually-hidden"> new net mass</span>""")
-        body should include("""Change<span class="govuk-visually-hidden"> new gross mass</span>""")
+        body should include("""Change<span class="govuk-visually-hidden"> net mass</span>""")
+        body should include("""Change<span class="govuk-visually-hidden"> gross mass</span>""")
         body should include(s"""href="${createRoute.AddAnotherGoodsItemController.onPageLoad(None, CheckMode).url}"""")
+      }
+    }
+
+    "must redirect to the measure page when masses are missing" in {
+      val userAnswers = emptyUserAnswers
+        .set(DiscrepancyGoodsPage(1), GoodsDetails(1, Some("GB00000-1")))
+        .success
+        .value
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers))
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .build()
+
+      running(application) {
+        val request = FakeRequest(GET, createRoute.GoodsItemCYAController.onPageLoad(1, NormalMode).url)
+
+        val result = route(application, request).value
+
+        status(result) shouldBe SEE_OTHER
+        redirectLocation(result).value shouldBe createRoute.DiscrepancyGoodsMeasureController.onPageLoad(1, NormalMode).url
       }
     }
 
     "must redirect to Journey Recovery for a GET if it is an empty index" in {
 
       val userAnswers = emptyUserAnswers
-        .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
+        .set(DiscrepancyGoods, goodsItemsList(1))
         .get
 
       val application = applicationBuilder(userAnswers = Some(userAnswers))
@@ -116,6 +139,7 @@ class GoodsItemCYAControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) shouldBe SEE_OTHER
+
         redirectLocation(result).value shouldBe problemRoute.JourneyRecoveryController.onPageLoad().url
       }
     }

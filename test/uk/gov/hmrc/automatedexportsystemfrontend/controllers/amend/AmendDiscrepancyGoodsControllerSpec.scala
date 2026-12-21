@@ -78,15 +78,9 @@ class AmendDiscrepancyGoodsControllerSpec extends SpecBase with MockitoSugar {
         status(result) shouldBe OK
 
         val body = contentAsString(result)
-        body should include("Tell us what’s changed")
-        body should include("Enter the details of any changes to the goods.")
+        body should include("Declaration goods item number")
         body should include("Goods item number")
-        body should include("Declaration Unique Consignment Reference (DUCR)")
-        body should include("If you wish to amend the DUCR from the original IE501 message.")
-        body should include("New gross mass in kilograms")
-        body should include("The total weight of the goods, including all packaging and containers.")
-        body should include("New net mass in kilograms")
-        body should include("The weight of the goods only.")
+        body should include("Unique Consignment Reference (UCR)(optional)")
       }
     }
 
@@ -105,8 +99,8 @@ class AmendDiscrepancyGoodsControllerSpec extends SpecBase with MockitoSugar {
         status(result) shouldBe OK
 
         val body = contentAsString(result)
-        body should include("Tell us what’s changed")
-        body should include("Enter the details of any changes to the goods.")
+        body should include("Goods item number")
+        body should include("Declaration goods item number")
         body should include("Goods item number")
         body should include("""id="declarationGoodsItemNumber"""")
         body should include("""name="declarationGoodsItemNumber"""")
