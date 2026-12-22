@@ -21,6 +21,7 @@ import play.api.test.Helpers
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 
 class ViewSubmissionsViewModelSpec extends SpecBase {
 
@@ -31,20 +32,35 @@ class ViewSubmissionsViewModelSpec extends SpecBase {
       reference = s"ref-$i",
       mrn = mrn,
       ducr = s"DUCR$i",
+      locationOfGoods = s"GLC$i",
       submittedDate = "1 Jan 2026",
       submissionStatus = SubmissionStatus("site.status.accepted", "govuk-tag--green")
     )
 
   "ViewSubmissionsViewModel.table" - {
 
-    "should have four headings" in {
-      ViewSubmissionsViewModel(Seq(summary(1)), None).table.head.value.size shouldBe 4
+    "should have five headings in prototype order" in {
+      val headings = ViewSubmissionsViewModel(Seq(summary(1)), None).table.head.value
+
+      headings.map(_.content) shouldBe Seq(
+        Text(messages("viewSubmissions.mrn")),
+        Text(messages("viewSubmissions.ducr")),
+        Text(messages("viewSubmissions.locationOfGoods")),
+        Text(messages("site.submitted")),
+        Text(messages("site.status"))
+      )
     }
 
-    "should have one row per summary with four cells" in {
+    "should have one row per summary with five cells" in {
       val rows = ViewSubmissionsViewModel(Seq(summary(1), summary(2)), None).table.rows
       rows.size shouldBe 2
-      rows.foreach(_.size shouldBe 4)
+      rows.foreach(_.size shouldBe 5)
+    }
+
+    "should display the location of goods in the third column" in {
+      val rows = ViewSubmissionsViewModel(Seq(summary(1), summary(2)), None).table.rows
+      rows.head(2).content shouldBe Text("GLC1")
+      rows(1)(2).content shouldBe Text("GLC2")
     }
 
     "should link the MRN to the submission" in {

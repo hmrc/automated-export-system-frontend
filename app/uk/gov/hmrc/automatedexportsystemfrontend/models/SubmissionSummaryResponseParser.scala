@@ -43,6 +43,11 @@ object SubmissionSummaryResponseParser {
       val status =
         (submission \ "status").text.trim.toInt
 
+      val glc =
+        (submission \ "glc").headOption
+          .map(_.text.trim)
+          .filter(_.nonEmpty)
+
       val metadata =
         (submission \ "metadata").headOption.map { metadata =>
           SingleSubmissionMetadata(errors = (metadata \ "error").map { error =>
@@ -61,7 +66,15 @@ object SubmissionSummaryResponseParser {
           })
         }
 
-      SubmissionSummaryResponse(submissionId = submissionId, mrn = mrn, ducr = ducr, updatedAt = updatedAt, status = status, metadata = metadata)
+      SubmissionSummaryResponse(
+        submissionId = submissionId,
+        mrn = mrn,
+        ducr = ducr,
+        updatedAt = updatedAt,
+        status = status,
+        metadata = metadata,
+        glc = glc
+      )
     }
 
     SubmissionSummaryResponseList(submissions)

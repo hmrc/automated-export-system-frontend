@@ -27,6 +27,8 @@ import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.TestFixture.{testAuthorityId, testGroupId}
 import uk.gov.hmrc.automatedexportsystemfrontend.views.html.IndexView
 import uk.gov.hmrc.http.SessionKeys
+import org.jsoup.Jsoup
+import uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode
 
 import scala.concurrent.Future
 
@@ -56,6 +58,27 @@ class IndexControllerSpec extends SpecBase {
 
         status(result) shouldBe OK
         val body = contentAsString(result)
+
+        val document = Jsoup.parse(body)
+
+        document.select("h1").text() shouldBe
+          "Submit an IE507(a) before goods exit Northern Ireland"
+
+        body should include("Use this service to notify HMRC about indirect exports that will exit the UK through Northern Ireland.")
+        body should include("You can also view or cancel your existing notifications.")
+        body should include("Who this service is for")
+        body should include("Before you start")
+        document.select("h3").text() should include("You’ll need")
+        body should include("Make sure you")
+
+        val startButton = document.select("a.govuk-button--start")
+
+        startButton.size() shouldBe 1
+        startButton.text() shouldBe "Start now"
+        startButton.attr("href") shouldBe
+          routes.WhatDoYouWantToDoController.onPageLoad(NormalMode).url
+
+        document.select("""a[href="https://www.gov.uk/eori"]""").size() shouldBe 1
       }
     }
   }

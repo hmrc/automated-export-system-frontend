@@ -38,7 +38,7 @@ class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator
     case EnterMucrPage =>
       _ => createRoute.GoodsLocationCodeController.onPageLoad(NormalMode)
     case GoodsLocationCodePage =>
-      _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
+      _ => createRoute.AnyDiscrepanciesController.onPageLoad(NormalMode)
     case EnterEoriPage             => _ => createRoute.UniqueTraderReferenceController.onPageLoad(NormalMode)
     case UniqueTraderReferencePage => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
     case PartOfConsolidationPage   => partOfConsolidationRoute

@@ -25,7 +25,8 @@ case class SubmissionSummaryResponse(
   ducr: Option[String],
   updatedAt: LocalDateTime,
   status: Int,
-  metadata: Option[SingleSubmissionMetadata] = None
+  metadata: Option[SingleSubmissionMetadata] = None,
+  glc: Option[String] = None
 )
 
 case class SubmissionSummaryResponseList(submissions: Seq[SubmissionSummaryResponse])

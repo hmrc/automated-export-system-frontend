@@ -58,6 +58,7 @@ class SubmissionViewModelMapperSpec extends AnyWordSpec with Matchers {
             submissionId = submissionId,
             mrn = "26GB0000X6524786A9",
             ducr = Some("GB123456789012"),
+            glc = Some("GBAUBELBELGVM"),
             updatedAt = LocalDateTime.parse("2026-08-03T00:00:00"),
             status = 1
           )
@@ -73,6 +74,7 @@ class SubmissionViewModelMapperSpec extends AnyWordSpec with Matchers {
       summary.reference shouldBe submissionId.toString
       summary.mrn shouldBe "26GB0000X6524786A9"
       summary.ducr shouldBe "GB123456789012"
+      summary.locationOfGoods shouldBe "GBAUBELBELGVM"
       summary.submittedDate should not be empty
       summary.submissionStatus shouldBe SubmissionStatus("site.status.accepted", "govuk-tag--green")
     }
@@ -130,6 +132,14 @@ class SubmissionViewModelMapperSpec extends AnyWordSpec with Matchers {
 
     "should paginate when there are 26 submissions" in {
       SubmissionViewModelMapper.toViewModel(response(26), Some(1)).pagination.get.items.get.size shouldBe 2
+    }
+
+    "should leave location of goods empty when no code is returned" in {
+      val submission = response(1).submissions.head.copy(glc = None)
+
+      val result = SubmissionViewModelMapper.toViewModel(SubmissionSummaryResponseList(Seq(submission)), None)
+
+      result.summaries.head.locationOfGoods shouldBe ""
     }
 
     "should link Previous and Next to the adjacent pages" in {

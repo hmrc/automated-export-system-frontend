@@ -61,10 +61,54 @@ class WhatDoYouWantToDoControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) shouldBe OK
         val body = contentAsString(result)
-        body should include("automated-export-system-frontend")
+        body should include("Submit an IE507(a) before goods exit Northern Ireland")
         body should include("What do you want to do?")
         body should include("Submit a new notification")
         body should include("View or cancel an existing notification")
+      }
+    }
+
+    Seq(
+      WhatDoYouWantToDo.SubmitNew ->
+        uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.EnterMrnController.onPageLoad(NormalMode).url,
+      WhatDoYouWantToDo.ViewOrCancel ->
+        uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes.ViewSubmissionsController.onPageLoad().url
+    ).foreach { case (choice, expectedUrl) =>
+      s"must navigate to the correct page when $choice is selected" in {
+        val mockSessionRepository = mock[SessionRepository]
+
+        when(mockSessionRepository.set(any()))
+          .thenReturn(Future.successful(true))
+
+        val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+          .overrides(
+            bind[SessionRepository].toInstance(mockSessionRepository),
+            bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector)
+          )
+          .build()
+
+        running(application) {
+          val request = FakeRequest(POST, whatDoYouWantToDoRoute)
+            .withFormUrlEncodedBody("value" -> choice.toString)
+
+          val result = route(application, request).value
+
+          status(result) shouldBe SEE_OTHER
+          redirectLocation(result).value shouldBe expectedUrl
+        }
+      }
+    }
+
+    "must display an error when no task is selected" in {
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+        .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
+        .build()
+
+      running(application) {
+        val result = route(application, FakeRequest(POST, whatDoYouWantToDoRoute)).value
+
+        status(result) shouldBe BAD_REQUEST
+        contentAsString(result) should include("Select what you want to do")
       }
     }
 
@@ -85,7 +129,7 @@ class WhatDoYouWantToDoControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) shouldBe OK
         val body = contentAsString(result)
-        body should include("automated-export-system-frontend")
+        body should include("Submit an IE507(a) before goods exit Northern Ireland")
         body should include("What do you want to do?")
         body should include("Submit a new notification")
         body should include("checked")
