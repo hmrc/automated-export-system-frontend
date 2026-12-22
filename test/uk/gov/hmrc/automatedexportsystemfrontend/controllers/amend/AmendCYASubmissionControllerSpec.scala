@@ -151,6 +151,11 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
         )
 
         assertChangeLink(
+          "Will any part of these goods exit from anywhere other than Northern Ireland?",
+          amendRoute.AmendIsSplitExitController.onPageLoad(CheckMode, submissionId).url
+        )
+
+        assertChangeLink(
           "Goods exit location",
           amendRoute.AmendGoodsLocationCodeController
             .onPageLoad(CheckMode, submissionId)

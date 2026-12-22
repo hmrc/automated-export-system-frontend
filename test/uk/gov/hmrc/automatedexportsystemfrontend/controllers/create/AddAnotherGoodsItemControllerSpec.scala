@@ -24,7 +24,7 @@ import play.api.test.Helpers.*
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes as createRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.controllers.problem.routes as problemRoute
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, NormalMode, UserAnswers, WhatHasChangedDetails}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, GoodsDetails, GoodsItemEntry, GoodsMeasure, NormalMode, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancyGoodsPage
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyGoods
 
@@ -32,10 +32,12 @@ class AddAnotherGoodsItemControllerSpec extends SpecBase with MockitoSugar {
 
   val maxGoodsItem: Int = DiscrepancyGoods.maxDiscrepancyGoods
 
-  val userAnswers: UserAnswers = emptyUserAnswers
-    .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
-    .flatMap(_.set(DiscrepancyGoodsPage(2), WhatHasChangedDetails(Some(2), Some("5GB000000000000-123452"), "20", "10")))
-    .flatMap(_.set(DiscrepancyGoodsPage(3), WhatHasChangedDetails(Some(3), Some("5GB000000000000-123453"), "20", "10")))
+  private def goodsItemsList(n: Int) = (1 to n).map { number =>
+    GoodsItemEntry(GoodsDetails(number, Some(s"5GB0000000-$number")), GoodsMeasure(number.toString, number.toString))
+  }.toList
+
+  val userAnswers = emptyUserAnswers
+    .set(DiscrepancyGoods, goodsItemsList(3))
     .success
     .value
 
@@ -75,12 +77,8 @@ class AddAnotherGoodsItemControllerSpec extends SpecBase with MockitoSugar {
 
       "must return OK and the correct view for a GET without pagination" in {
 
-        val goodsItemsList = (1 to 25).map { number =>
-          WhatHasChangedDetails(Some(number), Some(s"5GB0000000-$number"), number.toString, number.toString)
-        }.toList
-
         val userAnswers = emptyUserAnswers
-          .set(DiscrepancyGoods, goodsItemsList)
+          .set(DiscrepancyGoods, goodsItemsList(25))
           .success
           .value
 
@@ -148,12 +146,8 @@ class AddAnotherGoodsItemControllerSpec extends SpecBase with MockitoSugar {
 
       "must redirect back to AddAnother without a page when pagination has not started but page 1 is provided for a GET" in {
 
-        val goodsItemsList = (1 to 25).map { number =>
-          WhatHasChangedDetails(Some(number), Some(s"5GB0000000-$number"), number.toString, number.toString)
-        }.toList
-
         val userAnswers = emptyUserAnswers
-          .set(DiscrepancyGoods, goodsItemsList)
+          .set(DiscrepancyGoods, goodsItemsList(25))
           .success
           .value
 
@@ -173,12 +167,8 @@ class AddAnotherGoodsItemControllerSpec extends SpecBase with MockitoSugar {
 
       "must redirect back to AddAnother with page 1 when pagination has started and no page is provided for a GET" in {
 
-        val goodsItemsList = (1 to 26).map { number =>
-          WhatHasChangedDetails(Some(number), Some(s"5GB0000000-$number"), number.toString, number.toString)
-        }.toList
-
         val userAnswers = emptyUserAnswers
-          .set(DiscrepancyGoods, goodsItemsList)
+          .set(DiscrepancyGoods, goodsItemsList(26))
           .success
           .value
 
@@ -266,11 +256,8 @@ class AddAnotherGoodsItemControllerSpec extends SpecBase with MockitoSugar {
         }
 
         "must return a Bad Request when no option chosen and max limit not reached while preserving pagination page number" in {
-          val goodsItemsList = (1 to 51).map { number =>
-            WhatHasChangedDetails(Some(number), Some(s"5GB0000000-$number"), number.toString, number.toString)
-          }.toList
 
-          val userAnswers = emptyUserAnswers.set(DiscrepancyGoods, goodsItemsList).success.value
+          val userAnswers = emptyUserAnswers.set(DiscrepancyGoods, goodsItemsList(51)).success.value
 
           val application = applicationBuilder(userAnswers = Some(userAnswers))
             .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector))
@@ -293,12 +280,8 @@ class AddAnotherGoodsItemControllerSpec extends SpecBase with MockitoSugar {
 
         "must redirect to final CYA page when maximum items reached" in {
 
-          val goodsItemsList = (1 to maxGoodsItem).map { number =>
-            WhatHasChangedDetails(Some(number), Some(s"5GB0000000-$number"), number.toString, number.toString)
-          }.toList
-
           val userAnswers = emptyUserAnswers
-            .set(DiscrepancyGoods, goodsItemsList)
+            .set(DiscrepancyGoods, goodsItemsList(maxGoodsItem))
             .success
             .value
 

@@ -20,6 +20,7 @@ import org.scalatest.matchers.must.Matchers.{mustBe, mustNot}
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.models.*
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
+import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyGoods
 
 class AnyDiscrepanciesPageSpec extends SpecBase {
 
@@ -52,7 +53,7 @@ class AnyDiscrepanciesPageSpec extends SpecBase {
             .set(DiscrepancyTransportDocPage(index), DocumentDetails(Some("1"), Some(1234)))
             .success
             .value
-            .set(DiscrepancyGoodsPage(index), WhatHasChangedDetails(Some(1), Some("ducr"), "newGrossMass", "newNetMass"))
+            .set(DiscrepancyGoods, List(GoodsItemEntry(GoodsDetails(1, Some("5GB0000000-1")), GoodsMeasure("1", "1"))))
             .success
             .value
             .set(DiscrepancyPackingPage(parentIndex, index), PackingDetails(Some("packagingCode"), Some(2), Some("shippingMarks")))
@@ -97,7 +98,7 @@ class AnyDiscrepanciesPageSpec extends SpecBase {
             .set(DiscrepancyTransportDocPage(index), DocumentDetails(Some("1"), Some(1234)))
             .success
             .value
-            .set(DiscrepancyGoodsPage(index), WhatHasChangedDetails(Some(1), Some("ducr"), "newGrossMass", "newNetMass"))
+            .set(DiscrepancyGoods, List(GoodsItemEntry(GoodsDetails(1, Some("5GB0000000-1")), GoodsMeasure("1", "1"))))
             .success
             .value
             .set(DiscrepancyPackingPage(parentIndex, index), PackingDetails(Some("packagingCode"), Some(2), Some("shippingMarks")))

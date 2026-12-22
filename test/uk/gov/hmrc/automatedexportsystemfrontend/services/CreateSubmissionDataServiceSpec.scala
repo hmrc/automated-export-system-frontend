@@ -19,6 +19,7 @@ package uk.gov.hmrc.automatedexportsystemfrontend.services
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.models.*
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
+import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancyGoods
 
 import scala.language.postfixOps
 
@@ -36,14 +37,19 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         userAnswers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
         userAnswers <- userAnswers.set(IsSplitExitPage, true)
         userAnswers <- userAnswers.set(DiscrepancyConsignmentPage, "1")
+        userAnswers <- userAnswers.set(EnterDucrPage, "5GB000000000000-12345")
         userAnswers <- userAnswers.set(PartOfConsolidationPage, true)
         userAnswers <- userAnswers.set(EnterMucrPage, "GB/000000000000-12345")
         userAnswers <- userAnswers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
+        userAnswers <- userAnswers.set(PartOfConsolidationPage, true)
         userAnswers <- userAnswers.set(DiscrepancyTransportPage(index), ContainerDetails(Some("containerId"), numberOfSeals = Some(1)))
         userAnswers <- userAnswers.set(DiscrepancySealsPage(parentIndex, index), "sealId")
         userAnswers <- userAnswers.set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("road"), Some("transportId"), Some("GB")))
         userAnswers <- userAnswers.set(DiscrepancyTransportDocPage(index), DocumentDetails(Some("1"), Some(1234)))
-        userAnswers <- userAnswers.set(DiscrepancyGoodsPage(index), WhatHasChangedDetails(Some(1), Some("5GB000000000000-12345"), "20", "10"))
+        userAnswers <- userAnswers.set(
+          DiscrepancyGoods,
+          List(GoodsItemEntry(GoodsDetails(1, Some("5GB000000000000-12345")), GoodsMeasure("20", "10")))
+        )
         userAnswers <- userAnswers.set(DiscrepancyReferencePage(parentIndex, index), "1")
         userAnswers <- userAnswers.set(DiscrepancyPackingPage(parentIndex, index), PackingDetails(Some("PK"), Some(1), Some("marks")))
       } yield userAnswers
@@ -56,6 +62,33 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
       result.value should include("<GoodsShipment>")
     }
 
+    "must be defined when DUCR supplied" in {
+      val answers = (for {
+        answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
+        answers <- answers.set(AnyDiscrepanciesPage, false)
+        answers <- answers.set(IsSplitExitPage, false)
+        answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
+      } yield answers).get
+
+      val result = service.buildStandardSubmission(answers, Some(ducr))
+
+      result shouldBe defined
+    }
+
+    "must return a None when DUCR not supplied" in {
+      val answers = (for {
+        answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
+        answers <- answers.set(AnyDiscrepanciesPage, false)
+        answers <- answers.set(IsSplitExitPage, false)
+        answers <- answers.set(OfficeOfExitPage, OfficeOfExit.Belfast)
+        answers <- answers.set(LocationTypePage, LocationType.AuthorisedPlace)
+        answers <- answers.set(LocationIdPage, LocationDetails(LocationQualifier.UnLocode, None, None, None))
+      } yield answers).get
+
+      val result = service.buildStandardSubmission(answers, None)
+
+      result shouldBe None
+    }
     "must be defined when DUCR supplied" in {
       val answers = (for {
         answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
@@ -121,17 +154,24 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         userAnswers <- userAnswers.set(AnyDiscrepanciesPage, false)
         userAnswers <- userAnswers.set(IsSplitExitPage, false)
         userAnswers <- userAnswers.set(DiscrepancyConsignmentPage, "1")
+        userAnswers <- userAnswers.set(EnterDucrPage, "5GB000000000000-12345")
         userAnswers <- userAnswers.set(PartOfConsolidationPage, true)
         userAnswers <- userAnswers.set(EnterMucrPage, "GB/000000000000-12345")
         userAnswers <- userAnswers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
+        userAnswers <- userAnswers.set(PartOfConsolidationPage, true)
         userAnswers <- userAnswers.set(DiscrepancyTransportPage(index), ContainerDetails(Some("containerId"), numberOfSeals = Some(1)))
         userAnswers <- userAnswers.set(DiscrepancySealsPage(parentIndex, index), "sealId")
         userAnswers <- userAnswers.set(DiscrepancyTransportMeansPage, TransportAcrossBorderDetails(Some("road"), Some("transportId"), Some("GB")))
         userAnswers <- userAnswers.set(DiscrepancyTransportDocPage(index), DocumentDetails(Some("1"), Some(1234)))
         userAnswers <- userAnswers.set(DiscrepancyReferencePage(parentIndex, index), "1")
-        userAnswers <- userAnswers.set(DiscrepancyGoodsPage(index), WhatHasChangedDetails(Some(1), Some("5GB000000000000-12345"), "20", "10"))
+        userAnswers <- userAnswers.set(
+          DiscrepancyGoods,
+          List(
+            GoodsItemEntry(GoodsDetails(1, Some("5GB000000000000-12345")), GoodsMeasure("20", "10")),
+            GoodsItemEntry(GoodsDetails(2, Some("5GB000000000000-123452")), GoodsMeasure("202", "102"))
+          )
+        )
         userAnswers <- userAnswers.set(DiscrepancyPackingPage(parentIndex, index), PackingDetails(Some("PK"), Some(1), Some("marks")))
-        userAnswers <- userAnswers.set(DiscrepancyGoodsPage(2), WhatHasChangedDetails(Some(2), Some("5GB000000000000-123452"), "202", "102"))
         userAnswers <- userAnswers.set(DiscrepancyPackingPage(2, 1), PackingDetails(Some("PK1"), Some(11), Some("marks1")))
         userAnswers <- userAnswers.set(DiscrepancyPackingPage(2, 2), PackingDetails(Some("PK2"), Some(22), Some("marks2")))
       } yield userAnswers
@@ -218,6 +258,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
         answers <- answers.set(AnyDiscrepanciesPage, true)
         answers <- answers.set(IsSplitExitPage, false)
+        answers <- answers.set(EnterDucrPage, "5GB000000000000-12345")
         answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
         answers <- answers.set(DiscrepancyTransportPage(index), ContainerDetails(Some("CONT123"), None))
       } yield answers).get
@@ -239,6 +280,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
         answers <- answers.set(AnyDiscrepanciesPage, true)
         answers <- answers.set(IsSplitExitPage, false)
+        answers <- answers.set(EnterDucrPage, "5GB000000000000-12345")
         answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
         answers <- answers.set(DiscrepancyTransportPage(index), ContainerDetails(Some("CONT123"), None))
       } yield answers).get
@@ -259,6 +301,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
         answers <- answers.set(AnyDiscrepanciesPage, true)
         answers <- answers.set(IsSplitExitPage, false)
+        answers <- answers.set(EnterDucrPage, "5GB000000000000-12345")
         answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
       } yield answers).get
 
@@ -293,6 +336,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
     "must include the DUCR in GoodsShipment when there are no discrepancies" in {
       val userAnswers = for {
         answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
+        answers <- answers.set(EnterDucrPage, "5GB000000000000-12345")
         answers <- answers.set(PartOfConsolidationPage, false)
         answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
         answers <- answers.set(AnyDiscrepanciesPage, false)
@@ -317,6 +361,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
         answers <- answers.set(AnyDiscrepanciesPage, true)
         answers <- answers.set(IsSplitExitPage, false)
+        answers <- answers.set(EnterDucrPage, "5GB000000000000-12345")
         answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
         answers <- answers.set(DiscrepancyTransportPage(parentIndex), ContainerDetails(None, None))
         answers <- answers.set(DiscrepancySealsPage(parentIndex, index), "sealId1")

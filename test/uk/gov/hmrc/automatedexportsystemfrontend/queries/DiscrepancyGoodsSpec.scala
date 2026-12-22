@@ -18,25 +18,27 @@ package uk.gov.hmrc.automatedexportsystemfrontend.queries
 
 import org.scalatest.matchers.must.Matchers.{mustBe, mustNot}
 import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
-import uk.gov.hmrc.automatedexportsystemfrontend.models.{UserAnswers, WhatHasChangedDetails}
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{GoodsDetails, GoodsItemEntry, GoodsMeasure, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.*
 
 class DiscrepancyGoodsSpec extends SpecBase {
 
   val userAnswers: UserAnswers = emptyUserAnswers
-    .set(DiscrepancyGoodsPage(1), WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"))
-    .flatMap(_.set(DiscrepancyGoodsPage(2), WhatHasChangedDetails(Some(2), Some("5GB000000000000-123452"), "20", "10")))
-    .flatMap(_.set(DiscrepancyGoodsPage(3), WhatHasChangedDetails(Some(3), Some("5GB000000000000-123453"), "20", "10")))
+    .set(DiscrepancyGoods, goodsItemsList(3))
     .success
     .value
+
+  private def goodsItemsList(n: Int) = (1 to n).map { number =>
+    GoodsItemEntry(GoodsDetails(number, Some(s"5GB000000000000-12345$number")), GoodsMeasure("20", "10"))
+  }.toList
 
   "DiscrepancyGoods" - {
     ".getAll" - {
       "must get all of the DiscrepancyGoods data" in {
         val expected = List(
-          WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"),
-          WhatHasChangedDetails(Some(2), Some("5GB000000000000-123452"), "20", "10"),
-          WhatHasChangedDetails(Some(3), Some("5GB000000000000-123453"), "20", "10")
+          GoodsItemEntry(GoodsDetails(1, Some("5GB000000000000-123451")), GoodsMeasure("20", "10")),
+          GoodsItemEntry(GoodsDetails(2, Some("5GB000000000000-123452")), GoodsMeasure("20", "10")),
+          GoodsItemEntry(GoodsDetails(3, Some("5GB000000000000-123453")), GoodsMeasure("20", "10"))
         )
 
         DiscrepancyGoods.getAll(userAnswers) mustBe expected
@@ -82,11 +84,16 @@ class DiscrepancyGoodsSpec extends SpecBase {
         val updatedUserAnswers = DiscrepancyGoods.removeOne(userAnswers, 2).success.value
 
         val expected = List(
-          WhatHasChangedDetails(Some(1), Some("5GB000000000000-123451"), "20", "10"),
-          WhatHasChangedDetails(Some(3), Some("5GB000000000000-123453"), "20", "10")
+          GoodsItemEntry(GoodsDetails(1, Some("5GB000000000000-123451")), GoodsMeasure("20", "10")),
+          GoodsItemEntry(GoodsDetails(3, Some("5GB000000000000-123453")), GoodsMeasure("20", "10"))
         )
 
         DiscrepancyGoods.getAll(updatedUserAnswers) mustBe expected
+      }
+
+      "should return nothing for exists after removing the only item" in {
+        val single = emptyUserAnswers.set(DiscrepancyGoodsPage(1), GoodsDetails(1, None)).success.value
+        DiscrepancyGoods.exists(DiscrepancyGoods.removeOne(single, 1).success.value, 1) shouldBe false
       }
     }
 

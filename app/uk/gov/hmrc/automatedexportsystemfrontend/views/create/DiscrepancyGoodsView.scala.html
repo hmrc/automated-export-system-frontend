@@ -28,24 +28,6 @@
 
 @(form: Form[_], goodsItemIndex: Int, mode: Mode)(implicit request: Request[_], messages: Messages)
 
-@declarationUniqueConsignmentReferenceHint = {
-    <div id="declarationUniqueConsignmentReferenceHint" class="govuk-hint">
-        @messages("discrepancyGoods.declarationUniqueConsignmentReference.hint")
-    </div>
-}
-
-@newGrossMassHint = {
-    <div id="newGrossMassHint" class="govuk-hint">
-        @messages("discrepancyGoods.newGrossMass.hint")
-    </div>
-}
-
-@newNetMassHint = {
-    <div id="newNetMassHint" class="govuk-hint">
-        @messages("discrepancyGoods.newNetMass.hint")
-    </div>
-}
-
 @layout(pageTitle = title(form, messages("discrepancyGoods.title"))) {
 
     @formHelper(action = createRoute.DiscrepancyGoodsController.onSubmit(goodsItemIndex, mode), Symbol("autoComplete") -> "off") {
@@ -60,13 +42,9 @@
 
         <h1 class="govuk-heading-l govuk-!-margin-bottom-3">@messages("discrepancyGoods.heading")</h1>
 
-        <div id="discrepancyGoodsHint" class="govuk-hint">
-            @messages("discrepancyGoods.hint")
-        </div>
-
         @govukInput(
             InputViewModel(
-                field = form("goodsItem.declarationGoodsItemNumber"),
+                field = form("declarationGoodsItemNumber"),
                 label = LabelViewModel(messages("discrepancyGoods.goodsItemNumber"))
             )
             .withWidth(Fixed5)
@@ -74,31 +52,10 @@
 
         @govukInput(
             InputViewModel(
-                field = form("goodsItem.declarationUniqueConsignmentReference"),
+                field = form("declarationUniqueConsignmentReference"),
                 label = LabelViewModel(messages("discrepancyGoods.declarationUniqueConsignmentReference"))
             )
-            .withHint(HintViewModel(HtmlContent(declarationUniqueConsignmentReferenceHint)))
             .withWidth(Fixed20)
-        )
-
-        @govukInput(
-            InputViewModel(
-                field = form("goodsItem.newGrossMass"),
-                label = LabelViewModel(messages("discrepancyGoods.newGrossMass"))
-            )
-            .withHint(HintViewModel(HtmlContent(newGrossMassHint)))
-            .withWidth(Fixed5)
-            .withSuffix(PrefixOrSuffix(content = Text(messages("site.kg.suffix"))))
-        )
-
-        @govukInput(
-            InputViewModel(
-                field = form("goodsItem.newNetMass"),
-                label = LabelViewModel(messages("discrepancyGoods.newNetMass"))
-            )
-            .withHint(HintViewModel(HtmlContent(newNetMassHint)))
-            .withWidth(Fixed5)
-            .withSuffix(PrefixOrSuffix(content = Text(messages("site.kg.suffix"))))
         )
 
         @govukButton(

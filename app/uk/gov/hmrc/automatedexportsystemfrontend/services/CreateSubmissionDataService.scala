@@ -112,9 +112,9 @@ class CreateSubmissionDataService @Inject() extends Logging {
   private def collectGoodsItem(userAnswers: UserAnswers): List[GoodsItem] =
     DiscrepancyGoods.getAll(userAnswers).zipWithIndex.map { (goods, index) =>
       GoodsItem(
-        goods.declarationGoodsItemNumber,
-        goods.declarationUniqueConsignmentReference,
-        Commodity(goods.newGrossMass, goods.newNetMass),
+        Some(goods.details.declarationGoodsItemNumber),
+        goods.details.declarationUniqueConsignmentReference,
+        Commodity(goods.masses.grossMass, goods.masses.netMass),
         collectPackaging(userAnswers, index + 1)
       )
     }

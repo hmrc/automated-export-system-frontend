@@ -31,7 +31,7 @@ class AmendDiscrepancyGoodsFormProviderSpec extends StringFieldBehaviours with I
     val requiredKey = "discrepancyGoods.error.goodsItemNumber.required"
     val lengthKey = "discrepancyGoods.error.goodsItemNumber.length"
 //    val invalidKey = "discrepancyGoods.error.goodsItemNumber.invalid"
-    val maxLength = 9999
+    val maxLength = 999
 
     behave like intFieldWithMaximum(form, fieldName, maxLength, FormError(fieldName, lengthKey, Seq(maxLength)))
 
@@ -72,7 +72,7 @@ class AmendDiscrepancyGoodsFormProviderSpec extends StringFieldBehaviours with I
 
     "bind successfully when no ducr value is provided" in {
       val data =
-        Map("declarationGoodsItemNumber" -> "1234", "declarationUniqueConsignmentReference" -> "", "newGrossMass" -> "20", "newNetMass" -> "10")
+        Map("declarationGoodsItemNumber" -> "123", "declarationUniqueConsignmentReference" -> "", "newGrossMass" -> "20", "newNetMass" -> "10")
 
       val result = form.bind(data)
 

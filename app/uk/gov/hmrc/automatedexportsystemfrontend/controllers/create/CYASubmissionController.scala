@@ -34,8 +34,8 @@ import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.{DiscrepancyConsig
 import uk.gov.hmrc.automatedexportsystemfrontend.services.CodeListService
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.GoodsLocationCodePage
 
-import scala.concurrent.ExecutionContext
 import javax.inject.Inject
+import scala.concurrent.ExecutionContext
 
 class CYASubmissionController @Inject() (
   override val messagesApi: MessagesApi,
