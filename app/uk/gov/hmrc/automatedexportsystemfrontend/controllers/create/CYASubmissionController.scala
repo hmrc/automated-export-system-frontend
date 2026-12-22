@@ -85,8 +85,12 @@ class CYASubmissionController @Inject() (
                   .row(userAnswers, locationDescription)
                   .toSeq
               ),
-              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, modeDescription, typeDescription, countryDescription).flatten),
-              SummaryListViewModel(DiscrepancyGoodsSummary.finalCYARows(userAnswers))
+              SummaryListViewModel(AnyDiscrepanciesSummary.row(userAnswers).toSeq),
+              SummaryListViewModel(IsSplitExitSummary.row(userAnswers).toSeq),
+              SummaryListViewModel(discrepancyRowsGenerator(userAnswers).flatten),
+              SummaryListViewModel(DiscrepancyGoodsSummary.finalCYARows(userAnswers)),
+              SummaryListViewModel(DiscrepancyConsignmentSummary.row(userAnswers, modeDescription).toSeq),
+              SummaryListViewModel(DiscrepancyTransportMeansSummary.rows(userAnswers, typeDescription, countryDescription).toSeq.flatten)
             )
           )
         }
@@ -102,32 +106,15 @@ class CYASubmissionController @Inject() (
       EnterEoriSummary.row(answers),
       UniqueTraderReferenceSummary.row(answers),
       PartOfConsolidationSummary.row(answers),
-      EnterMucrSummary.row(answers),
-      IsSplitExitSummary.row(answers),
-      AnyDiscrepanciesSummary.row(answers)
+      EnterMucrSummary.row(answers)
     )
 
-  private def discrepancyRowsGenerator(
-    answers: UserAnswers,
-    transportDescription: Option[String],
-    transportTypeDescription: Option[String],
-    nationalityDescription: Option[String]
-  )(implicit messages: Messages): Seq[Option[SummaryListRow]] = {
-    val transportEquipmentRows =
-      (1 to DiscrepancyTransportEquipment.count(answers)).flatMap { transportEquipmentIndex =>
-        DiscrepancyTransportSummary
-          .rows(transportEquipmentIndex, answers, CheckMode)
-          .toSeq
-          .flatten
-          .map(Some(_))
-      }
-
-    Seq(DiscrepancyConsignmentSummary.row(answers, transportDescription)) ++
-      transportEquipmentRows ++
-      DiscrepancyTransportMeansSummary
-        .rows(answers, transportTypeDescription, nationalityDescription)
+  private def discrepancyRowsGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
+    (1 to DiscrepancyTransportEquipment.count(answers)).flatMap { transportEquipmentIndex =>
+      DiscrepancyTransportSummary
+        .rows(transportEquipmentIndex, answers, CheckMode)
         .toSeq
         .flatten
         .map(Some(_))
-  }
+    }
 }

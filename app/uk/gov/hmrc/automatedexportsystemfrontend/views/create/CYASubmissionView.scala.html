@@ -25,8 +25,12 @@
 @(
     exportOperationList: SummaryList,
     locationOfGoodsList: SummaryList,
+    discrepancyQuestion: SummaryList,
+    isSplitExitQuestion: SummaryList,
     discrepancyDetailsList: SummaryList,
-    goodsItemsList: SummaryList
+    goodsItemsList: SummaryList,
+    transportMode: SummaryList,
+    transportList: SummaryList
     )(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = titleNoForm(messages("cYASubmission.title"))) {
@@ -40,15 +44,26 @@
 
     @govukSummaryList(locationOfGoodsList)
 
+    <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.discrepancyQuestion")</h2>
+
+    @govukSummaryList(discrepancyQuestion)
+
     @if(discrepancyDetailsList.rows.nonEmpty) {
         <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.discrepancyDetails")</h2>
+        <h2 class="govuk-heading-s">@messages("cYASubmission.subHeading.splitExit")</h2>
+        @govukSummaryList(isSplitExitQuestion)
         @govukSummaryList(discrepancyDetailsList)
     }
 
     @if(goodsItemsList.rows.nonEmpty) {
         <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.goodsItems")</h2>
         @govukSummaryList(goodsItemsList)
-    }
+        }
+
+    <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.transport")</h2>
+
+    @govukSummaryList(transportMode)
+    @govukSummaryList(transportList)
 
     @govukWarningText(
         WarningText(
