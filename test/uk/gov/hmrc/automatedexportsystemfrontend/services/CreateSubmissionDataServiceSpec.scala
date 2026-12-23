@@ -314,7 +314,6 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
         answers <- answers.set(PartOfConsolidationPage, false)
         answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
         answers <- answers.set(AnyDiscrepanciesPage, false)
-        answers <- answers.set(IsSplitExitPage, false)
       } yield answers
 
       val result = service.buildStandardSubmission(userAnswers.get, Some(ducr))
@@ -328,6 +327,16 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
       result.value should include("<goodsLocationCode>GBAUBELBELGVM</goodsLocationCode>")
       result.value shouldNot include("<modeOfTransportAtTheBorder>")
       result.value shouldNot include("<GoodsItem>")
+    }
+
+    "must not build a submission when discrepancies are declared but split exit is unanswered" in {
+      val answers = (for {
+        answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
+        answers <- answers.set(AnyDiscrepanciesPage, true)
+        answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
+      } yield answers).get
+
+      service.buildStandardSubmission(answers, Some(ducr)) shouldBe None
     }
 
     "must omit absent container fields and preserve entered values across multiple equipments in XML" in {
