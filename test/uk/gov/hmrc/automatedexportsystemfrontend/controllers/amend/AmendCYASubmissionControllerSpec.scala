@@ -117,46 +117,43 @@ class AmendCYASubmissionControllerSpec extends SpecBase {
         document.select("h1").text() shouldBe "Review and amend your submission"
         document.select(".govuk-caption-l").text() shouldBe s"Amending $submissionId"
 
-        summaryRow("MRN").select(".govuk-summary-list__value").text() shouldBe
+        summaryRow("Movement Reference Number (MRN)").select(".govuk-summary-list__value").text() shouldBe
           "MRN Cannot be amended"
-        summaryRow("MRN").select("a").isEmpty shouldBe true
+        summaryRow("Movement Reference Number (MRN)").select("a").isEmpty shouldBe true
 
         summaryRow("Declaration Unique Consignment Reference (DUCR)").select(".govuk-summary-list__value").text() shouldBe
           "DUCR Cannot be amended"
         summaryRow("Declaration Unique Consignment Reference (DUCR)").select("a").isEmpty shouldBe true
 
         summaryRow("Changes declared?").select(".govuk-summary-list__value").text() shouldBe "No"
-        summaryRow("Will any part of these goods exit from anywhere other than Northern Ireland?")
+        summaryRow("Are the goods exiting from anywhere other than Northern Ireland?")
           .select(".govuk-summary-list__value")
           .text() shouldBe "No"
         summaryRow("Do the goods have a Master Unique Consignment Reference (MUCR)?").select(".govuk-summary-list__value").text() shouldBe "Yes"
-        summaryRow("What is the Master Unique Consignment Reference (MUCR)?").select(".govuk-summary-list__value").text() shouldBe "123"
+        summaryRow("Master Unique Consignment Reference (MUCR)").select(".govuk-summary-list__value").text() shouldBe "123"
 
-        summaryRow("Goods exit location")
+        summaryRow("Where will the goods exit Northern Ireland?")
           .select(".govuk-summary-list__value")
           .text() shouldBe "Belfast GVMS Port (GBAUBELBELGVM)"
 
         assertChangeLink("Changes declared?", amendRoute.AmendAnyDiscrepanciesController.onPageLoad(CheckMode, submissionId).url)
         assertChangeLink(
-          "Will any part of these goods exit from anywhere other than Northern Ireland?",
+          "Are the goods exiting from anywhere other than Northern Ireland?",
           amendRoute.AmendIsSplitExitController.onPageLoad(CheckMode, submissionId).url
         )
         assertChangeLink(
           "Do the goods have a Master Unique Consignment Reference (MUCR)?",
           amendRoute.AmendPartOfConsolidationController.onPageLoad(CheckMode, submissionId).url
         )
-        assertChangeLink(
-          "What is the Master Unique Consignment Reference (MUCR)?",
-          amendRoute.AmendEnterMucrController.onPageLoad(CheckMode, submissionId).url
-        )
+        assertChangeLink("Master Unique Consignment Reference (MUCR)", amendRoute.AmendEnterMucrController.onPageLoad(CheckMode, submissionId).url)
 
         assertChangeLink(
-          "Will any part of these goods exit from anywhere other than Northern Ireland?",
+          "Are the goods exiting from anywhere other than Northern Ireland?",
           amendRoute.AmendIsSplitExitController.onPageLoad(CheckMode, submissionId).url
         )
 
         assertChangeLink(
-          "Goods exit location",
+          "Where will the goods exit Northern Ireland?",
           amendRoute.AmendGoodsLocationCodeController
             .onPageLoad(CheckMode, submissionId)
             .url

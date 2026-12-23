@@ -38,7 +38,7 @@ class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator
     case EnterMucrPage =>
       _ => createRoute.GoodsLocationCodeController.onPageLoad(NormalMode)
     case GoodsLocationCodePage =>
-      _ => createRoute.IsSplitExitController.onPageLoad(NormalMode)
+      _ => createRoute.AnyDiscrepanciesController.onPageLoad(NormalMode)
     case EnterEoriPage             => _ => createRoute.UniqueTraderReferenceController.onPageLoad(NormalMode)
     case UniqueTraderReferencePage => _ => createRoute.PartOfConsolidationController.onPageLoad(NormalMode)
     case PartOfConsolidationPage   => partOfConsolidationRoute
@@ -65,7 +65,7 @@ class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator
     case DiscrepancyGoodsPage(goodsItemIndex) =>
       userAnswers =>
         if (appConfig.loopingEnabled) discrepancyGoodsWithPackingRoute(userAnswers, goodsItemIndex, NormalMode)
-        else discrepancyGoodsRoute(goodsItemIndex, NormalMode)
+        else discrepancyGoodsRoute(userAnswers, goodsItemIndex, NormalMode)
     case DiscrepancyGoodsMeasurePage(goodsItemIndex) => _ => discrepancyGoodsMeasureRoute(goodsItemIndex, NormalMode)
     case DiscrepancyPackingPage(goodsItemIndex, packagingDetailIndex) =>
       userAnswers => discrepancyPackingRoute(userAnswers, goodsItemIndex, packagingDetailIndex, NormalMode)
@@ -90,7 +90,7 @@ class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator
     case DiscrepancyGoodsPage(goodsItemIndex) =>
       userAnswers =>
         if (appConfig.loopingEnabled) discrepancyGoodsWithPackingRoute(userAnswers, goodsItemIndex, CheckMode)
-        else discrepancyGoodsRoute(goodsItemIndex, CheckMode)
+        else discrepancyGoodsRoute(userAnswers, goodsItemIndex, CheckMode)
     case DiscrepancyGoodsMeasurePage(goodsItemIndex) => _ => discrepancyGoodsMeasureRoute(goodsItemIndex, CheckMode)
     case DiscrepancyPackingPage(goodsItemIndex, packagingDetailIndex) =>
       userAnswers => discrepancyPackingRoute(userAnswers, goodsItemIndex, packagingDetailIndex, CheckMode)
@@ -264,10 +264,11 @@ class CreateNavigator @Inject() (appConfig: FrontendAppConfig) extends Navigator
   private def hasExistingSeals(userAnswers: UserAnswers, transportEquipmentIndex: Int): Boolean =
     DiscrepancySeals(transportEquipmentIndex).count(userAnswers) > 0
 
-  private def discrepancyGoodsRoute(goodsItemIndex: Int, mode: Mode): Call =
-    mode match {
-      case NormalMode => createRoute.DiscrepancyGoodsMeasureController.onPageLoad(goodsItemIndex, mode)
-      case CheckMode  => createRoute.CYASubmissionController.onPageLoad()
+  private def discrepancyGoodsRoute(userAnswers: UserAnswers, goodsItemIndex: Int, mode: Mode): Call =
+    if (DiscrepancyGoods.isComplete(userAnswers, goodsItemIndex)) {
+      createRoute.GoodsItemCYAController.onPageLoad(goodsItemIndex, mode)
+    } else {
+      createRoute.DiscrepancyGoodsMeasureController.onPageLoad(goodsItemIndex, mode)
     }
 
   private def discrepancyGoodsWithPackingRoute(userAnswers: UserAnswers, goodsItemIndex: Int, mode: Mode): Call =

@@ -12,7 +12,7 @@ site.signIn = Sign in
 site.govuk = GOV.UK
 site.warning = Warning
 
-site.acceptAndSubmit = Accept and submit
+site.confirmAndSubmit = Confirm and submit
 site.amendSubmission = Amend this submission
 site.cancelSubmission = Cancel this submission
 site.submitted = Submitted
@@ -164,6 +164,8 @@ cYASubmission.goodsItem = Goods item {0}
 cYASubmission.goodsItems.count = {0} goods item numbers
 cYASubmission.goodsItems = Declaration goods item number
 cYASubmission.goodsItem.change.hidden = goods item {0}
+cYASubmission.submissionText1 = Now submit your notification
+cYASubmission.submissionText2 = By submitting this notification you are confirming that, to the best of your knowledge, the details you are providing are correct.
 
 officeOfExit.title = Where do you expect the goods to exit the UK?
 officeOfExit.heading = Where do you expect the goods to exit the UK?
@@ -626,7 +628,7 @@ whatDoYouWantToDo.change.hidden = WhatDoYouWantToDo
 
 enterMucr.title = What is the Master Unique Consignment Reference (MUCR)?
 enterMucr.heading = What is the Master Unique Consignment Reference (MUCR)?
-enterMucr.checkYourAnswersLabel = Master Unique Consignment Number (MUCR)
+enterMucr.checkYourAnswersLabel = Master Unique Consignment Reference (MUCR)
 enterMucr.hint = For example, GB123456789012 0263N1
 enterMucr.error.required = Enter the Master Unique Consignment Reference
 enterMucr.error.length = The Master Unique Consignment Reference must be 35 characters or less //TODO possibly will change

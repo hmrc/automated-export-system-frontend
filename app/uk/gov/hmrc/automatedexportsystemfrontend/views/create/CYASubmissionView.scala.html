@@ -48,34 +48,31 @@
 
     @govukSummaryList(discrepancyQuestion)
 
-    @if(discrepancyDetailsList.rows.nonEmpty) {
+    @if(goodsItemsList.rows.nonEmpty) {
+
         <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.discrepancyDetails")</h2>
         <h2 class="govuk-heading-s">@messages("cYASubmission.subHeading.splitExit")</h2>
+
         @govukSummaryList(isSplitExitQuestion)
+
         @govukSummaryList(discrepancyDetailsList)
+
+        <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.goodsItems")</h2>
+
+        @govukSummaryList(goodsItemsList)
+
+        <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.transport")</h2>
+
+        @govukSummaryList(transportMode)
+        @govukSummaryList(transportList)
     }
 
-    @if(goodsItemsList.rows.nonEmpty) {
-        <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.goodsItems")</h2>
-        @govukSummaryList(goodsItemsList)
-        }
-
-    <h2 class="govuk-heading-m">@messages("cYASubmission.subHeading.transport")</h2>
-
-    @govukSummaryList(transportMode)
-    @govukSummaryList(transportList)
-
-    @govukWarningText(
-        WarningText(
-            iconFallbackText = Some(messages("site.warning")),
-            content = Text(messages("cYASubmission.warning"))
-        )
-    )
-
+    <h2 class="govuk-heading-m">@messages("cYASubmission.submissionText1")</h2>
+    <p class="govuk-body">@messages("cYASubmission.submissionText2")</p>
 
     <div>
         @govukButton(
-        ButtonViewModel(messages("site.acceptAndSubmit"))
+        ButtonViewModel(messages("site.confirmAndSubmit"))
         .asLink(uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes.SubmissionController.standardSubmit.url)
         )
     </div>

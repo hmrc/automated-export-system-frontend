@@ -79,7 +79,7 @@ class CYASubmissionController @Inject() (
         .map { case (((modeDescription, typeDescription), countryDescription), locationDescription) =>
           Ok(
             view(
-              SummaryListViewModel(exportOperationRowsGenerator(userAnswers).flatten),
+              SummaryListViewModel(exportOperationRowsGenerator(userAnswers, request.eori).flatten),
               SummaryListViewModel(
                 GoodsLocationCodeSummary
                   .row(userAnswers, locationDescription)
@@ -97,13 +97,13 @@ class CYASubmissionController @Inject() (
 
     }
 
-  private def exportOperationRowsGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
+  private def exportOperationRowsGenerator(answers: UserAnswers, requestEori: String)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
     Seq(
       EnterMrnSummary.row(answers),
       DucrYesNoSummary.row(answers),
       EnterDucrSummary.row(answers),
       EoriConfirmationYesNoSummary.row(answers),
-      EnterEoriSummary.row(answers),
+      EnterEoriSummary.finalCYARow(answers, requestEori),
       UniqueTraderReferenceSummary.row(answers),
       PartOfConsolidationSummary.row(answers),
       EnterMucrSummary.row(answers)

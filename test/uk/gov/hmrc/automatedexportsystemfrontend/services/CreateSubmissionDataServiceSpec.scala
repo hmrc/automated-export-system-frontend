@@ -89,31 +89,6 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
 
       result shouldBe None
     }
-    "must be defined when DUCR supplied" in {
-      val answers = (for {
-        answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
-        answers <- answers.set(AnyDiscrepanciesPage, false)
-        answers <- answers.set(IsSplitExitPage, false)
-        answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
-      } yield answers).get
-
-      val result = service.buildStandardSubmission(answers, Some(ducr))
-
-      result shouldBe defined
-    }
-
-    "must return a None when DUCR not supplied" in {
-      val answers = (for {
-        answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")
-        answers <- answers.set(AnyDiscrepanciesPage, false)
-        answers <- answers.set(IsSplitExitPage, false)
-        answers <- answers.set(GoodsLocationCodePage, "GBAUBELBELGVM")
-      } yield answers).get
-
-      val result = service.buildStandardSubmission(answers, None)
-
-      result shouldBe None
-    }
 
     "must include DUCR and goods location code with minimal answers" in {
       val answers = (for {

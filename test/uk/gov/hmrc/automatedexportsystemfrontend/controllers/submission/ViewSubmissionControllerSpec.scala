@@ -133,7 +133,7 @@ class ViewSubmissionControllerSpec extends SpecBase {
         val body = contentAsString(result)
         body should include("mrn12345")
         body should include("referenceNumberUcr")
-        body should include("Goods exit location")
+        body should include("Where will the goods exit Northern Ireland?")
         body should include("Belfast GVMS Port (GBAUBELBELGVM)")
       }
     }

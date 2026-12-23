@@ -172,7 +172,7 @@ class DiscrepancyGoodsSummarySpec extends SpecBase {
     "should link the individual row to the goods item in CheckMode" in {
       val row = DiscrepancyGoodsSummary.finalCYARows(answersWith(1)).head
       row.actions.value.items.head.href shouldBe
-        uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.DiscrepancyGoodsController.onPageLoad(1, CheckMode).url
+        uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.GoodsItemCYAController.onPageLoad(1, CheckMode).url
     }
 
   }

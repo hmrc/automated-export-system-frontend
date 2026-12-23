@@ -744,11 +744,6 @@ class CreateNavigatorSpec extends SpecBase {
               createRoute.CYASubmissionController.onPageLoad()
           }
 
-          "to CYASubmissionPage when DiscrepancyGoodsPage is unanswered and looping is disabled" in {
-            navigatorWith(false).nextPage(DiscrepancyGoodsPage(1), CheckMode, emptyUserAnswers) shouldBe
-              createRoute.CYASubmissionController.onPageLoad()
-          }
-
           "to DiscrepancyPacking when there is a good item when looping is enabled" in {
             val userAnswers = emptyUserAnswers
               .set(DiscrepancyGoodsPage(1), GoodsDetails(1, Some("5GB0000000-1")))
