@@ -27,6 +27,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{CheckMode, ContainerDetails, NormalMode, TransportEquipmentData, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.{DiscrepancyReferencePage, DiscrepancySealsPage, DiscrepancyTransportPage}
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.{DiscrepancyReference, DiscrepancyTransportEquipment}
+import org.jsoup.Jsoup
 
 class AddAnotherTransportControllerSpec extends SpecBase with MockitoSugar {
 
@@ -245,8 +246,8 @@ class AddAnotherTransportControllerSpec extends SpecBase with MockitoSugar {
             body should include("Next")
             body should not include "You can add up to"
             body should not include "<strong>Do you want to add another transport equipment entry?</strong>"
-            body should not include "Yes"
-            body should not include "No"
+            val document = Jsoup.parse(body)
+            document.select("""input[type="radio"][name="value"]""").isEmpty shouldBe true
             body should include("You cannot add any more transport equipment entries. To add another, you need to remove one first.")
             body should include("Continue")
           }
@@ -286,8 +287,8 @@ class AddAnotherTransportControllerSpec extends SpecBase with MockitoSugar {
             body should include("Next")
             body should not include "You can add up to"
             body should not include "<strong>Do you want to add another transport equipment entry?</strong>"
-            body should not include "Yes"
-            body should not include "No"
+            val document = Jsoup.parse(body)
+            document.select("""input[type="radio"][name="value"]""").isEmpty shouldBe true
             body should include("You cannot add any more transport equipment entries. To add another, you need to remove one first.")
             body should include("Continue")
           }
@@ -325,8 +326,8 @@ class AddAnotherTransportControllerSpec extends SpecBase with MockitoSugar {
             body should not include "Next"
             body should not include "You can add up to"
             body should not include "<strong>Do you want to add another transport equipment entry?</strong>"
-            body should not include "Yes"
-            body should not include "No"
+            val document = Jsoup.parse(body)
+            document.select("""input[type="radio"][name="value"]""").isEmpty shouldBe true
             body should include("You cannot add any more transport equipment entries. To add another, you need to remove one first.")
             body should include("Continue")
           }

@@ -32,6 +32,7 @@ object SubmissionViewModelMapper {
         reference = submission.submissionId.toString,
         mrn = submission.mrn,
         ducr = submission.ducr.getOrElse(""),
+        locationOfGoods = submission.glc.getOrElse(""),
         submittedDate = submission.updatedAt.format(DateTimeFormats.shortDateFormat),
         submissionStatus = SubmissionLookups.mapStatus(submission.status),
         errors = SubmissionErrorMapper.toMessageKeys(
