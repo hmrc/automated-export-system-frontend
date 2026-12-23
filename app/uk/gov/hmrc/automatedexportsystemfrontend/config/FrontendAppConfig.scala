@@ -57,5 +57,5 @@ class FrontendAppConfig @Inject() (configuration: Configuration, servicesConfig:
 
   val loopingEnabled: Boolean = configuration.get[Boolean]("features.enableLists")
 
-  val amendEnabled: Boolean = configuration.get[Boolean]("features.enableAmend")
+  val amendEnabled: Boolean = configuration.getOptional[Boolean]("features.enableAmend").getOrElse(true)
 }
