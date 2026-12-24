@@ -39,6 +39,7 @@ class AmendPartOfConsolidationController @Inject() (
   val actionBuilder: AesAuthRequestActionBuilder,
   getData: AesDataRetrievalAction,
   requireData: AesDataRequiredAction,
+  amendFilter: AmendFilter,
   formProvider: AmendPartOfConsolidationFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: AmendPartOfConsolidationView

@@ -18,7 +18,7 @@ package uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend
 
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.*
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.amend.AmendDiscrepancyConsignmentFormProvider
 import uk.gov.hmrc.automatedexportsystemfrontend.models.Mode
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.AmendNavigator
@@ -38,6 +38,7 @@ class AmendDiscrepancyConsignmentController @Inject() (
   val actionBuilder: AesAuthRequestActionBuilder,
   getData: AesDataRetrievalAction,
   requireData: AesDataRequiredAction,
+  amendFilter: AmendFilter,
   formProvider: AmendDiscrepancyConsignmentFormProvider,
   codeListService: CodeListService,
   val controllerComponents: MessagesControllerComponents,
@@ -46,7 +47,7 @@ class AmendDiscrepancyConsignmentController @Inject() (
     extends FrontendBaseController with I18nSupport {
 
   def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] =
-    (actionBuilder andThen getData andThen requireData).async { implicit request =>
+    (actionBuilder andThen getData andThen requireData andThen amendFilter).async { implicit request =>
       val page = AmendDiscrepancyConsignmentPage(submissionId)
 
       codeListService.getTransportModes().map { entries =>

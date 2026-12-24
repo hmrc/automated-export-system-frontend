@@ -56,4 +56,6 @@ class FrontendAppConfig @Inject() (configuration: Configuration, servicesConfig:
   val cacheTtl: Long = configuration.get[Int]("mongodb.timeToLiveInSeconds")
 
   val loopingEnabled: Boolean = configuration.get[Boolean]("features.enableLists")
+
+  val amendEnabled: Boolean = configuration.getOptional[Boolean]("features.enableAmend").getOrElse(true)
 }
