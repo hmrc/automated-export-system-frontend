@@ -16,10 +16,12 @@
 
 package uk.gov.hmrc.automatedexportsystemfrontend.controllers.amend
 
+import play.api.data.Form
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.{AesAuthRequestActionBuilder, AesDataRequiredAction, AesDataRetrievalAction}
+import uk.gov.hmrc.automatedexportsystemfrontend.controllers.actions.*
 import uk.gov.hmrc.automatedexportsystemfrontend.forms.amend.AmendDiscrepancyTransportMeansFormProvider
+import uk.gov.hmrc.automatedexportsystemfrontend.models.{Mode, TransportAcrossBorderDetails}
 import uk.gov.hmrc.automatedexportsystemfrontend.navigation.AmendNavigator
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.amend.AmendDiscrepancyTransportMeansPage
 import uk.gov.hmrc.automatedexportsystemfrontend.repositories.SessionRepository
@@ -38,6 +40,7 @@ class AmendDiscrepancyTransportMeansController @Inject() (
   val actionBuilder: AesAuthRequestActionBuilder,
   getData: AesDataRetrievalAction,
   requireData: AesDataRequiredAction,
+  amendFilter: AmendFilter,
   formProvider: AmendDiscrepancyTransportMeansFormProvider,
   codeListService: CodeListService,
   val controllerComponents: MessagesControllerComponents,
@@ -46,7 +49,7 @@ class AmendDiscrepancyTransportMeansController @Inject() (
     extends FrontendBaseController with I18nSupport {
 
   def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] =
-    (actionBuilder andThen getData andThen requireData).async { implicit request =>
+    (actionBuilder andThen getData andThen requireData andThen amendFilter).async { implicit request =>
       codeListService
         .getTransportMeans()
         .zip(codeListService.getNationalities())

@@ -38,6 +38,7 @@ class AmendOfficeOfExitController @Inject() (
   val actionBuilder: AesAuthRequestActionBuilder,
   getData: AesDataRetrievalAction,
   requireData: AesDataRequiredAction,
+  amendFilter: AmendFilter,
   formProvider: AmendOfficeOfExitFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: AmendOfficeOfExitView
@@ -46,23 +47,19 @@ class AmendOfficeOfExitController @Inject() (
 
   val form = formProvider()
 
-//  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] = (identify andThen getData andThen requireData) {
-  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData).async { implicit request =>
+  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] =
+    (actionBuilder andThen getData andThen requireData andThen amendFilter).async { implicit request =>
 
-    val answers = request.userAnswers.getOrElse(UserAnswers(request.sessionId)) // TO BE REMOVED
+      val preparedForm = request.userAnswers.get(AmendOfficeOfExitPage(submissionId)) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
 
-    //      val preparedForm = request.userAnswers.get(AmendOfficeOfExitPage(submissionId)) match {
-    val preparedForm = answers.get(AmendOfficeOfExitPage(submissionId)).fold(form)(form.fill)
+      val preparedView: HtmlFormat.Appendable = view(preparedForm, mode, submissionId)
+      Future.successful(Ok(preparedView))
+    }
 
-    val preparedView: HtmlFormat.Appendable = view(preparedForm, mode, submissionId)
-    Future.successful(Ok(preparedView))
-  }
-
-//  def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] = (identify andThen getData andThen requireData).async {
-  def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData).async { implicit request =>
-
-    val answers = request.userAnswers.getOrElse(UserAnswers(request.sessionId)) // TO BE REMOVED
-
+  def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData).async { implicit request =>
     form
       .bindFromRequest()
       .fold(
@@ -72,8 +69,7 @@ class AmendOfficeOfExitController @Inject() (
         },
         value =>
           for {
-//            updatedAnswers <- Future.fromTry(request.userAnswers.set(OfficeOfExitPage, value))
-            updatedAnswers <- Future.fromTry(answers.set(AmendOfficeOfExitPage(submissionId), value))
+            updatedAnswers <- Future.fromTry(request.userAnswers.set(AmendOfficeOfExitPage(submissionId), value))
             _ <- sessionRepository.set(updatedAnswers)
           } yield Redirect(amendNavigator.nextPage(AmendOfficeOfExitPage(submissionId), mode, updatedAnswers))
       )

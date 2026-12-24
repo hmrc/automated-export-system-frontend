@@ -35,7 +35,9 @@
         @govukRadios(
             RadiosViewModel(
                 field  = form("value"),
-                legend = LegendViewModel(messages("whatDoYouWantToDo.heading")).asPageHeading(),
+                legend = LegendViewModel(messages("whatDoYouWantToDo.heading"))
+                    .asPageHeading()
+                    .withCssClass("govuk-fieldset__legend--l"),
                 items  = uk.gov.hmrc.automatedexportsystemfrontend.models.WhatDoYouWantToDo.options
             )
         )

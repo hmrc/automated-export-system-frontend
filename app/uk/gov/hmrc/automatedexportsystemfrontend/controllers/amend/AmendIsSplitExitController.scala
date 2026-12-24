@@ -39,6 +39,7 @@ class AmendIsSplitExitController @Inject() (
   val actionBuilder: AesAuthRequestActionBuilder,
   getData: AesDataRetrievalAction,
   requireData: AesDataRequiredAction,
+  amendFilter: AmendFilter,
   formProvider: AmendIsSplitExitFormProvider,
   val controllerComponents: MessagesControllerComponents,
   view: AmendIsSplitExitView
@@ -47,14 +48,17 @@ class AmendIsSplitExitController @Inject() (
 
   val form: Form[Boolean] = formProvider()
 
-  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData).async {
-    implicit request =>
+  def onPageLoad(mode: Mode, submissionId: String): Action[AnyContent] =
+    (actionBuilder andThen getData andThen requireData andThen amendFilter).async { implicit request =>
 
-      val preparedForm = request.userAnswers.get(AmendIsSplitExitPage(submissionId)).fold(form)(form.fill)
+      val preparedForm = request.userAnswers.get(AmendIsSplitExitPage(submissionId)) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
 
-      val preparedView: HtmlFormat.Appendable = view(preparedForm, mode, submissionId)
-      Future.successful(Ok(preparedView))
-  }
+    val preparedView: HtmlFormat.Appendable = view(preparedForm, mode, submissionId)
+    Future.successful(Ok(preparedView))
+    }
 
   def onSubmit(mode: Mode, submissionId: String): Action[AnyContent] = (actionBuilder andThen getData andThen requireData).async { implicit request =>
     form

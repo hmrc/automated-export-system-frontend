@@ -144,7 +144,10 @@ class CreateSubmissionDataService @Inject() extends Logging {
     for {
       mrn <- userAnswers.get(EnterMrnPage)
       discrepanciesExist <- collectDiscrepanciesExist(userAnswers)
-      splitIndicator <- userAnswers.get(IsSplitExitPage)
+      splitIndicator <- discrepanciesExist match {
+        case true  => userAnswers.get(IsSplitExitPage)
+        case false => Some(false)
+      }
       goodsShipment <- collectGoodsShipment(userAnswers, resolvedDucr)
     } yield Submission(None, ExportOperation(Standard, mrn, discrepanciesExist, splitIndicator), goodsShipment)
 

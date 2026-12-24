@@ -27,6 +27,7 @@ import uk.gov.hmrc.automatedexportsystemfrontend.helpers.SpecBase
 import uk.gov.hmrc.automatedexportsystemfrontend.models.{NormalMode, UserAnswers}
 import uk.gov.hmrc.automatedexportsystemfrontend.pages.create.DiscrepancySealsPage
 import uk.gov.hmrc.automatedexportsystemfrontend.queries.DiscrepancySeals
+import org.jsoup.Jsoup
 
 class AddAnotherSealControllerSpec extends SpecBase with MockitoSugar {
 
@@ -200,8 +201,8 @@ class AddAnotherSealControllerSpec extends SpecBase with MockitoSugar {
             body should include("Next")
             body should not include "You can add up to"
             body should not include "<strong>Do you need to add another seal?</strong>"
-            body should not include "Yes"
-            body should not include "No"
+            val document = Jsoup.parse(body)
+            document.select("""input[type="radio"][name="value"]""").isEmpty shouldBe true
             body should include("You cannot add any more seals. To add another, you need to remove one first.")
             body should include("Continue")
           }
@@ -237,8 +238,8 @@ class AddAnotherSealControllerSpec extends SpecBase with MockitoSugar {
             body should include("Next")
             body should not include "You can add up to"
             body should not include "<strong>Do you need to add another seal?</strong>"
-            body should not include "Yes"
-            body should not include "No"
+            val document = Jsoup.parse(body)
+            document.select("""input[type="radio"][name="value"]""").isEmpty shouldBe true
             body should include("You cannot add any more seals. To add another, you need to remove one first.")
             body should include("Continue")
           }
@@ -274,8 +275,8 @@ class AddAnotherSealControllerSpec extends SpecBase with MockitoSugar {
             body should include("Next")
             body should not include "You can add up to"
             body should not include "<strong>Do you need to add another seal?</strong>"
-            body should not include "Yes"
-            body should not include "No"
+            val document = Jsoup.parse(body)
+            document.select("""input[type="radio"][name="value"]""").isEmpty shouldBe true
             body should include("You cannot add any more seals. To add another, you need to remove one first.")
             body should include("Continue")
           }
@@ -310,8 +311,8 @@ class AddAnotherSealControllerSpec extends SpecBase with MockitoSugar {
             body should not include "Next"
             body should not include "You can add up to"
             body should not include "<strong>Do you need to add another seal?</strong>"
-            body should not include "Yes"
-            body should not include "No"
+            val document = Jsoup.parse(body)
+            document.select("""input[type="radio"][name="value"]""").isEmpty shouldBe true
             body should include("You cannot add any more seals. To add another, you need to remove one first.")
             body should include("Continue")
           }

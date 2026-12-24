@@ -108,6 +108,14 @@ class CreateNavigatorSpec extends SpecBase {
         }
       }
 
+      "navigate from GoodsLocationCodePage" - {
+        "to AnyDiscrepanciesPage" in {
+          navigator.nextPage(GoodsLocationCodePage, NormalMode, emptyUserAnswers) shouldBe createRoute.AnyDiscrepanciesController.onPageLoad(
+            NormalMode
+          )
+        }
+      }
+
       "navigate from IsSplitExitPage" - {
         "to AnyDiscrepanciesPage when false" in {
           val userAnswers = emptyUserAnswers.set(IsSplitExitPage, false).success.value

@@ -14,10 +14,12 @@
  * limitations under the License.
  *@
 
+@import uk.gov.hmrc.automatedexportsystemfrontend.controllers.routes
+@import uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode
+
 @this(
-layout: templates.Layout,
-govukButton: GovukButton,
-govukInsetText: GovukInsetText
+    layout: templates.Layout,
+    govukButton: GovukButton
 )
 
 @()(implicit request: Request[_], messages: Messages)
@@ -28,60 +30,43 @@ govukInsetText: GovukInsetText
 
     <p class="govuk-body">@messages("startSubmission.message1")</p>
 
-    <p class="govuk-body govuk-!-font-weight-bold">@messages("startSubmission.bullet.head1")</p>
+    <p class="govuk-body">@messages("startSubmission.message2")</p>
 
-    <ul class="govuk-list--bullet">
+    <h2 class="govuk-heading-m">@messages("startSubmission.who.heading")</h2>
+
+    <p class="govuk-body">@messages("startSubmission.who.message")</p>
+
+    <h2 class="govuk-heading-m">@messages("startSubmission.before.heading")</h2>
+
+    <h3 class="govuk-heading-s">@messages("startSubmission.need.heading")</h3>
+
+    <ul class="govuk-list govuk-list--bullet">
+        <li>@messages("startSubmission.need.mrn")</li>
+        <li>@messages("startSubmission.need.ducr")</li>
+        <li>@messages("startSubmission.need.mucr")</li>
+        <li>@messages("startSubmission.need.exitDetails")</li>
+        <li>@messages("startSubmission.need.discrepancies")</li>
+    </ul>
+
+    <h3 class="govuk-heading-s">@messages("startSubmission.makeSure.heading")</h3>
+
+    <ul class="govuk-list govuk-list--bullet">
         <li>
-            <a class="govuk-body govuk-link" href="@uk.gov.hmrc.automatedexportsystemfrontend.controllers.create.routes.EnterMrnController.onPageLoad(uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode).url">@messages("startSubmission.bullet1")</a>
+            @messages("startSubmission.makeSure.eori.before")
+            <a class="govuk-link" href="https://www.gov.uk/eori">
+                @messages("startSubmission.makeSure.eori.link")
+            </a>
+            @messages("startSubmission.makeSure.eori.after")
         </li>
-        <li>
-            <a class="govuk-body govuk-link" href="@uk.gov.hmrc.automatedexportsystemfrontend.controllers.submission.routes.ViewSubmissionsController.onPageLoad()">@messages("startSubmission.bullet2")</a>
-        </li>
+        <li>@messages("startSubmission.makeSure.submit")</li>
     </ul>
 
-    <p class="govuk-body govuk-!-font-weight-bold">@messages("startSubmission.bullet.head2")</p>
-
-    <ul class="govuk-list--bullet">
-        <li class="govuk-body">
-            @messages("startSubmission.bullet3")
-        </li>
-        <li class="govuk-body">
-            @messages("startSubmission.bullet4")
-        </li>
-        <li class="govuk-body">
-            @messages("startSubmission.bullet5")
-        </li>
-    </ul>
-
-    <p class="govuk-body govuk-!-font-weight-bold">@messages("startSubmission.bullet.head3")</p>
-
-    <ul class="govuk-list--bullet">
-        <li class="govuk-body">
-            @messages("startSubmission.bullet6")
-        </li>
-        <li class="govuk-body">
-            @messages("startSubmission.bullet7")
-        </li>
-        <li class="govuk-body">
-            @messages("startSubmission.bullet8")
-        </li>
-        <li class="govuk-body">
-            @messages("startSubmission.bullet9")
-        </li>
-        <li class="govuk-body">
-            @messages("startSubmission.bullet10")
-        </li>
-    </ul>
-
-    @govukInsetText(InsetText(
-    content = messages("startSubmission.inset")
-    ))
 
     <div>
         @govukButton(
-        ButtonViewModel(messages("site.start"))
-        .asLink(uk.gov.hmrc.automatedexportsystemfrontend.controllers.routes.WhatDoYouWantToDoController.onPageLoad(uk.gov.hmrc.automatedexportsystemfrontend.models.NormalMode).url)
+            ButtonViewModel(messages("site.start"))
+                .asLink(routes.WhatDoYouWantToDoController.onPageLoad(NormalMode).url)
+                .asStartButton()
         )
     </div>
-
 }
