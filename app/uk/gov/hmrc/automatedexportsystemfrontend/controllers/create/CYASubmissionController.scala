@@ -79,55 +79,42 @@ class CYASubmissionController @Inject() (
         .map { case (((modeDescription, typeDescription), countryDescription), locationDescription) =>
           Ok(
             view(
-              SummaryListViewModel(exportOperationRowsGenerator(userAnswers).flatten),
+              SummaryListViewModel(exportOperationRowsGenerator(userAnswers, request.eori).flatten),
               SummaryListViewModel(
                 GoodsLocationCodeSummary
                   .row(userAnswers, locationDescription)
                   .toSeq
               ),
-              SummaryListViewModel(discrepancyRowsGenerator(userAnswers, modeDescription, typeDescription, countryDescription).flatten),
-              SummaryListViewModel(DiscrepancyGoodsSummary.finalCYARows(userAnswers))
+              SummaryListViewModel(AnyDiscrepanciesSummary.row(userAnswers).toSeq),
+              SummaryListViewModel(IsSplitExitSummary.row(userAnswers).toSeq),
+              SummaryListViewModel(discrepancyRowsGenerator(userAnswers).flatten),
+              SummaryListViewModel(DiscrepancyGoodsSummary.finalCYARows(userAnswers)),
+              SummaryListViewModel(DiscrepancyConsignmentSummary.row(userAnswers, modeDescription).toSeq),
+              SummaryListViewModel(DiscrepancyTransportMeansSummary.rows(userAnswers, typeDescription, countryDescription).toSeq.flatten)
             )
           )
         }
 
     }
 
-  private def exportOperationRowsGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
+  private def exportOperationRowsGenerator(answers: UserAnswers, requestEori: String)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
     Seq(
       EnterMrnSummary.row(answers),
       DucrYesNoSummary.row(answers),
       EnterDucrSummary.row(answers),
       EoriConfirmationYesNoSummary.row(answers),
-      EnterEoriSummary.row(answers),
+      EnterEoriSummary.finalCYARow(answers, requestEori),
       UniqueTraderReferenceSummary.row(answers),
       PartOfConsolidationSummary.row(answers),
-      EnterMucrSummary.row(answers),
-      IsSplitExitSummary.row(answers),
-      AnyDiscrepanciesSummary.row(answers)
+      EnterMucrSummary.row(answers)
     )
 
-  private def discrepancyRowsGenerator(
-    answers: UserAnswers,
-    transportDescription: Option[String],
-    transportTypeDescription: Option[String],
-    nationalityDescription: Option[String]
-  )(implicit messages: Messages): Seq[Option[SummaryListRow]] = {
-    val transportEquipmentRows =
-      (1 to DiscrepancyTransportEquipment.count(answers)).flatMap { transportEquipmentIndex =>
-        DiscrepancyTransportSummary
-          .rows(transportEquipmentIndex, answers, CheckMode)
-          .toSeq
-          .flatten
-          .map(Some(_))
-      }
-
-    Seq(DiscrepancyConsignmentSummary.row(answers, transportDescription)) ++
-      transportEquipmentRows ++
-      DiscrepancyTransportMeansSummary
-        .rows(answers, transportTypeDescription, nationalityDescription)
+  private def discrepancyRowsGenerator(answers: UserAnswers)(implicit messages: Messages): Seq[Option[SummaryListRow]] =
+    (1 to DiscrepancyTransportEquipment.count(answers)).flatMap { transportEquipmentIndex =>
+      DiscrepancyTransportSummary
+        .rows(transportEquipmentIndex, answers, CheckMode)
         .toSeq
         .flatten
         .map(Some(_))
-  }
+    }
 }

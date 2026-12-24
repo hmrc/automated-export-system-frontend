@@ -100,7 +100,7 @@ object DiscrepancyGoodsSummary {
       key = messages("cYASubmission.goodsItem", index),
       value = ValueViewModel(Text(goodsItemNumber.toString)),
       actions = Seq(
-        ActionItemViewModel("site.change", createRoute.DiscrepancyGoodsController.onPageLoad(index, CheckMode).url)
+        ActionItemViewModel("site.change", createRoute.GoodsItemCYAController.onPageLoad(index, CheckMode).url)
           .withVisuallyHiddenText(messages("cYASubmission.goodsItem.change.hidden", index))
       )
     )

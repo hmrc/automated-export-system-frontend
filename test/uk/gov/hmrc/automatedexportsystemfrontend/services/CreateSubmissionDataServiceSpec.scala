@@ -89,6 +89,7 @@ class CreateSubmissionDataServiceSpec extends SpecBase {
 
       result shouldBe None
     }
+
     "must include DUCR and goods location code with minimal answers" in {
       val answers = (for {
         answers <- emptyUserAnswers.set(EnterMrnPage, "MRN")

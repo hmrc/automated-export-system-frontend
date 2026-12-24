@@ -202,12 +202,12 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
         body should include("Accepted")
         body should include("Submitted 2026-08-11")
 
-        body should include("Export operation")
+        body should include("Export declaration")
         body should include("MRN")
         body should include("mrn12345")
         body should include("Changes declared?")
         body should include("Yes")
-        body should include("Will any part of these goods exit from anywhere other than Northern Ireland?")
+        body should include("Are the goods exiting from anywhere other than Northern Ireland?")
         body should include("Yes")
 
         body should include("Consignment")
@@ -232,15 +232,15 @@ class ViewSingleSubmissionControllerSpec extends SpecBase {
         //  body should include("sealIdentifier2")
 
         body should include("Location of goods")
-        body should include("Goods exit location")
+        body should include("Where will the goods exit Northern Ireland?")
         body should include("Belfast GVMS Port (GBAUBELBELGVM)")
 
         body should include("Transport across the border")
-        body should include("Transport means type")
+        body should include("Type of transport")
         body should include("IMO Ship Identification Number")
-        body should include("Transport means ID")
+        body should include("Transport ID number")
         body should include("identificationNumber")
-        body should include("Transport means nationality")
+        body should include("Country of registration")
         body should include("United Kingdom")
 
         body should include("Document Details")

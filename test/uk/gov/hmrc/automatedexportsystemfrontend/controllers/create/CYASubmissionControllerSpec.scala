@@ -87,19 +87,19 @@ class CYASubmissionControllerSpec extends SpecBase {
 
           status(result) shouldBe OK
           val body = contentAsString(result)
-          body should include("Export operation")
-          body should include("MRN")
+          body should include("Export declaration")
+          body should include("Movement Reference Number (MRN)")
           body should include("Do the goods have a Declaration Unique Consignment Reference (DUCR)?")
           body should include("Declaration Unique Consignment Reference (DUCR)")
           body should include("ducrReference")
           body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
-          body should include("What is the Master Unique Consignment Reference (MUCR)?")
+          body should include("Master Unique Consignment Reference (MUCR)?")
           body should include("123")
           body should include("Changes declared?")
           body should include("Location of goods")
-          body should include("Goods exit location")
+          body should include("Where will the goods exit Northern Ireland?")
           body should include("Belfast GVMS Port (GBAUBELBELGVM)")
-          body should not include "Discrepancy details"
+          body should not include "Details of changes"
           body should not include "Is the Economic Operations Registration and Identification (EORI) number correct?"
           body should not include "EORI number"
           body should not include "eoriNumber"
@@ -160,22 +160,96 @@ class CYASubmissionControllerSpec extends SpecBase {
 
           status(result) shouldBe OK
           val body = contentAsString(result)
-          body should include("Export operation")
-          body should include("MRN")
+          body should include("Export declaration")
+          body should include("Movement Reference Number (MRN)")
 //          body should include("Will any part of these goods exit from anywhere other than Northern Ireland?") TEMPORARY COMMENT, TODO revisit
           body should include("Do the goods have a Declaration Unique Consignment Reference (DUCR)?")
           body should include("Is the Economic Operations Registration and Identification (EORI) number correct?")
           body should include("Unique trader reference number")
           body should include("utr")
           body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
-          body should include("What is the Master Unique Consignment Reference (MUCR)?")
+          body should include("Master Unique Consignment Reference (MUCR)?")
           body should include("123")
           body should include("Changes declared?")
           body should include("Location of goods")
-          body should include("Goods exit location")
+          body should include("Where will the goods exit Northern Ireland?")
           body should include("Belfast GVMS Port (GBAUBELBELGVM)")
-          body should not include "Discrepancy details"
-          body should not include "EORI number"
+          body should not include "Details of changes"
+          body should include("EORI number")
+          body should include("some-eori")
+        }
+      }
+
+      "when no ducr provided, existing eori is incorrect" in {
+        val mockAuthConnector = mock[uk.gov.hmrc.auth.core.AuthConnector]
+        val mockCodeListService = mock[CodeListService]
+        val enrolmentIdentifier = uk.gov.hmrc.auth.core.EnrolmentIdentifier("EORINumber", "some-eori")
+        val enrolments = Enrolments(Set(uk.gov.hmrc.auth.core.Enrolment("HMRC-CUS-ORG", Seq(enrolmentIdentifier), "active")))
+
+        when(mockAuthConnector.authorise[Option[Credentials] ~ Option[String] ~ Enrolments](any(), any())(any(), any()))
+          .thenReturn(Future.successful(new ~(new ~(Some(Credentials(testAuthorityId, "government-gateway")), Some(testGroupId)), enrolments)))
+
+        when(mockCodeListService.getTransportModeDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(None))
+
+        when(mockCodeListService.getTransportMeansDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(None))
+
+        when(mockCodeListService.getNationalityDescription(eqTo[Option[String]](None))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(None))
+
+        when(mockCodeListService.getGoodsLocationDescription(eqTo[Option[String]](Some("GBAUBELBELGVM")))(using any[HeaderCarrier]()))
+          .thenReturn(Future.successful(Some("Belfast GVMS Port")))
+
+        val userAnswers = emptyUserAnswers
+          .set(EnterMrnPage, "MRN")
+          .get
+          .set(DucrYesNoPage, false)
+          .get
+          .set(IsSplitExitPage, false)
+          .get
+          .set(EoriConfirmationYesNoPage, false)
+          .get
+          .set(EnterEoriPage, "GB12345678")
+          .get
+          .set(UniqueTraderReferencePage, "utr")
+          .get
+          .set(PartOfConsolidationPage, true)
+          .get
+          .set(EnterMucrPage, "123")
+          .get
+          .set(AnyDiscrepanciesPage, false)
+          .get
+          .set(GoodsLocationCodePage, "GBAUBELBELGVM")
+          .get
+
+        val application = applicationBuilder(userAnswers = Some(userAnswers))
+          .overrides(bind[uk.gov.hmrc.auth.core.AuthConnector].toInstance(mockAuthConnector), bind[CodeListService].toInstance(mockCodeListService))
+          .build()
+
+        running(application) {
+          val request = FakeRequest(GET, happyRoute.CYASubmissionController.onPageLoad().url)
+            .withSession(SessionKeys.sessionId -> "some-session-id")
+          val result = route(application, request).value
+
+          status(result) shouldBe OK
+          val body = contentAsString(result)
+          body should include("Export declaration")
+          body should include("Movement Reference Number (MRN)")
+          body should include("Do the goods have a Declaration Unique Consignment Reference (DUCR)?")
+          body should include("Is the Economic Operations Registration and Identification (EORI) number correct?")
+          body should include("EORI number")
+          body should include("GB12345678")
+          body should include("Unique trader reference number")
+          body should include("utr")
+          body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
+          body should include("Master Unique Consignment Reference (MUCR)?")
+          body should include("123")
+          body should include("Location of goods")
+          body should include("Where will the goods exit Northern Ireland?")
+          body should include("Belfast GVMS Port (GBAUBELBELGVM)")
+          body should include("Changes declared?")
+          body should not include "Details of changes"
         }
       }
 
@@ -235,32 +309,34 @@ class CYASubmissionControllerSpec extends SpecBase {
 
           status(result) shouldBe OK
           val body = contentAsString(result)
-          body should include("Export operation")
-          body should include("MRN")
-          body should include("Will any part of these goods exit from anywhere other than Northern Ireland?")
+          body should include("Export declaration")
+          body should include("Movement Reference Number (MRN)")
+          body should include("Are the goods exiting from anywhere other than Northern Ireland?")
           body should include("Declaration Unique Consignment Reference (DUCR)")
           body should include("123")
           body should include("Do the goods have a Master Unique Consignment Reference (MUCR)?")
           body should include("Changes declared?")
           body should include("Location of goods")
-          body should include("Goods exit location")
+          body should include("Where will the goods exit Northern Ireland?")
           body should include("Belfast GVMS Port (GBAUBELBELGVM)")
-          body should include("Discrepancy details")
+          body should include("Details of changes")
           body should include("How will the goods cross the border?")
           body should include("Sea transport")
           body should include("Container identification number")
           body should include("containerId123")
           body should include("Number of seals")
           body should include("99")
-          body should include("Transport means type")
+          body should include("Type of transport")
           body should include("IMO Ship Identification Number")
-          body should include("Transport means ID")
+          body should include("Transport ID number")
           body should include("transportIdNumber")
-          body should include("Transport means nationality")
+          body should include("Country of registration")
           body should include("United Kingdom")
           body should include("Goods items")
           body should include("Goods item 1")
           body should include("123")
+          body should include("How will the goods cross the border?")
+          body should include("Sea transport")
         }
       }
 
